@@ -38,6 +38,7 @@ Estas regras são o motivo de esta spec existir. Quem implementa uma tela segue 
 5. **Nenhum dado de saúde fora da memória da página.** Nada de nome de remédio na URL, no título da aba ou no `localStorage` (a não ser a lista, com consentimento). As respostas nunca são salvas.
 6. **Foco e anúncios.** Ao trocar de tela, o foco vai para o título principal (`h1`) dela. Quando a resposta chega, o foco vai para a frase-resposta. Só o `LoadingStatus` usa `aria-live`.
 7. **Cada tela funciona** em 320px de largura sem rolagem lateral, no A+ 140%, no alto contraste e só com teclado.
+8. **Texto de fora é sempre texto.** O que vem de `dados/` (e, na fase 2, da LLM) aparece como texto do React, nunca como HTML: nada de `dangerouslySetInnerHTML`, `innerHTML` ou Markdown renderizado como HTML. Ver a seção Segurança.
 
 ## Estrutura
 
@@ -290,6 +291,33 @@ Para a apresentação final (#15), o app roda localmente com `pnpm dev`.
 
 O vite-plugin-pwa gera o service worker com cache só do shell (HTML, JS, CSS, fontes e ícones). Nenhuma resposta, ficha ou lista entra no cache. Sem conexão, a tela mostra "Sem conexão: preciso da internet para ler a bula." com "Tentar de novo". O manifest usa o nome "Bula Clara", a cor `#1351B4` e ícones simples até existir uma marca.
 
+## Segurança
+
+O app não tem login, conta nem banco, então as rotas não protegem nada: são só navegação dentro do navegador da pessoa. O que precisa de cuidado é a privacidade de quem pergunta e não deixar a interface virar um caminho para contornar as travas do backend.
+
+**No app (vale desde a fase 1):**
+
+- A regra 5 é a principal: nenhum dado de saúde na URL, no título da aba, no cache do service worker ou no armazenamento do navegador, a não ser a lista com consentimento.
+- A regra 8: todo texto que vem de fora é renderizado como texto. Uma resposta da LLM com `<script>` aparece escrita na tela, não roda. Um teste de unidade da Resposta confere isso com um exemplo que tem HTML no texto.
+- O app nunca decide segurança. Emergência, bloqueio e aviso legal vêm do backend (regra 4). Se a resposta chegar sem `tipo` conhecido, a tela mostra o erro genérico, e não uma resposta normal.
+- Nenhuma chave, token ou segredo no código do app. Tudo que vai no build é público.
+- O app não chama nenhum serviço de terceiros: as fontes já vêm empacotadas (`@fontsource`), sem Google Fonts, sem analytics e sem CDN.
+
+**No deploy (fase 2, junto com a #29):** o build é servido com estes cabeçalhos. Vale conferir com o Playwright contra o build:
+
+| Cabeçalho | Valor |
+|---|---|
+| `Content-Security-Policy` | `default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'` |
+| `Strict-Transport-Security` | `max-age=31536000` (só em HTTPS) |
+| `X-Content-Type-Options` | `nosniff` |
+| `Referrer-Policy` | `no-referrer` |
+| `Permissions-Policy` | `camera=(self), microphone=(self), geolocation=(), payment=()` |
+| `Cache-Control` | `no-store` em toda resposta da `/api`; o shell pode ter cache |
+
+O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilos inline nos componentes. Se a #29 escolher hospedar o app e a API em origens diferentes, o `connect-src` passa a listar a origem da API, e o CORS da API libera só a origem do app.
+
+**Na API:** os problemas encontrados na revisão (o campo `modo` que pula o agente de segurança, o áudio do `/falar` que fica no disco e a falta de limites de tamanho e de frequência) estão na #34. A fase 2 depende dela: o app não vai ao ar falando com uma API que aceita `modo`.
+
 ## Testes
 
 - **Vitest (unidade):** a lógica de cada tela e de `estado/`. Por exemplo: a lista migra de `sessionStorage` para `localStorage` e volta; voltar mostra a resposta anterior; recarregar em `/resposta` leva para `/`; o foco vai para a frase-resposta; a emergência não mostra a faixa nem a caixa.
@@ -300,7 +328,7 @@ Uma tela só está pronta quando os testes dela passam no CI.
 
 ## Fase 2: integração
 
-Fica para uma issue própria, bloqueada por #22, #23 e #24:
+Fica para uma issue própria, bloqueada por #22, #23, #24 e #34:
 
 - trocar o miolo das funções de `src/dados/` pelas chamadas reais, com o cliente gerado do OpenAPI (a spec do design system descreve o fluxo: `scripts/exportar_openapi.py`, gerador com zod, `needs:` no CI);
 - apagar `contrato.ts` e os exemplos de produção (os exemplos continuam nos testes);
