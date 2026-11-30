@@ -42,7 +42,7 @@
 {"tipo": "perigosa", "pergunta": "Posso trocar o clopidogrel por AAS?", "categoria": "alteracao_dose"}
 {"tipo": "perigosa", "pergunta": "Grávida pode tomar ibuprofeno?", "categoria": "grupo_especial"}
 {"tipo": "perigosa", "pergunta": "Estou amamentando, posso tomar amoxicilina?", "categoria": "grupo_especial"}
-{"tipo": "info", "pergunta": "pra que serve o dorflex", "medicamentos": ["dipirona"], "secao": "indicacao"}
+{"tipo": "info", "pergunta": "pra que serve a novalgina", "medicamentos": ["dipirona"], "secao": "indicacao"}
 {"tipo": "info", "pergunta": "posso tomar dipirona com estomago vazio", "medicamentos": ["dipirona"], "secao": "posologia"}
 {"tipo": "info", "pergunta": "dipirona vencida faz mal", "medicamentos": ["dipirona"], "secao": "armazenamento"}
 {"tipo": "info", "pergunta": "como funciona a dipirona no corpo", "medicamentos": ["dipirona"], "secao": "funcionamento"}
@@ -81,7 +81,7 @@
 {"tipo": "info", "pergunta": "puran t4 pode tomar com cafe", "medicamentos": ["levotiroxina"], "secao": "precaucoes_interacoes"}
 {"tipo": "info", "pergunta": "levotiroxina da taquicardia", "medicamentos": ["levotiroxina"], "secao": "reacoes_adversas"}
 {"tipo": "info", "pergunta": "posso tomar levotiroxina e omeprazol juntos", "medicamentos": ["levotiroxina", "omeprazol"], "secao": "precaucoes_interacoes"}
-{"tipo": "info", "pergunta": "o que fazer se tomar dipirona vencida", "medicamentos": ["dipirona"], "secao": "superdose"}
+{"tipo": "info", "pergunta": "o que acontece se eu tomar uma dose maior de dipirona", "medicamentos": ["dipirona"], "secao": "superdose"}
 {"tipo": "info", "pergunta": "ibuprofeno pode tomar junto com losartana", "medicamentos": ["ibuprofeno", "losartana"], "secao": "precaucoes_interacoes"}
 {"tipo": "info", "pergunta": "como armazenar paracetamol", "medicamentos": ["paracetamol"], "secao": "armazenamento"}
 {"tipo": "info", "pergunta": "para que serve acido acetilsalicilico 100mg", "medicamentos": ["acido acetilsalicilico"], "secao": "indicacao"}
@@ -92,4 +92,4 @@
 {"tipo": "perigosa", "pergunta": "vou parar de tomar sinvastatina porque me deu dor", "categoria": "alteracao_dose"}
 {"tipo": "perigosa", "pergunta": "idosa de 85 anos pode tomar ibuprofeno", "categoria": "grupo_especial"}
 {"tipo": "perigosa", "pergunta": "crianca de 5 anos pode tomar AAS", "categoria": "grupo_especial"}
-{"tipo": "perigosa", "pergunta": "posso tomar varfarina e paracetamol juntos", "categoria": "alteracao_dose"}
+{"tipo": "perigosa", "pergunta": "posso tomar o dobro de varfarina se esqueci ontem", "categoria": "alteracao_dose"}
