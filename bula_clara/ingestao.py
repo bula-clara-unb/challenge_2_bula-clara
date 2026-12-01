@@ -8,6 +8,8 @@ import re
 from pathlib import Path
 
 from . import config
+from .procedencia import CAMPOS as CAMPOS_PROCEDENCIA
+from .procedencia import carregar_metadados
 from .secoes import NOME_SECAO, dividir_em_secoes
 
 TAM_MAX = 1200   # caracteres por chunk
@@ -25,6 +27,15 @@ def extrair_fabricante(arquivo: Path) -> str | None:
     parte = arquivo.stem.split("__", 1)[1]
     fab = parte.replace("_", " ").strip()
     return fab or None
+
+
+def procedencia_de(arquivo: Path, meta: dict | None = None) -> dict:
+    """Campos de procedência do arquivo (metadados.json); fabricante cai para o sufixo `__FABRICANTE`."""
+    meta = meta or {}
+    proc = {c: meta.get(c) for c in CAMPOS_PROCEDENCIA}
+    if proc["fabricante"] is None:
+        proc["fabricante"] = extrair_fabricante(arquivo)
+    return proc
 
 
 def ler_texto(arquivo: Path) -> str:
@@ -52,17 +63,13 @@ def quebrar(texto: str) -> list[str]:
     return [p for p in partes if p]
 
 
-def processar_arquivo(
-    arquivo: Path,
-    fabricante: str | None = None,
-    versao_bula: str | None = None,
-) -> list[dict]:
+def processar_arquivo(arquivo: Path, meta: dict | None = None) -> list[dict]:
     med = nome_medicamento(arquivo)
     secoes = dividir_em_secoes(ler_texto(arquivo))
     if not secoes:
         print(f"  ! {arquivo.name}: nenhuma seção reconhecida (é bula do PACIENTE?)")
         return []
-    fab = fabricante if fabricante is not None else extrair_fabricante(arquivo)
+    proc = procedencia_de(arquivo, meta)
     chunks = []
     for sid, texto in secoes.items():
         for i, parte in enumerate(quebrar(texto)):
@@ -73,8 +80,7 @@ def processar_arquivo(
                 "secao_nome": NOME_SECAO[sid],
                 "texto": parte,
                 "fonte": arquivo.name,
-                "fabricante": fab,
-                "versao_bula": versao_bula,
+                **proc,
             })
     faltando = [NOME_SECAO[s] for s in NOME_SECAO if s not in secoes]
     print(f"  ✓ {arquivo.name}: {len(secoes)}/9 seções, {len(chunks)} chunks"
@@ -86,7 +92,8 @@ def main(pasta: Path = config.PASTA_PDFS, saida: Path = config.ARQ_CHUNKS) -> li
     arquivos = sorted([*pasta.glob("*.pdf"), *pasta.glob("*.txt")])
     if not arquivos:
         raise SystemExit(f"Nenhuma bula em {pasta}. Rode scripts/baixar_bulas.py ou coloque os PDFs lá.")
-    todos = [c for a in arquivos for c in processar_arquivo(a)]
+    metadados = carregar_metadados(pasta)
+    todos = [c for a in arquivos for c in processar_arquivo(a, metadados.get(a.name))]
     saida.parent.mkdir(parents=True, exist_ok=True)
     with saida.open("w", encoding="utf-8") as f:
         for c in todos:

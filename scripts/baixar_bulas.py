@@ -11,12 +11,15 @@ Uso:  python scripts/baixar_bulas.py                 (lista padrão do MVP)
 """
 import sys
 import time
+from datetime import date
 from pathlib import Path
 
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from bula_clara import config  # noqa: E402
+from bula_clara.ingestao import ler_texto  # noqa: E402
+from bula_clara.procedencia import ORIGEM_ANVISA, extrair_data_aprovacao, registrar  # noqa: E402
 
 PASTA = config.PASTA_PDFS
 API = "https://consultas.anvisa.gov.br/api/consulta"
@@ -55,6 +58,8 @@ def baixar(nome: str) -> bool:
         print(f"  ! {nome}: resposta não é PDF (API pode ter mudado)")
         return False
     destino.write_bytes(pdf.content)
+    registrar(PASTA, destino.name, origem=ORIGEM_ANVISA, fabricante=item.get("razaoSocial"),
+              versao_bula=extrair_data_aprovacao(ler_texto(destino)), data_coleta=date.today().isoformat())
     print(f"  ✓ {nome}: {item.get('nomeProduto')} — {item.get('razaoSocial')}")
     return True
 
@@ -80,7 +85,8 @@ def main():
         print("e salve com estes nomes (prefira o genérico ou o de referência):")
         for n in falhas:
             print(f"  - {arquivo_esperado(n).relative_to(config.RAIZ)}")
-        print("Depois confira com:  python scripts/validar_bulas.py")
+        print("Depois registre a procedência:  python scripts/registrar_procedencia.py")
+        print("e confira com:  python scripts/validar_bulas.py")
 
 
 if __name__ == "__main__":

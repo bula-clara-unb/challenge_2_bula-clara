@@ -16,20 +16,38 @@ Este pipeline permite evoluir a base de bulas do Bula Clara de forma contínua e
    - `data/chunks.jsonl`, `data/manifesto.json` e o relatório em `data/relatorios/` são gravados via arquivo temporário + `os.replace`.
    - O ChromaDB recebe apenas remoção das fontes alteradas/removidas e `upsert` dos chunks novos/modificados.
 
-## Metadados opcionais (`metadados.json`)
+## Procedência das bulas (`metadados.json`)
 
-Para registrar procedência sem inventar datas (issue #22), você pode manter um arquivo opcional `data/bulas/metadados.json`:
+Cada bula tem uma entrada em `data/bulas/metadados.json` dizendo de onde veio e de quando é (issue #22):
 
 ```json
 {
-  "losartana__EMS.pdf": {
-    "fabricante": "EMS",
-    "versao_bula": "2025-03-01"
+  "losartana.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-11-03",
+    "data_coleta": "2026-11-20"
   }
 }
 ```
 
-Quando ausente, `versao_bula` permanece `null` e o fabricante é inferido do sufixo `__FABRICANTE` no nome do arquivo, se existir.
+- `versao_bula`: a data "aprovada pela Anvisa em dd/mm/aaaa" escrita na própria bula. Se a bula não traz
+  essa data, ou traz datas diferentes (PDF com várias apresentações), fica `null` e a interface mostra
+  "data da versão não informada". Nunca preenchemos com uma data chutada.
+- `data_coleta`: dia em que o PDF foi baixado (mitigação do risco R5 de `docs/definicoes.md`).
+- `fabricante`: quando `null`, é inferido do sufixo `__FABRICANTE` no nome do arquivo, se existir.
+
+`scripts/baixar_bulas.py` preenche a entrada sozinho. Para PDF baixado à mão, rode
+`python scripts/registrar_procedencia.py` logo depois de salvar o arquivo (usa a data de modificação do
+arquivo como `data_coleta` e não mexe em entradas que já existem).
+
+Esses campos vão para cada chunk, para o manifesto, para os `trechos` do `POST /perguntar` e para a
+página do remédio em `GET /medicamentos/{nome}`. Mudar um deles faz o pipeline reprocessar o arquivo.
+
+Na primeira execução depois dessa mudança, um manifesto antigo não tem `origem` nem `data_coleta`, então
+**todas as bulas aparecem como modificadas e são reprocessadas uma vez**. É esperado; nas execuções
+seguintes volta a ser incremental. Se o índice ChromaDB for antigo, reconstrua com
+`python -m bula_clara.recuperador`.
 
 ## Execução local (CLI)
 

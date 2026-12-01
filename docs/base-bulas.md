@@ -15,6 +15,7 @@ hidroclorotiazida · metformina · sinvastatina · omeprazol · amoxicilina · v
 ```bash
 source .venv/bin/activate
 python scripts/baixar_bulas.py          # 1. tenta baixar pela API do bulário
+python scripts/registrar_procedencia.py # 1b. registra origem e datas em data/bulas/metadados.json (#22)
 python scripts/validar_bulas.py         # 2. confere as 9 seções de cada bula (sai com erro se faltar algo)
 python -m bula_clara.ingestao           # 3. gera data/chunks.jsonl (mostra n/9 e quais seções faltam)
 python -m bula_clara.recuperador        # 4. cria o índice
@@ -37,7 +38,8 @@ que faltam baixar à mão. Não tentamos contornar o bloqueio, por exemplo imita
    `data/bulas/acido_acetilsalicilico.pdf`, `data/bulas/losartana.pdf`, …
    Sufixos são aceitos: `losartana_potassica.pdf` ou `losartana__EMS.pdf` também valem para "losartana".
 
-Os PDFs ficam fora do git (`data/bulas/*.pdf` está no `.gitignore`). Cada pessoa do grupo baixa os seus.
+Os PDFs ficam no git, em `data/bulas/`, junto com `data/bulas/metadados.json` (procedência). Depois de salvar
+um PDF novo, rode `python scripts/registrar_procedencia.py` (ver `docs/pipeline-ingestao.md`).
 
 ### 2. Validação das seções
 
@@ -72,6 +74,7 @@ Variações que já são aceitas:
 | "EU" e "ME" opcionais no esquecimento | `QUANDO ME ESQUECER…`, `QUANDO EU ESQUECER…` |
 | "OS" opcional nos males | `QUAIS MALES QUE ESTE MEDICAMENTO…` |
 | "ESTE" ou "ESSE" | `COMO ESSE MEDICAMENTO FUNCIONA?` |
+| "PRODUTO" no lugar de "MEDICAMENTO" (fitoterápicos) | `PARA QUE ESTE PRODUTO É INDICADO?` (Seakalm) |
 | Acento decomposto pelo PDF (NFD) | `É` extraído como `E` + `◌́` (o texto passa a ser normalizado para NFC) |
 | Hífen invisível (U+00AD) e palavra quebrada no fim da linha | `medica-`/`mento` |
 | Citação de outra seção no meio do texto | `(ver item` / `3. QUANDO NÃO DEVO USAR…)` dentro da seção 4: títulos fora da ordem 1→9 são ignorados |
@@ -122,6 +125,38 @@ efeito na pressão) e detecta a interação.
 - `tests/test_secoes_validacao.py` (novo): cobre as variações e o validador.
 - Os passos 3–5 (ingestão → índice → CLI) foram verificados de ponta a ponta com as bulas fictícias de
   `tests/fixtures/` (TF-IDF + LLM mock): 4/4 bulas com 9/9 seções e a interação ibuprofeno × losartana detectada.
+
+## Base ampliada: 54 bulas (01/12/2026)
+
+Além das 15 do MVP, entraram 39 bulas baixadas à mão do Bulário (genéricos e marcas, inclusive combinações
+e fitoterápicos). Com elas a base tem **54 bulas, todas com 9/9 seções** (1.165 chunks).
+
+- **Fitoterápicos.** A bula do Seakalm (passiflora) escreve "ESTE PRODUTO" nos títulos e era reconhecida
+  com 5/9. Os padrões de `secoes.py` aceitam "MEDICAMENTO" ou "PRODUTO"; nenhuma outra bula mudou.
+- **Nome do arquivo = nome na base.** Bulas de marca ficam com o nome da marca (`concor.pdf`,
+  `tylenol_sinus.pdf`); genéricos, com o princípio ativo (`rosuvastatina_calcica.pdf`).
+- **Classes terapêuticas** (`bula_clara/conhecimento.py`, usadas pelo Agente de Interações): as 54 bulas
+  têm entrada em `CLASSES`. O critério é o mesmo do MVP:
+  - o nome do princípio ativo entra sempre;
+  - um termo de classe só entra se alguma bula da base usa esse termo nas seções 3 ou 4;
+  - termos genéricos que aparecem fora de contexto de interação (corticosteroide, antidepressivo,
+    anti-histamínico, sedativo, opioide, contraceptivo…) estão em `TERMOS_FRACOS`. Eles só contam quando a
+    frase também fala de risco ("aumenta", "reduz", "evite"…).
+
+  Com a base real, aparecem com a frase da bula como evidência, por exemplo: lítio × ibuprofeno,
+  varfarina × cetoprofeno (Fenbip) e clonidina × bisoprolol (Concor).
+- **Princípio ativo → bula de marca** (`APELIDOS`): "salbutamol" → Aerolin, "prednisona" → Corticorten,
+  "bisoprolol" → Concor, "cetoprofeno" → Fenbip, "ciclobenzaprina" → Musculare, e outros. Também entraram as
+  grafias dos genéricos ("rosuvastatina" → `rosuvastatina calcica`, "sumatriptana", "cetorolaco"…).
+- **Identificador** (`agentes/identificador.py`):
+  - o nome de uma bula da base vale mais que um apelido igual: "tylenol" abre `tylenol.pdf`, e não mais a
+    bula de paracetamol;
+  - entre dois nomes encontrados, vale o mais longo: "tylenol sinus" não conta também como "tylenol".
+- **Efeito no catálogo** (`catalogo.py`): o catálogo passa os princípios ativos do CSV da ANVISA pelos
+  mesmos `APELIDOS`. Por isso "prednisona" aparece como `corticorten`, com bula disponível.
+
+Para acrescentar uma bula: salve o PDF, rode `registrar_procedencia.py` e `validar_bulas.py`, e acrescente
+a entrada em `CLASSES` conferindo os termos nas seções 3/4 das outras bulas.
 
 ## Status
 

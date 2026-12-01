@@ -17,11 +17,13 @@ from . import config
 from .conhecimento import CLASSES
 from .ingestao import (
     carregar_chunks,
-    extrair_fabricante,
     ler_texto,
     nome_medicamento,
+    procedencia_de,
     quebrar,
 )
+from .procedencia import CAMPOS as CAMPOS_PROCEDENCIA
+from .procedencia import carregar_metadados as carregar_metadados_extras  # noqa: F401  (nome antigo)
 from .secoes import NOME_SECAO, dividir_em_secoes
 
 
@@ -43,14 +45,6 @@ def carregar_manifesto(arq: Path = config.ARQ_MANIFESTO) -> dict:
         "ultima_execucao": None,
         "arquivos": {},
     }
-
-
-def carregar_metadados_extras(pasta: Path) -> dict:
-    arq = pasta / "metadados.json"
-    if not arq.exists():
-        return {}
-    dados = json.loads(arq.read_text(encoding="utf-8"))
-    return dados if isinstance(dados, dict) else {}
 
 
 def _escrever_atomico(arq: Path, escrever_fn) -> None:
@@ -81,10 +75,8 @@ def salvar_jsonl_atomico(arq: Path, registros: list[dict]) -> None:
     _escrever_atomico(arq, _gravar)
 
 
-def _metadados_esperados(arquivo: Path, meta_extras: dict) -> tuple[str | None, str | None]:
-    meta = meta_extras.get(arquivo.name, {})
-    fab = meta.get("fabricante") if meta.get("fabricante") is not None else extrair_fabricante(arquivo)
-    return fab, meta.get("versao_bula")
+def _metadados_esperados(arquivo: Path, meta_extras: dict) -> dict:
+    return procedencia_de(arquivo, meta_extras.get(arquivo.name))
 
 
 def detectar_delta(
@@ -123,8 +115,8 @@ def detectar_delta(
             novos.append(arquivo)
             continue
 
-        fab_esperado, versao_esperada = _metadados_esperados(arquivo, meta_extras)
-        mudou_meta = reg.get("fabricante") != fab_esperado or reg.get("versao_bula") != versao_esperada
+        esperado = _metadados_esperados(arquivo, meta_extras)
+        mudou_meta = any(reg.get(c) != esperado[c] for c in CAMPOS_PROCEDENCIA)
         if reg.get("sha256") != hashes[arquivo.name] or mudou_meta:
             modificados.append(arquivo)
         elif reg.get("status") == "quarentena":
@@ -151,16 +143,14 @@ def avaliar_arquivo(
     medicamentos_ativos: set[str],
 ) -> tuple[dict, list[dict]]:
     med = nome_medicamento(arquivo)
-    fabricante = meta_extra.get("fabricante") if meta_extra.get("fabricante") is not None else extrair_fabricante(arquivo)
-    versao_bula = meta_extra.get("versao_bula")
+    proc = procedencia_de(arquivo, meta_extra)
     agora = datetime.now(timezone.utc).isoformat()
 
     if med in medicamentos_ativos:
         registro = {
             "fonte": arquivo.name,
             "medicamento": med,
-            "fabricante": fabricante,
-            "versao_bula": versao_bula,
+            **proc,
             "sha256": sha256,
             "status": "quarentena",
             "secoes_reconhecidas": 0,
@@ -179,8 +169,7 @@ def avaliar_arquivo(
         registro = {
             "fonte": arquivo.name,
             "medicamento": med,
-            "fabricante": fabricante,
-            "versao_bula": versao_bula,
+            **proc,
             "sha256": sha256,
             "status": "quarentena",
             "secoes_reconhecidas": len(secoes),
@@ -202,16 +191,14 @@ def avaliar_arquivo(
                 "secao_nome": NOME_SECAO[sid],
                 "texto": parte,
                 "fonte": arquivo.name,
-                "fabricante": fabricante,
-                "versao_bula": versao_bula,
+                **proc,
             })
 
     avisos = ["sem_classes_em_conhecimento"] if med not in CLASSES else []
     registro = {
         "fonte": arquivo.name,
         "medicamento": med,
-        "fabricante": fabricante,
-        "versao_bula": versao_bula,
+        **proc,
         "sha256": sha256,
         "status": "ativo",
         "secoes_reconhecidas": len(secoes),
