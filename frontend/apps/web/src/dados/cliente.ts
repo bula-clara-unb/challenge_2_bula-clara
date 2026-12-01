@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from 'zod/mini';
 
 /** `rede`: a API não respondeu a tempo ou caiu. `formato`: respondeu algo fora do contrato. */
 export type TipoDeErro = 'rede' | 'formato';
@@ -35,7 +35,7 @@ function cancelamento(sinal: AbortSignal): unknown {
 /** Chama a API em /api, com tempo máximo, cancelamento e validação pelo contrato. */
 export async function pedir<T>(
   caminho: string,
-  esquema: z.ZodType<T>,
+  esquema: z.ZodMiniType<T>,
   { metodo = 'GET', corpo, tempoMaximoMs = TEMPO_MAXIMO.padrao, sinal }: Pedido = {},
 ): Promise<T> {
   if (sinal?.aborted) throw cancelamento(sinal);

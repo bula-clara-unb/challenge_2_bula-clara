@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { pedir, TEMPO_MAXIMO } from './cliente';
 import {
   esquemaFicha,

@@ -1,10 +1,14 @@
 // O contrato com a API (docs/app-web.md, seção Contrato). Os mesmos campos de bula_clara/contrato.py.
 // Os cenários gravados em e2e/cenarios passam por aqui e pelo Pydantic: se um lado mudar, o CI quebra.
-import { z } from 'zod';
+// zod/mini: a mesma validação, com bem menos JavaScript (o app tem 150 KB de orçamento inicial).
+import { z } from 'zod/mini';
 
 /** Campo que o backend manda como null quando não tem: vira undefined, como na spec. */
-function opcional<T extends z.ZodType>(esquema: T) {
-  return esquema.nullish().transform((valor) => valor ?? undefined);
+function opcional<T extends z.ZodMiniType>(esquema: T) {
+  return z.pipe(
+    z.nullish(esquema),
+    z.transform((valor: z.output<T> | null | undefined) => valor ?? undefined),
+  );
 }
 
 export const esquemaSaude = z.strictObject({
@@ -21,9 +25,9 @@ const esquemaContato = z.strictObject({
 });
 
 const esquemaTrecho = z.strictObject({
-  numero: z.number().int().min(1),
+  numero: z.int().check(z.minimum(1)),
   medicamento: z.string(),
-  secao: z.number().int().min(1).max(9),
+  secao: z.int().check(z.minimum(1), z.maximum(9)),
 });
 
 const esquemaInteracao = z.union([
@@ -51,14 +55,14 @@ const esquemaTrace = z.strictObject({
 const esquemaNormal = z.strictObject({
   tipo: z.literal('resposta'),
   categoria_risco: z.null(),
-  frase_resposta: z.string().min(1),
+  frase_resposta: z.string().check(z.minLength(1)),
   explicacao: z.string(),
   avisos: z.array(z.string()),
   medicamentos: z.array(z.string()),
   considerados_da_lista: z.array(z.string()),
   interacoes: z.array(esquemaInteracao),
   trechos: z.array(esquemaTrecho),
-  bulas: z.array(z.strictObject({ medicamento: z.string(), versao: z.string().nullable() })),
+  bulas: z.array(z.strictObject({ medicamento: z.string(), versao: z.nullable(z.string()) })),
   passos: z.array(z.string()),
   aviso_legal: z.string(),
   trace: opcional(esquemaTrace),
@@ -69,7 +73,7 @@ const esquemaEmergencia = z.strictObject({
   categoria_risco: z.literal('emergencia'),
   titulo: z.string(),
   mensagem: z.string(),
-  contatos: z.array(esquemaContato).min(1),
+  contatos: z.array(esquemaContato).check(z.minLength(1)),
   enquanto_espera: opcional(z.strictObject({ titulo: z.string(), texto: z.string() })),
   aviso_legal: z.string(),
 });
@@ -100,8 +104,10 @@ export const esquemaResposta = z.discriminatedUnion('tipo', [
 
 export const esquemaFicha = z.strictObject({
   medicamento: z.string(),
-  versao: z.string().nullable(),
-  secoes: z.array(z.strictObject({ numero: z.number().int().min(1).max(9), pergunta: z.string(), texto: z.string() })),
+  versao: z.nullable(z.string()),
+  secoes: z.array(
+    z.strictObject({ numero: z.int().check(z.minimum(1), z.maximum(9)), pergunta: z.string(), texto: z.string() }),
+  ),
 });
 
 export const esquemaRemedioDaBase = z.strictObject({ id: z.string(), nome: z.string() });

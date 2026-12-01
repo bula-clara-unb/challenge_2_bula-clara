@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { ErroDoCliente, foiCancelada, pedir } from './cliente';
 
 const esquema = z.strictObject({ ok: z.boolean() });
