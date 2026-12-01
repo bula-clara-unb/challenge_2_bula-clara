@@ -84,3 +84,26 @@ def test_nome_da_base_vale_mais_que_apelido_e_nome_mais_longo_ganha():
     assert idf.identificar("tylenol")[0][0] == "tylenol"
     assert [m for m, _ in idf.identificar("tomei tylenol sinus")] == ["tylenol sinus"]
     assert AgenteIdentificador(["paracetamol"]).identificar("tylenol")[0][0] == "paracetamol"
+
+
+@pytest.mark.parametrize("pergunta, esperados", [
+    ("posso tomar perfenol multi junto com perfenol?", {"perfenol multi", "perfenol"}),
+    ("tylenol sinus e tylenol juntos?", {"tylenol sinus", "tylenol"}),
+    ("tomei perfenol multi", {"perfenol multi"}),
+])
+def test_nome_contido_em_outro_so_some_dentro_dele(pergunta, esperados):
+    from bula_clara.agentes.identificador import AgenteIdentificador
+    idf = AgenteIdentificador(["perfenol", "perfenol multi", "tylenol", "tylenol sinus", "paracetamol"])
+    assert {m for m, _ in idf.identificar(pergunta)} == esperados
+
+
+@pytest.mark.parametrize("pergunta", [
+    "Posso tomar drospirenona com amoxicilina?",
+    "etinilestradiol corta efeito com amoxicilina?",
+    "tomo drospirenona e etinilestradiol, posso usar amoxicilina?",
+    "yaz com amoxicilina",
+])
+def test_anticoncepcional_e_encontrado_pelos_principios_ativos(pergunta):
+    from bula_clara.agentes.identificador import AgenteIdentificador
+    idf = AgenteIdentificador(["drospirenona+etinilestradiol", "amoxicilina"])
+    assert {m for m, _ in idf.identificar(pergunta)} == {"drospirenona+etinilestradiol", "amoxicilina"}

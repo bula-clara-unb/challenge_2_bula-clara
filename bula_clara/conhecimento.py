@@ -9,7 +9,9 @@ e 3 ("Quando não devo usar") das bulas reais da base. A busca é por PREFIXO de
 """
 
 # nome comercial / popular / grafia alternativa  ->  nome na base (= nome do arquivo da bula)
-# Só remédios de UM princípio ativo: combinações (ex.: Dorflex) ficam de fora de propósito.
+# Marcas: só remédios de UM princípio ativo; marcas de combinações (ex.: Dorflex) ficam de fora de propósito.
+# Exceção: quando a bula de uma combinação está na base e nenhuma outra bula tem aqueles princípios ativos,
+# os nomes deles levam a ela (senão ninguém consegue perguntar sobre ela pelo nome do remédio).
 APELIDOS = {
     # dipirona
     "novalgina": "dipirona", "dipirona sodica": "dipirona", "dipirona monoidratada": "dipirona",
@@ -59,6 +61,10 @@ APELIDOS = {
     "ciclobenzaprina": "musculare", "cloridrato de ciclobenzaprina": "musculare",
     "nafazolina": "neosoro", "cloridrato de nafazolina": "neosoro",
     "levodropropizina": "percof",
+    "drospirenona": "drospirenona+etinilestradiol", "etinilestradiol": "drospirenona+etinilestradiol",
+    "drospirenona e etinilestradiol": "drospirenona+etinilestradiol",
+    "drospirenona + etinilestradiol": "drospirenona+etinilestradiol",
+    "yaz": "drospirenona+etinilestradiol",   # mesma composição da bula (3 mg + 0,02 mg)
     "prometazina": "profergan", "cloridrato de prometazina": "profergan",
     "passiflora": "seakalm", "passiflora incarnata": "seakalm",
     "trifolium pratense": "climatrix",
@@ -154,6 +160,6 @@ CLASSES |= {
 # termos de classe genéricos demais: só contam como interação se aparecerem perto de palavras de risco
 TERMOS_FRACOS = {"analgésico", "antitérmic", "antagonista", "anti-hipertensiv", "antibiótico", "aine", "aas",
                  # aparecem muito fora de contexto de interação (ex.: "use junto com corticosteroides" na asma)
-                 "corticosteroide", "corticosteróide", "antidepressiv", "anti-histamínic", "sedativ",
+                 "corticoide", "corticosteroide", "corticosteróide", "glicocorticoide", "antidepressiv", "anti-histamínic", "sedativ",
                  "fitoterápic", "contraceptiv", "estrogênio", "vitamina b", "broncodilatador", "anticolinérgic",
                  "opioide", "opióide"}

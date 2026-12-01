@@ -21,19 +21,21 @@ class AgenteIdentificador(Agente):
 
     def identificar(self, texto: str) -> list[tuple[str, float]]:
         t = normalizar(texto)
-        palavras = re.findall(r"[a-z0-9]+", t)
         achados: dict[str, float] = {}
         # 1) correspondência exata (inclui nomes compostos, ex.: "acido acetilsalicilico")
-        exatos = [termo for termo in self.vocab if re.search(rf"\b{re.escape(termo)}\b", t)]
-        for termo in exatos:
-            # "tylenol sinus" não conta também como "tylenol": vale o nome mais longo
-            if not any(outro != termo and re.search(rf"\b{re.escape(termo)}\b", outro) for outro in exatos):
+        ocorrencias = [(m.start(), m.end(), termo) for termo in self.vocab
+                       for m in re.finditer(rf"\b{re.escape(termo)}\b", t)]
+        for ini, fim, termo in ocorrencias:
+            # o "tylenol" de "tylenol sinus" não conta como outro remédio; só a ocorrência DENTRO do nome
+            # mais longo é descartada ("tylenol sinus e tylenol" continua achando os dois)
+            if not any(i <= ini and fim <= f and (i, f) != (ini, fim) for i, f, _ in ocorrencias):
                 achados[self.vocab[termo]] = 1.0
         # 2) correspondência aproximada palavra a palavra (erros de digitação: "losartan", "dipirôna")
         termos_simples = [k for k in self.vocab if " " not in k]
-        ja_cobertas = {w for termo in exatos for w in termo.split()}
-        for p in palavras:
-            if len(p) < 5 or p in ja_cobertas:
+        for mp in re.finditer(r"[a-z0-9]+", t):
+            p = mp.group()
+            ja_coberta = any(i <= mp.start() and mp.end() <= f for i, f, _ in ocorrencias)
+            if len(p) < 5 or ja_coberta:
                 continue
             m = difflib.get_close_matches(p, termos_simples, n=1, cutoff=0.8)
             if m:

@@ -60,6 +60,9 @@ python scripts/avaliar_imagens.py                                  # acurácia n
 ```
 API da página do remédio: `GET /medicamentos/{nome}` devolve as 9 seções da bula na ordem da RDC 47/2009,
 com a fonte e a data da versão (`data/bulas/metadados.json`, ver `docs/pipeline-ingestao.md`).
+Quem já tinha o índice ChromaDB criado antes disso precisa reconstruí-lo (`python -m bula_clara.recuperador`):
+os campos de procedência só entram no índice quando ele é criado, e sem isso `origem` e `data_coleta` vêm
+`null` nos trechos do `/perguntar`.
 
 API: `POST /perguntar-multimodal` (form-data: `pergunta`, `medicamentos_em_uso`, `imagem`, `audio`) e `POST /falar`.
 Código: `bula_clara/multimodal/` (OCR e voz), `bula_clara/agentes/leitor_imagem.py`, `bula_clara/assistente.py`.

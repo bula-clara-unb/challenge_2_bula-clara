@@ -44,6 +44,11 @@ arquivo como `data_coleta` e não mexe em entradas que já existem).
 Esses campos vão para cada chunk, para o manifesto, para os `trechos` do `POST /perguntar` e para a
 página do remédio em `GET /medicamentos/{nome}`. Mudar um deles faz o pipeline reprocessar o arquivo.
 
+Na primeira execução depois dessa mudança, um manifesto antigo não tem `origem` nem `data_coleta`, então
+**todas as bulas aparecem como modificadas e são reprocessadas uma vez**. É esperado; nas execuções
+seguintes volta a ser incremental. Se o índice ChromaDB for antigo, reconstrua com
+`python -m bula_clara.recuperador`.
+
 ## Execução local (CLI)
 
 ```bash

@@ -102,3 +102,14 @@ def test_registrar_mantem_campos_existentes(tmp_path):
     entrada = registrar(tmp_path, "x.pdf", fabricante="EMS")
     assert entrada == {"origem": "Bulário Eletrônico da ANVISA", "fabricante": "EMS",
                        "versao_bula": None, "data_coleta": None}
+
+
+def test_duas_bulas_da_mesma_substancia_nao_se_misturam():
+    from bula_clara.pagina import montar_pagina
+    def chunk(fonte, texto, fab):
+        return {"id": "dipirona::indicacao::0", "medicamento": "dipirona", "secao": "indicacao",
+                "secao_nome": "Para que serve", "texto": texto, "fonte": fonte, "fabricante": fab}
+    pagina = montar_pagina([chunk("dipirona__EMS.pdf", "texto da EMS", "EMS"),
+                            chunk("dipirona.pdf", "texto da referência", None)], "dipirona")
+    assert pagina["procedencia"]["arquivo"] == "dipirona.pdf"
+    assert [s["texto"] for s in pagina["secoes"]] == ["texto da referência"]

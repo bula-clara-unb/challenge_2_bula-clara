@@ -38,6 +38,10 @@ def montar_pagina(chunks: list[dict], nome: str) -> dict | None:
     if med is None:
         return None
     do_med = [c for c in chunks if c["medicamento"] == med]
+    # duas bulas da mesma substância (dipirona.pdf e dipirona__EMS.pdf) não podem virar uma página misturada:
+    # vale a primeira em ordem alfabética, como no pipeline (que põe a outra em quarentena)
+    fonte = min(c.get("fonte") or "" for c in do_med)
+    do_med = [c for c in do_med if (c.get("fonte") or "") == fonte]
     por_secao: dict[str, list[dict]] = {}
     for c in do_med:
         por_secao.setdefault(c["secao"], []).append(c)
