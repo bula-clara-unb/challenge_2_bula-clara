@@ -2,8 +2,10 @@
 Pensado para idosos e pessoas com baixa visão.
 
 Fala → texto: faster-whisper (local; baixa o modelo na 1ª vez). Modelo via BULA_WHISPER (padrão "small").
-Texto → fala: gTTS (voz Google, precisa de internet) ou pyttsx3 (offline, voz do sistema).
-              Escolha com BULA_TTS=gtts|pyttsx3 (padrão gtts).
+Texto → fala: pyttsx3 (offline, voz do sistema) é o PADRÃO. O gTTS manda o texto para o Google, o que fere o
+              docs/etica.md ("nenhum envio para API de terceiros"); só é usado se a pessoa pedir explicitamente
+              com BULA_TTS=gtts, rodando a CLI no próprio computador. O app web nem usa o /falar: fala com as
+              vozes do próprio aparelho (speechSynthesis com localService: true).
 """
 import os
 import re
@@ -19,15 +21,29 @@ def _whisper():
     return WhisperModel(os.getenv("BULA_WHISPER", "small"), device="auto", compute_type="int8")
 
 
-def transcrever(audio) -> dict:
-    """audio: caminho do arquivo ou bytes (wav, mp3, ogg/opus do WhatsApp, m4a...)."""
+class AudioLongoDemais(ValueError):
+    """O áudio passa do limite de duração (a API devolve 413)."""
+
+
+TAXA = 16000   # Hz, o que o Whisper usa
+
+
+def transcrever(audio, max_segundos: float | None = None) -> dict:
+    """audio: caminho do arquivo ou bytes (wav, mp3, ogg/opus do WhatsApp, m4a...).
+    Com max_segundos, o áudio é decodificado e medido ANTES de transcrever: se passar, AudioLongoDemais."""
     caminho, temp = audio, None
     if isinstance(audio, (bytes, bytearray)):
         temp = tempfile.NamedTemporaryFile(delete=False, suffix=".audio")
         temp.write(audio); temp.close()
         caminho = temp.name
     try:
-        segmentos, info = _whisper().transcribe(str(caminho), language="pt", vad_filter=True,
+        entrada = str(caminho)
+        if max_segundos is not None:
+            from faster_whisper.audio import decode_audio
+            entrada = decode_audio(str(caminho), sampling_rate=TAXA)
+            if len(entrada) / TAXA > max_segundos:
+                raise AudioLongoDemais(f"áudio com {len(entrada) / TAXA:.0f} s (máximo {max_segundos:.0f} s)")
+        segmentos, info = _whisper().transcribe(entrada, language="pt", vad_filter=True,
                                                 initial_prompt="Pergunta sobre remédio e bula.")
         segs = list(segmentos)
         texto = " ".join(s.text.strip() for s in segs).strip()
@@ -59,9 +75,10 @@ def texto_para_fala(resposta: str) -> str:
 
 
 def falar(resposta: str, saida: str | Path | None = None) -> Path:
-    """Gera o áudio (mp3 com gTTS, wav com pyttsx3) e devolve o caminho."""
+    """Gera o áudio (wav com pyttsx3, o padrão; mp3 com gTTS só com BULA_TTS=gtts) e devolve o caminho.
+    Quem chama é responsável por apagar o arquivo depois de usar."""
     texto = texto_para_fala(resposta)
-    backend = os.getenv("BULA_TTS", "gtts")
+    backend = os.getenv("BULA_TTS", "pyttsx3")
     if backend == "pyttsx3":
         import pyttsx3
         saida = Path(saida or tempfile.mktemp(suffix=".wav"))
