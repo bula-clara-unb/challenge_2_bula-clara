@@ -41,6 +41,20 @@ que faltam baixar à mão. Não tentamos contornar o bloqueio, por exemplo imita
 Os PDFs ficam no git, em `data/bulas/`, junto com `data/bulas/metadados.json` (procedência). Depois de salvar
 um PDF novo, rode `python scripts/registrar_procedencia.py` (ver `docs/pipeline-ingestao.md`).
 
+**Atalho para os passos 4 e o registro: `scripts/importar_bulas.py`.** Baixe as bulas normalmente no seu
+navegador; elas vão para a pasta Downloads com qualquer nome (`bula_1796164685497.pdf`). Depois rode:
+
+```
+python scripts/importar_bulas.py
+```
+
+Para cada PDF baixado nos últimos 2 dias, o script:
+- confere se é **Bula do Paciente** e ignora a do profissional e outros PDFs;
+- **sugere o nome** a partir da capa: a marca®, se houver, senão o princípio ativo sem o sal (`cloridrato de sertralina` → `sertralina`). Você confirma com Enter ou digita outro nome;
+- move o PDF para `data/bulas/<nome>.pdf` e registra a procedência no `metadados.json`: fabricante, versão aprovada escrita na bula e data do download. Assim, não é preciso rodar o `registrar_procedencia.py` depois.
+
+O script **não acessa o site da ANVISA**, só organiza o que já foi baixado à mão, então a decisão acima continua valendo. Nas 54 bulas da base, a sugestão de nome coincidiu com o nome escolhido em 49. Nas outras 5, ele sugeriu a marca ou o nome sem o sal, e basta corrigir na confirmação. Opções: `--dias N`, `--copiar` (mantém o original), `--sim` (aceita tudo) e `--pasta`.
+
 ### 2. Validação das seções
 
 `scripts/validar_bulas.py` imprime uma linha por medicamento:
