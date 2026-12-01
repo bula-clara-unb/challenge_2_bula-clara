@@ -160,15 +160,28 @@ class RemedioDaBase(Modelo):
 
 # ---------------- auxiliares de texto ----------------
 
-# Fim de frase: ponto, exclamação ou interrogação que não está entre dígitos ("2.5 mg"), seguido das
-# citações [n] que acompanham a frase e de um espaço (ou do fim do texto).
-_FIM_DE_FRASE = re.compile(r"[.!?](?!\d)(?:\s*\[\d+\])*(?=\s|$)")
+# Fim de frase: ponto, exclamação ou interrogação que não está entre dígitos ("2.5 mg"), seguido de
+# aspas ou parêntese que fecham, das citações [n] que acompanham a frase e de um espaço (ou do fim).
+_FIM_DE_FRASE = re.compile(r"[.!?](?!\d)[\"'”’»)]*(?:\s*\[\d+\])*(?=\s|$)")
+# Ponto que não fecha frase: abreviação ("aprox.", "Dr.") ou número de item de lista ("1. Tome...").
+_ABREVIACOES = {"aprox", "ex", "dr", "dra", "sr", "sra", "etc", "obs", "p"}
+_ITEM_DE_LISTA = re.compile(r"(?:^|:\s)\d+$")
+
+
+def _fecha_frase(texto: str, m: re.Match) -> bool:
+    if texto[m.start()] != ".":
+        return True
+    antes = texto[:m.start()]
+    palavra = re.search(r"[^\s(\"'“‘«]*$", antes).group()
+    if palavra.lower() in _ABREVIACOES:
+        return False
+    return not _ITEM_DE_LISTA.search(antes)
 
 
 def separar_frase_resposta(texto: str) -> tuple[str, str]:
     """Primeira frase (a frase-resposta) e o resto (a explicação). O resto pode ser vazio."""
     texto = " ".join(texto.split())
-    m = _FIM_DE_FRASE.search(texto)
+    m = next((m for m in _FIM_DE_FRASE.finditer(texto) if _fecha_frase(texto, m)), None)
     if not m:
         return texto, ""
     return texto[:m.end()].strip(), texto[m.end():].strip()

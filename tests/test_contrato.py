@@ -68,6 +68,15 @@ from bula_clara.contrato import juntar_partes, lista_humana, nome_de_exibicao, s
     ("Tome 2,5 mg ao dia [1]. Depois volte.", "Tome 2,5 mg ao dia [1].", "Depois volte."),
     ("Uma frase só, sem ponto", "Uma frase só, sem ponto", ""),
     ("  Espaços   demais.  Aqui.  ", "Espaços demais.", "Aqui."),
+    ('"Citação." Resto.', '"Citação."', "Resto."),
+    ("Diz a bula (seção 4.) Depois.", "Diz a bula (seção 4.)", "Depois."),
+    ("1. Tome com água. 2. Depois.", "1. Tome com água.", "2. Depois."),
+    ("Siga assim: 1. Tome com água. 2. Depois.", "Siga assim: 1. Tome com água.", "2. Depois."),
+    ("A dose máxima é 4. Depois, pare.", "A dose máxima é 4.", "Depois, pare."),
+    ("Tome (aprox. 1 comprimido) ao dia. Depois.", "Tome (aprox. 1 comprimido) ao dia.", "Depois."),
+    ("O Dr. Silva recomenda. Depois.", "O Dr. Silva recomenda.", "Depois."),
+    ("Evite álcool, cafeína etc. e descanse. Depois.", "Evite álcool, cafeína etc. e descanse.", "Depois."),
+    ("Veja a p. 3 da bula. Depois.", "Veja a p. 3 da bula.", "Depois."),
 ])
 def test_separar_frase_resposta(texto, frase, resto):
     assert separar_frase_resposta(texto) == (frase, resto)
