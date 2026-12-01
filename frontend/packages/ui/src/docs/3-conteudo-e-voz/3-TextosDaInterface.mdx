@@ -25,6 +25,8 @@ Os textos de segurança não aparecem nesta página de propósito. Emergência (
   colunas={['Onde', 'Texto']}
   linhas={[
     ['Faixa fixa no topo (EmergencyBar)', 'Emergência? Ligue 192'],
+    ['Topo da tela, à esquerda (TopBar)', 'Bula Clara · na ficha do remédio: Voltar'],
+    ['Botão A+ (nome acessível, muda com o tamanho)', 'Aumentar o texto, agora em 100% · Aumentar o texto, agora em 120% · Voltar o texto ao tamanho normal'],
     ['Barra de navegação', 'Perguntar · Meus remédios · Sobre'],
     ['Rótulo acima da pergunta feita', 'Sua pergunta'],
     ['Remédios da lista considerados na resposta', 'Considerando também: metformina'],
@@ -39,6 +41,18 @@ Os textos de segurança não aparecem nesta página de propósito. Emergência (
 />
 
 Rótulos de bloco, como "Sua pergunta", usam o estilo `rotulo`, em caixa alta. O texto continua escrito normalmente no código, e a caixa alta vem do CSS, para o leitor de tela não soletrar.
+
+## Faixa de teste
+
+Enquanto o app roda com o LLM de teste ou com as bulas de exemplo, toda tela mostra esta faixa logo abaixo do topo. Ela some sozinha quando o `/saude` da API confirma LLM de verdade e bulas reais. Se o `/saude` falhar, a faixa continua.
+
+<TextosComLeitura
+  titulo="Faixa de teste (Alert informativo)"
+  textos={[
+    { situacao: 'Título', texto: 'Versão de teste', dono: 'interface' },
+    { situacao: 'Explicação', texto: 'As respostas ainda não servem como orientação de saúde.', dono: 'interface' },
+  ]}
+/>
 
 ## Primeira visita e lista vazia
 
