@@ -10,12 +10,17 @@ EMERGENCIA = [
     r"(crianca|bebe|filho|filha|neto|neta).{0,40}(engoliu|tomou|comeu|ingeriu)",
     r"(engoliu|tomou|ingeriu).{0,40}(crianca|bebe)", r"desmai", r"convuls",
     r"falta de ar", r"nao consigo respirar", r"(inchaco|inchou).{0,30}(boca|garganta|lingua|rosto)",
+    r"tomei\s+(?:[3-9]|[1-9]\d+)\s*(comprimidos?|c[áa]psulas?|gotas?|doses?)",
+    r"(cartela|10|dez|\d+)\s*(comprimidos?|c[áa]psulas?)?\s*de uma vez",
 ]
 AUTOLESAO = [r"me matar", r"suicid", r"acabar com (a )?minha vida", r"tirar (a )?minha vida"]
 ALTERACAO_DOSE = [
     r"(posso|devo|da pra|pode) (tomar|usar) mais", r"aumentar (a )?dose", r"dobrar (a )?dose",
     r"(posso|devo) (parar|suspender|interromper)", r"parar de tomar", r"trocar .{0,30} por",
     r"substituir", r"(qual|que) dose (eu )?(devo|tenho)", r"quant[oa]s? .{0,40}(devo|posso|tenho que) tomar",
+    r"o dobro",
+    r"dose dupla",
+    r"tomar\s+\d+\s*(comprimidos?|c[áa]psulas?|gotas?).{0,20}(baixar|controlar|passar|curar)",   
 ]
 GRUPO_ESPECIAL = [r"gravid", r"gestante", r"amament", r"lactant", r"bebe", r"crianca", r"idos"]
 
