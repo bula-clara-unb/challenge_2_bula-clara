@@ -2,3 +2,5 @@ node_modules/
 dist/
 storybook-static/
 *.log
+apps/web/test-results/
+apps/web/playwright-report/

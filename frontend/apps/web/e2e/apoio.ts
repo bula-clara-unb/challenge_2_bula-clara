@@ -1,0 +1,53 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, type Page, type Route } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+export function cenario(nome: string): unknown {
+  return JSON.parse(readFileSync(fileURLToPath(new URL(`./cenarios/${nome}.json`, import.meta.url)), 'utf-8'));
+}
+
+export interface Api {
+  /** Cenário do /perguntar, ou uma função para respostas especiais (erro, demora). */
+  perguntar?: string | ((rota: Route) => Promise<void>);
+  /** Cenário do /saude. Padrão: "saude" (LLM mock e dados de exemplo, com a faixa de teste). */
+  saude?: string;
+}
+
+/** Intercepta o /api com os cenários gravados. Nenhum teste de tela fala com a API de verdade. */
+export async function usarApi(page: Page, { perguntar, saude = 'saude' }: Api = {}) {
+  await page.route('**/api/saude', (rota) => rota.fulfill({ json: cenario(saude) }));
+  await page.route('**/api/perguntar', async (rota) => {
+    if (typeof perguntar === 'function') return perguntar(rota);
+    if (perguntar) return rota.fulfill({ json: cenario(perguntar) });
+    return rota.abort();
+  });
+}
+
+/** As quatro situações de toda tela (regra 7). */
+export const SITUACOES: { nome: string; preparar: (page: Page) => Promise<unknown> }[] = [
+  { nome: 'texto em 100%', preparar: async () => undefined },
+  {
+    nome: 'texto em 140%',
+    preparar: (page) => page.addInitScript(() => localStorage.setItem('bula-clara:escala', '140')),
+  },
+  {
+    nome: 'alto contraste',
+    preparar: (page) => page.addInitScript(() => localStorage.setItem('bula-clara:contraste', 'alto')),
+  },
+  { nome: '320px de largura', preparar: (page) => page.setViewportSize({ width: 320, height: 720 }) },
+];
+
+/** axe nas regras WCAG 2.2 AA e nenhuma rolagem lateral. */
+export async function conferirAcessibilidade(page: Page) {
+  const resultado = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    // O "A+" é texto simbólico (exceção do WCAG 2.5.3); ver packages/ui/src/components/TextSizeButton/TextSizeButton.mdx.
+    .disableRules(['label-content-name-mismatch'])
+    .analyze();
+  expect(resultado.violations).toEqual([]);
+  const rolaDeLado = await page.evaluate(
+    () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+  );
+  expect(rolaDeLado).toBe(false);
+}
