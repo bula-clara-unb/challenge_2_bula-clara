@@ -12,6 +12,8 @@ O app já nasce falando com a API de verdade, sem uma fase de dados de exemplo n
 2. **Base do app:** `TopBar` e `TextSizeButton` no `packages/ui`, o `apps/web` com Moldura, rotas, A+, contraste, a faixa de teste, o cliente da API, o job `web` no CI e o README de como rodar.
 3. **Fluxo principal:** as telas Perguntar e Resposta completas, a Emergência, o Bloqueio, o "não consegui responder" e o erro do envio. Emergência e bloqueio entram aqui, e não depois, porque um app que pode receber `tipo: emergencia` tem que mostrar isso direito desde o primeiro dia.
 
+O esqueleto tem uma issue própria, a #36, que junta as três etapas e aponta para a #23 e a #34.
+
 Com o esqueleto na `dev`, **o grupo faz o resto das telas**, cada uma com a sua issue: Ficha, Foto, Voz, Meus remédios, Sobre, PWA e sem conexão. Cada issue diz como trabalhar antes de o backend dela existir (Storybook e Playwright com uma resposta gravada).
 
 **O app não vai ao ar** até a #34 estar fechada inteira e a hospedagem da #29 estar decidida. Até lá, ele roda localmente.
@@ -36,7 +38,7 @@ Com o esqueleto na `dev`, **o grupo faz o resto das telas**, cada uma com a sua 
 
 Estas regras são o motivo de esta spec existir. Quem implementa uma tela segue todas, e a revisão do PR confere cada uma.
 
-1. **Só componentes do design system.** A tela monta componentes de `@bula-clara/ui` e usa classes Tailwind só com tokens (`p-4`, `text-corpo`, `bg-surface-info`). Nada de cor, tamanho de fonte ou sombra solta. Se faltar um componente, ele entra primeiro em `packages/ui`, com teste, story e página, num PR próprio.
+1. **Só componentes do design system.** A tela monta componentes de `@bula-clara/ui` e usa classes Tailwind só com tokens (`p-4`, `text-corpo`, `bg-surface-info`). Nada de cor, tamanho de fonte ou sombra solta. Se faltar um componente, ele entra em `packages/ui` antes da tela que o usa, com teste, story e página.
 2. **O visual aprovado manda.** A referência de cada tela é a tela do canvas e a página de Padrões indicadas na issue. Quando as duas divergirem, a página de Padrões vale, porque ela já tem as correções que o grupo aprovou (as diferenças estão listadas no plano 3, em `docs/superpowers/plans/2026-11-26-design-system-3-dominio.md`).
 3. **Textos exatos.** Os textos fixos são os da página Conteúdo e voz/Textos da interface do Storybook. Não reescreva, não encurte e não "melhore". Texto novo entra primeiro nessa página, com o índice de Flesch de 50 ou mais.
 4. **A interface não escreve texto de segurança.** Emergência, bloqueio por dose, grupo especial, avisos e aviso legal vêm sempre do backend. A tela só escolhe o componente e cuida do layout. Ver `docs/etica.md`.
@@ -103,6 +105,8 @@ A `Moldura` envolve todas as telas e monta o que o canvas repete:
 
 Na mesma etapa, o `InputDock` passa a aceitar `onAbrirCamera` e `onGravar` opcionais: sem a função, o botão não aparece. Assim o app não mostra botão que não funciona antes da #24.
 
+**As telas do grupo, enquanto não existem.** A barra de navegação do `InputDock` sempre mostra Perguntar, Meus remédios e Sobre, então o esqueleto já cria `/meus-remedios` e `/sobre` só com a Moldura e o título (`h1`), que já são textos do design system. Nada de "em construção" ou outro texto novo. A Resposta do esqueleto mostra as citações `[n]` no texto, mas ainda sem o `SourceChip`, que exige uma ação: ele entra junto com a tela da Ficha.
+
 O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva até ele. O título da aba é fixo por tela ("Bula Clara · Resposta") e nunca leva nome de remédio.
 
 **Faixa de teste.** Logo abaixo do topo, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface na etapa da base, com Flesch de 50 ou mais (regra 3).
@@ -113,8 +117,8 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 
 **`bula_clara/contrato.py`** tem os modelos Pydantic da seção Contrato e a função `montar_resposta(consulta) -> Resposta`:
 
-- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa esta etapa é quem escreveu o `seguranca.py`.
-- **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde "Não encontrei essa informação na bula.", que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
+- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa o PR é a mariapinaclara, que escreveu as regras atuais do `seguranca.py`, então ela confere esses textos com atenção.
+- **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde que não achou a informação (o texto começa com "Não encontrei", comparado sem acento e sem diferença de maiúscula), que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
 - **Resposta normal.**
   - `frase_resposta` é a primeira frase do texto da LLM, e `explicacao` é o resto. A separação respeita números decimais ("2,5 mg") e mantém a citação `[n]` junto da frase que ela acompanha. Se o texto tiver uma frase só, a explicação fica vazia, e a tela esconde essa camada.
   - `avisos` traz os alertas do `seguranca_pos` (dose não confirmada na bula, afirmação não encontrada). Eles ficam junto da frase-resposta, porque a dose duvidosa pode estar justamente nela. O aviso de interação não entra aqui, porque já aparece no bloco de interação.
@@ -129,7 +133,7 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 | Endpoint | O que devolve |
 |---|---|
 | `GET /saude` | `{ ok, llm, dados_de_exemplo }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
-| `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API |
+| `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API, e qualquer campo a mais é recusado com 422 (`extra="forbid"`) |
 | `GET /medicamentos` | `[{ id, nome }]` |
 | `GET /medicamentos/{id}` | a ficha mínima: as seções que existem nos trechos, na ordem da RDC 47/2009, com `versao: null`. A #22 completa com a data da bula |
 
@@ -314,21 +318,21 @@ Os arquivos passam pelo Pydantic (no pytest) e pelo zod (no Vitest). É isso que
 ## Navegação e estado
 
 - **Qual tela mostrar.** `/resposta` decide pelo `tipo`: `resposta` monta o bloco de resposta, `emergencia` o cartão de emergência, `bloqueio` o `SafetyNotice` e `sem_resposta` o aviso de "não consegui".
-- **Perguntar.** Quando a pessoa envia uma pergunta (pela caixa, por um exemplo, pela foto ou pela voz confirmadas), o app chama `perguntar`, mostra o `LoadingStatus` em `/resposta` e, quando a resposta chega, guarda ela em `estado/respostas.ts` com um id. A navegação para `/resposta` leva só esse id no estado do router (`navigate('/resposta', { state: { id } })`).
+- **Perguntar.** Quando a pessoa envia uma pergunta (pela caixa, por um exemplo, pela foto ou pela voz confirmadas), o app cria um id em `estado/respostas.ts`, começa a chamada de `perguntar` ali mesmo e vai na hora para `/resposta`, levando só o id no estado do router (`navigate('/resposta', { state: { id } })`). A tela mostra o `LoadingStatus` enquanto a resposta daquele id não chega, e a resposta fica guardada no mesmo lugar quando chega. A chamada e o `AbortController` dela vivem em `estado/respostas.ts`, e não na tela: sair de `/resposta` para outra rota ou mandar outra pergunta cancela a que está em andamento.
 - **Voltar.** Cada resposta é um passo no histórico. Voltar mostra a resposta anterior, que continua na memória. Se o id não existir mais (a página foi recarregada), a tela leva a pessoa para `/` sem mensagem de erro.
-- **Ficha.** O `SourceChip` abre `/remedio` com `{ medicamento, secao, frase }` no estado do router. A ficha abre a seção citada e destaca a frase. Se a página for recarregada em `/remedio`, o estado some e a pessoa volta para `/`.
+- **Ficha.** O `SourceChip` guarda `{ medicamento, secao, frase }` na memória da página (o mesmo esquema das respostas) e abre `/remedio` levando só o id no estado do router. A ficha abre a seção citada e destaca a frase. O estado do router fica salvo no histórico do navegador e sobrevive a uma recarga, por isso ele nunca leva nome de remédio nem frase da bula (regra 5). Se a página for recarregada, o id não existe mais na memória e a pessoa volta para `/`.
 - **Perguntar mais.** As sugestões vêm de `sugestoesDePerguntarMais`, do `@bula-clara/ui`, e mandam uma pergunta nova como se a pessoa tivesse digitado.
 - **Lista de remédios.** Vive em `sessionStorage`. Com "Lembrar neste aparelho" ligado, passa para `localStorage`. Desligar apaga o `localStorage` na hora. "Apagar tudo" limpa os dois e confirma com o Toast. A lista vai em `medicamentos_em_uso` a cada pergunta.
 - **A+ e contraste.** `estado/preferencias.ts` guarda `escala` (100, 120 ou 140) e `contraste` (`padrao` ou `alto`) no `localStorage` e aplica no `<html>` (`data-escala` e `data-contraste`), como o design system espera. Sem escolha salva, o contraste segue o `prefers-contrast` do sistema.
 
 ## As telas
 
-Cada tela tem uma issue própria, com a lista de componentes, os textos, os cenários e os critérios de aceite. Aqui fica só o resumo.
+As telas do esqueleto ficam na #36. As outras têm uma issue cada, com a lista de componentes, os textos, os cenários e os critérios de aceite. Aqui fica só o resumo.
 
 | Tela | Canvas | Padrões | Componentes principais | Quando |
 |---|---|---|---|---|
 | Perguntar (`/`) | `Main.dc.html` | Primeira visita | `Heading`, `Text`, `Button`, `SuggestionChip`, `InputDock` | esqueleto |
-| Resposta (`/resposta`) | `Resposta.dc.html`, `AltoContraste.dc.html` | Bloco de resposta | `AnswerHeadline`, `LoadingStatus`, `ListenButton`, `InteractionCallout`, `Prose`, `SourceChip`, `ProvenanceSeal`, `ReasoningSteps`, `SuggestionChip`, `DisclaimerFooter`, `DemoTrace` | esqueleto |
+| Resposta (`/resposta`) | `Resposta.dc.html`, `AltoContraste.dc.html` | Bloco de resposta | `AnswerHeadline`, `LoadingStatus`, `ListenButton`, `InteractionCallout`, `Prose`, `SourceChip` (com a Ficha), `ProvenanceSeal`, `ReasoningSteps`, `SuggestionChip`, `DisclaimerFooter`, `DemoTrace` | esqueleto |
 | Emergência | `Emergencia.dc.html` | Emergência | `EmergencyCard`, `DisclaimerFooter` | esqueleto |
 | Bloqueio | `Bloqueio.dc.html` | Bloco de resposta (seção "Regras") e a página do `SafetyNotice` | `SafetyNotice`, `DisclaimerFooter` | esqueleto |
 | Ficha (`/remedio`) | `Ficha.dc.html` | Ficha do remédio | `Heading`, `ProvenanceSeal`, `ListenButton`, `Accordion`, `Disclosure` | grupo; com a ficha mínima já dá para fazer, e a #22 completa a data |
@@ -338,7 +342,7 @@ Cada tela tem uma issue própria, com a lista de componentes, os textos, os cen�
 | Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
 | Erros e sem conexão | — | Erros | `Alert`, `Button` | o erro do envio no esqueleto; sem conexão com o PWA, pelo grupo |
 
-Onde a tela mostra os `avisos` da resposta normal: logo abaixo da frase-resposta, com o componente que a página Padrões/Bloco de resposta usa para avisos de cuidado. Se a página não tiver um caso assim, a issue da Resposta acrescenta o exemplo nela primeiro (regra 1).
+Onde a tela mostra os `avisos` da resposta normal: logo abaixo da frase-resposta, com o componente que a página Padrões/Bloco de resposta usa para avisos de cuidado. Se a página não tiver um caso assim, a etapa do fluxo principal acrescenta o exemplo nela primeiro (regra 1).
 
 **As telas aprovadas estão no repositório**, em `docs/telas/`, como imagens de 390px de largura tiradas do canvas: `perguntar.png`, `resposta.png`, `resposta-alto-contraste-140.png`, `ficha.png`, `emergencia.png`, `bloqueio.png`, `foto.png` e `meus-remedios.png`. É por elas que quem implementa (pessoa ou agente) confere o visual, porque o canvas original fica fora do git. O artifact do canvas (https://claude.ai/artifact/HsoifdUqhsMKzDzg66bA3F) continua sendo a fonte, para quem tiver acesso. As páginas de Padrões ficam no Storybook (`pnpm storybook` em `frontend/`).
 
