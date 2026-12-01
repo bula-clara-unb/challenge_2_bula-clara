@@ -12,15 +12,16 @@ import { Sobre } from './rotas/Sobre/Sobre';
 // inicial caber no orçamento (docs/app-web.md). O foco ao chegar fica com a própria tela.
 const Resposta = lazy(() => import('./rotas/Resposta/Resposta').then((m) => ({ default: m.Resposta })));
 
-/** Ao trocar de tela, o foco vai para o título (regra 6). Na primeira tela, o navegador decide. */
+/**
+ * Ao trocar de tela, o foco vai para o título (regra 6). Na primeira tela, o navegador decide.
+ * Compara com a tela anterior em vez de contar efeitos: o StrictMode roda o efeito duas vezes.
+ */
 function useFocoAoNavegar() {
   const { key } = useLocation();
-  const primeira = useRef(true);
+  const anterior = useRef(key);
   useEffect(() => {
-    if (primeira.current) {
-      primeira.current = false;
-      return;
-    }
+    if (anterior.current === key) return;
+    anterior.current = key;
     focarTituloPrincipal();
   }, [key]);
 }

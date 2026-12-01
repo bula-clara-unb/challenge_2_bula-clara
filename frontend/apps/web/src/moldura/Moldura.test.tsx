@@ -70,6 +70,12 @@ describe('Moldura', () => {
     expect(localStorage.getItem('bula-clara:escala')).toBe('120');
   });
 
+  it('na primeira tela o foco fica onde o navegador pôs, mesmo no StrictMode', async () => {
+    renderizar('/', undefined, { strict: true });
+    expect(await screen.findByRole('heading', { level: 1 })).not.toHaveFocus();
+    expect(document.body).toHaveFocus();
+  });
+
   it('ao trocar de tela, o foco vai para o título', async () => {
     renderizar('/');
     await userEvent.click(screen.getByRole('link', { name: 'Sobre' }));
