@@ -9,7 +9,7 @@ Backends (escolha com BULA_OCR=tesseract|easyocr; padrão: tesseract, se instala
 import io
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PIL import Image, ImageFilter, ImageOps
 
@@ -19,6 +19,8 @@ class ResultadoOCR:
     texto: str
     confianca: float      # 0–1 (média das palavras reconhecidas)
     backend: str
+    # (palavra, altura relativa 0–1): o nome do remédio costuma ser o MAIOR texto da caixa
+    palavras: list[tuple[str, float]] = field(default_factory=list)
 
 
 def abrir_imagem(imagem) -> Image.Image:
@@ -52,19 +54,26 @@ class OCRTesseract:
         self.idioma = idioma
         self.pt.get_tesseract_version()   # falha cedo se o programa não estiver instalado
 
+    def variantes(self, img: Image.Image):
+        """Normal, invertida (letra branca em fundo colorido) e as duas binarizadas (fundo com degradê)."""
+        binaria = img.point(lambda x: 255 if x > 140 else 0)
+        return (img, ImageOps.invert(img), binaria, ImageOps.invert(binaria))
+
     def ler(self, img: Image.Image) -> ResultadoOCR:
-        textos, confs = [], []
-        # tenta a imagem normal e a invertida (caixas com letra branca em fundo colorido)
-        for variante in (img, ImageOps.invert(img)):
+        textos, confs, palavras = [], [], []
+        for variante in self.variantes(img):
             d = self.pt.image_to_data(variante, lang=self.idioma, config="--psm 11",
                                       output_type=self.pt.Output.DICT)
-            palavras = [(p.strip(), float(c) / 100) for p, c in zip(d["text"], d["conf"])
-                        if p.strip() and float(c) > 30]
-            novas = [p for p, _ in palavras]
+            lidas = [(p.strip(), float(c) / 100, h) for p, c, h in zip(d["text"], d["conf"], d["height"])
+                     if p.strip() and float(c) > 30]
+            palavras += [(p, h) for p, _, h in lidas]
+            novas = [p for p, _, _ in lidas]
             if novas and " ".join(novas) not in " ".join(textos):   # não repete a mesma leitura
                 textos += novas
-                confs += [c for _, c in palavras]
-        return ResultadoOCR(" ".join(textos), sum(confs) / len(confs) if confs else 0.0, self.nome)
+                confs += [c for _, c, _ in lidas]
+        maior = max((h for _, h in palavras), default=1) or 1
+        return ResultadoOCR(" ".join(textos), sum(confs) / len(confs) if confs else 0.0, self.nome,
+                            [(p, h / maior) for p, h in palavras])
 
 
 class OCREasy:
