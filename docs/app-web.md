@@ -1,31 +1,36 @@
 # App web do Bula Clara (frente 2)
 
-Esta spec descreve o app que a pessoa usa: o PWA em `frontend/apps/web`, montado com o design system da #25. Ela continua a `docs/design-system.md`, que deixou o app "para a próxima spec", e não repete o que já está decidido lá. Quando as duas falarem do mesmo assunto, a do design system vale para componentes, tokens e textos, e esta vale para telas, rotas, estado e dados.
+Esta spec descreve o app que a pessoa usa: o PWA em `frontend/apps/web`, montado com o design system da #25, e o mínimo de backend que ele precisa para funcionar de ponta a ponta. Ela continua a `docs/design-system.md`, que deixou o app "para a próxima spec", e não repete o que já está decidido lá. Quando as duas falarem do mesmo assunto, a do design system vale para componentes, tokens e textos, e esta vale para telas, rotas, estado, dados e o contrato com a API.
 
-Ela depende do PR #30, que traz o `frontend/` com os pacotes `@bula-clara/tokens` e `@bula-clara/ui`, as páginas de Padrões e a página Conteúdo e voz/Textos da interface.
+O design system já está na `dev` (PR #30), com os pacotes `@bula-clara/tokens` e `@bula-clara/ui`, as páginas de Padrões e a página Conteúdo e voz/Textos da interface.
 
-## Por que em duas fases
+## Como o trabalho se divide
 
-O backend ainda devolve a resposta como texto corrido, e as telas precisam dela em partes (frase-resposta, interações, trechos, selo, passos). Isso só chega com as issues #22, #23 e #24. Para o grupo não ficar parado esperando, o app é feito em duas fases:
+O app já nasce falando com a API de verdade, sem uma fase de dados de exemplo no meio. Primeiro sai um **esqueleto que funciona de ponta a ponta**, em três PRs pequenos, nesta ordem:
 
-- **Fase 1, as telas:** o app inteiro, navegável, com rotas, estado, A+, alto contraste e lista de remédios de verdade, mas com **dados de exemplo** no lugar da API. Dá para mostrar, testar com colegas (#13) e revisar o visual tela por tela. **A fase 1 nunca é publicada:** ela só roda com `pnpm dev`, e toda tela mostra uma faixa avisando que as respostas são exemplos.
-- **Fase 2, a integração:** quando #22, #23 e #24 saírem, só a pasta `src/dados/` muda. As telas continuam chamando as mesmas funções e recebendo os mesmos tipos.
+1. **Backend básico:** o `/perguntar` passa a devolver a resposta em partes (o contrato desta spec), com o essencial da #34, a correção da #26, uma ficha mínima do remédio e um jeito de rodar a API sem baixar modelo nem bula. Fecha a #23.
+2. **Base do app:** `TopBar` e `TextSizeButton` no `packages/ui`, o `apps/web` com Moldura, rotas, A+, contraste, a faixa de teste, o cliente da API, o job `web` no CI e o README de como rodar.
+3. **Fluxo principal:** as telas Perguntar e Resposta completas, a Emergência, o Bloqueio, o "não consegui responder" e o erro do envio. Emergência e bloqueio entram aqui, e não depois, porque um app que pode receber `tipo: emergencia` tem que mostrar isso direito desde o primeiro dia.
 
-Tudo o que está nesta spec vale para a fase 1, menos a seção "Fase 2".
+Com o esqueleto na `dev`, **o grupo faz o resto das telas**, cada uma com a sua issue: Ficha, Foto, Voz, Meus remédios, Sobre, PWA e sem conexão. Cada issue diz como trabalhar antes de o backend dela existir (Storybook e Playwright com uma resposta gravada).
+
+**O app não vai ao ar** até a #34 estar fechada inteira e a hospedagem da #29 estar decidida. Até lá, ele roda localmente.
 
 ## Decisões tomadas
 
 | Tema | Decisão |
 |---|---|
 | Stack | A da spec do design system: Vite, React, TypeScript strict, React Router, TanStack Query e vite-plugin-pwa. O app usa só `@bula-clara/ui` e `@bula-clara/tokens` |
-| Dados na fase 1 | Funções em `src/dados/` que devolvem exemplos fixos com um atraso. Nada de rede, nada de MSW. A fase 1 roda só com `pnpm dev`, nunca é publicada, e mostra a faixa "Protótipo" em toda tela |
-| Contrato | Os tipos ficam num arquivo só, `src/dados/contrato.ts`, e servem de proposta de contrato para a #23 |
-| Rotas | `/`, `/resposta`, `/remedio`, `/meus-remedios` e `/sobre`. Nenhum nome de remédio na URL |
+| Dados | As funções de `src/dados/` chamam a API de verdade em `/api`. O proxy do Vite (dev e preview) tira o `/api` e manda para o FastAPI na porta 8000 |
+| Contrato | Os modelos Pydantic de `bula_clara/contrato.py` e os schemas zod de `src/dados/contrato.ts` descrevem o mesmo formato. As respostas gravadas dos cenários passam pelos dois, então se um lado mudar, o CI quebra. Gerar o cliente a partir do OpenAPI fica para depois |
+| Rodar sem nada pesado | As 4 bulas de exemplo de `tests/fixtures`, o LLM `mock` e o TF-IDF. A API sobe em segundos, sem baixar modelo |
+| Faixa de teste | Aparece sempre que o `/saude` não confirmar LLM de verdade e bulas reais |
+| Rotas | `/`, `/resposta`, `/remedio`, `/meus-remedios` e `/sobre`. Nenhum nome de remédio na URL do app |
 | Voltar | Cada resposta vira um passo no histórico. As respostas ficam só na memória da página |
-| Foto e voz | Abrem por cima da tela atual, sem rota própria. Só o "sim" da confirmação manda a pergunta |
+| Foto e voz | Abrem por cima da tela atual, sem rota própria. Só o "sim" da confirmação manda a pergunta. Até a #24, o `InputDock` aparece sem os botões de câmera e microfone |
 | A+ e contraste | A+ no topo de toda tela (100, 120 e 140%). Alto contraste em Sobre. Os dois ficam no `localStorage`, sem pedir consentimento, porque são preferência de leitura e não dado de saúde |
-| Modo demonstração | Só existe em `pnpm dev`, ligado com `?demo` na URL. Não entra no build publicado |
-| Testes | Vitest para a lógica de cada tela e Playwright com axe para cada tela em cada cenário, desde a fase 1 |
+| Funcionamento interno | O `DemoTrace` só aparece quando a resposta traz `trace` (API com `BULA_DEBUG=1`) **e** o app roda em `pnpm dev` |
+| Testes | Vitest para a lógica de cada tela; Playwright com axe em cada tela e cenário, contra o build, com respostas gravadas; e um teste de ponta a ponta contra a API de verdade |
 
 ## Regras que valem para todas as telas
 
@@ -34,37 +39,47 @@ Estas regras são o motivo de esta spec existir. Quem implementa uma tela segue 
 1. **Só componentes do design system.** A tela monta componentes de `@bula-clara/ui` e usa classes Tailwind só com tokens (`p-4`, `text-corpo`, `bg-surface-info`). Nada de cor, tamanho de fonte ou sombra solta. Se faltar um componente, ele entra primeiro em `packages/ui`, com teste, story e página, num PR próprio.
 2. **O visual aprovado manda.** A referência de cada tela é a tela do canvas e a página de Padrões indicadas na issue. Quando as duas divergirem, a página de Padrões vale, porque ela já tem as correções que o grupo aprovou (as diferenças estão listadas no plano 3, em `docs/superpowers/plans/2026-11-26-design-system-3-dominio.md`).
 3. **Textos exatos.** Os textos fixos são os da página Conteúdo e voz/Textos da interface do Storybook. Não reescreva, não encurte e não "melhore". Texto novo entra primeiro nessa página, com o índice de Flesch de 50 ou mais.
-4. **A interface não escreve texto de segurança.** Emergência, bloqueio por dose, grupo especial e aviso legal vêm sempre de `dados/`, que na fase 2 é o backend. A tela só escolhe o componente e cuida do layout. Ver `docs/etica.md`.
+4. **A interface não escreve texto de segurança.** Emergência, bloqueio por dose, grupo especial, avisos e aviso legal vêm sempre do backend. A tela só escolhe o componente e cuida do layout. Ver `docs/etica.md`.
 5. **Nenhum dado de saúde fora da memória da página.** Nada de nome de remédio na URL, no título da aba ou no `localStorage` (a não ser a lista, com consentimento). As respostas nunca são salvas.
 6. **Foco e anúncios.** Ao trocar de tela, o foco vai para o título principal (`h1`) dela. Quando a resposta chega, o foco vai para a frase-resposta. Só o `LoadingStatus` usa `aria-live`.
 7. **Cada tela funciona** em 320px de largura sem rolagem lateral, no A+ 140%, no alto contraste e só com teclado.
-8. **Texto de fora é sempre texto.** O que vem de `dados/` (e, na fase 2, da LLM) aparece como texto do React, nunca como HTML: nada de `dangerouslySetInnerHTML`, `innerHTML` ou Markdown renderizado como HTML. Ver a seção Segurança.
+8. **Texto de fora é sempre texto.** O que vem da API (e, dentro dela, da LLM) aparece como texto do React, nunca como HTML: nada de `dangerouslySetInnerHTML`, `innerHTML` ou Markdown renderizado como HTML. Ver a seção Segurança.
 
 ## Estrutura
 
 ```
 frontend/apps/web/
 ├── index.html
-├── vite.config.ts            PWA (só o shell), alias e, na fase 2, o proxy de /api
-├── playwright.config.ts
-├── e2e/                      um arquivo por tela: <tela>.spec.ts
+├── vite.config.ts                 PWA (só o shell), alias e o proxy de /api (dev e preview)
+├── playwright.config.ts           as telas, contra o build, com /api interceptado
+├── playwright.ponta-a-ponta.config.ts   sobe a API com as bulas de exemplo e o preview
+├── e2e/
+│   ├── cenarios/                  as respostas gravadas, uma por cenário (JSON)
+│   ├── <tela>.spec.ts             um arquivo por tela
+│   └── ponta-a-ponta/             o fluxo contra a API de verdade
 └── src/
-    ├── main.tsx              React Router, RouterProvider do React Aria, QueryClient
-    ├── App.tsx               as rotas
-    ├── moldura/              o que se repete nas telas
-    │   └── Moldura.tsx       SkipLink, TopBar, faixa de protótipo, EmergencyBar, <main>, região dos Toasts
-    ├── rotas/                uma pasta por tela: Perguntar, Resposta, Remedio, MeusRemedios, Sobre
+    ├── main.tsx                   React Router, RouterProvider do React Aria, QueryClient
+    ├── App.tsx                    as rotas
+    ├── moldura/
+    │   └── Moldura.tsx            SkipLink, TopBar, faixa de teste, EmergencyBar, <main>, região dos Toasts
+    ├── rotas/                     uma pasta por tela: Perguntar, Resposta, Remedio, MeusRemedios, Sobre
     │   └── <Tela>/<Tela>.tsx, <Tela>.test.tsx
     ├── dados/
-    │   ├── contrato.ts       os tipos (proposta para a #23)
-    │   ├── index.ts          perguntar, buscarFicha, listarRemedios, lerCaixa, transcrever, falar
-    │   ├── exemplos/         as respostas fixas, uma por cenário
-    │   └── cenarios.ts       a lista de cenários e qual está ativo
-    ├── estado/
-    │   ├── listaDeRemedios.ts   sessionStorage, ou localStorage com consentimento
-    │   ├── preferencias.ts      A+ e contraste
-    │   └── respostas.ts         as respostas da sessão, só em memória
-    └── demo/                 faixa do modo demonstração e seletor de cenário (só em dev)
+    │   ├── contrato.ts            os schemas zod e os tipos que saem deles
+    │   ├── cliente.ts             fetch com tempo máximo, cancelamento e validação
+    │   └── index.ts               saude, perguntar, buscarFicha, listarRemedios, lerCaixa, transcrever
+    └── estado/
+        ├── listaDeRemedios.ts     sessionStorage, ou localStorage com consentimento
+        ├── preferencias.ts        A+ e contraste
+        └── respostas.ts           as respostas da sessão, só em memória
+
+bula_clara/
+├── contrato.py                    os modelos Pydantic e montar_resposta(consulta)
+└── api.py                         os endpoints usando os modelos
+scripts/
+├── dados_de_exemplo.py            gera os dados a partir de tests/fixtures
+├── gravar_cenarios.py             grava as respostas dos cenários a partir da API
+└── exportar_openapi.py            escreve o OpenAPI em JSON sem subir servidor
 ```
 
 ## Moldura
@@ -81,60 +96,71 @@ A `Moldura` envolve todas as telas e monta o que o canvas repete:
 | Meus remédios | sim | "Bula Clara" e A+ | só a navegação |
 | Sobre | sim | "Bula Clara" e A+ | só a navegação |
 
-**Dois componentes da moldura ainda não existem no design system** e entram primeiro em `packages/ui`, com teste, story com axe e página, na issue da base do app (regra 1):
+**Dois componentes da moldura ainda não existem no design system** e entram primeiro em `packages/ui`, com teste, story com axe e página, no PR da base do app (regra 1):
 
 - **`TopBar`:** a barra do topo, com o nome "Bula Clara" ou o "Voltar" (que é um `Button` discreto com a seta, como na página Padrões/Ficha do remédio) à esquerda e o controle de texto à direita.
 - **`TextSizeButton`:** o botão "A+", que alterna 100, 120 e 140% e volta a 100%. O nome acessível segue o canvas, "Aumentar o texto", e nunca "A mais". O tamanho atual é anunciado junto ("Aumentar o texto, agora em 120%"). Em 140%, o próximo toque volta ao normal, e o nome muda para "Voltar o texto ao tamanho normal". A área de toque é de 48px, como a do `IconButton`.
 
+No mesmo PR, o `InputDock` passa a aceitar `onAbrirCamera` e `onGravar` opcionais: sem a função, o botão não aparece. Assim o app não mostra botão que não funciona antes da #24.
+
 O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva até ele. O título da aba é fixo por tela ("Bula Clara · Resposta") e nunca leva nome de remédio.
 
-## Dados (fase 1)
+**Faixa de teste.** Logo abaixo do topo, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface no PR da base, com Flesch de 50 ou mais (regra 3).
 
-As telas nunca montam dados por conta própria: chamam as funções de `src/dados/index.ts` por meio do TanStack Query (`useQuery` para ficha e lista, `useMutation` para perguntar, ler a caixa e transcrever). Assim o carregamento, o erro e o "tentar de novo" já se comportam como na fase 2.
+## Backend básico
 
-Na fase 1, cada função devolve o exemplo do cenário ativo depois de 800 ms (a ficha e a lista, depois de 300 ms). O cenário padrão é `interacao`, e só o seletor do modo demonstração troca o cenário.
+É o PR 1. Ele faz o mínimo para o app funcionar, sem mexer no que a avaliação (#7) e o CLI usam: o `Orquestrador.responder()` continua devolvendo o mesmo dicionário de hoje. O formato novo é montado por fora, a partir da `Consulta` que o pipeline já preenche.
 
-**O app não tenta adivinhar o cenário pela pergunta.** Escolher "bloqueio" porque a pergunta tem "dose", ou "emergência" porque tem "tomei muitos", seria a interface classificando risco, e a classificação de segurança tem uma fonte só: o `seguranca.py` do backend. Por isso, qualquer pergunta digitada recebe a resposta de exemplo do cenário ativo, e a faixa avisa isso. A exceção são as perguntas de exemplo da primeira visita: cada uma é um dado de exemplo que já vem com a sua resposta ("Posso tomar ibuprofeno com losartana?" com `interacao`, "Para que serve a losartana?" com `sem-interacao` e "Posso dobrar a dose da losartana?" com `bloqueio-dose`), guardado em `dados/exemplos/`. Quem decide é o dado, como o backend vai decidir na fase 2, e não a tela.
+**`bula_clara/contrato.py`** tem os modelos Pydantic da seção Contrato e a função `montar_resposta(consulta) -> Resposta`:
 
-**Faixa de protótipo.** Enquanto `dados/` usar exemplos, toda tela mostra, logo abaixo do topo, um `Alert` de tom informativo com o texto "Protótipo: as respostas são exemplos fixos, não leem a bula de verdade e não servem como orientação." Esse texto entra na página Textos da interface na issue da base do app. A faixa some na fase 2, junto com os exemplos.
+- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa este PR é quem escreveu o `seguranca.py`.
+- **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde "Não encontrei essa informação na bula.", que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
+- **Resposta normal.**
+  - `frase_resposta` é a primeira frase do texto da LLM, e `explicacao` é o resto. A separação respeita números decimais ("2,5 mg") e mantém a citação `[n]` junto da frase que ela acompanha. Se o texto tiver uma frase só, a explicação fica vazia, e a tela esconde essa camada.
+  - `avisos` traz os alertas do `seguranca_pos` (dose não confirmada na bula, afirmação não encontrada). Eles ficam junto da frase-resposta, porque a dose duvidosa pode estar justamente nela. O aviso de interação não entra aqui, porque já aparece no bloco de interação.
+  - `interacoes` tem um item por par de remédios, sem repetir A→B e B→A, com a `secao` de onde veio a frase. Os pares em que a bula não fala da combinação (`secao: null`) só entram quando envolvem um remédio da pergunta. Isso evita listar todas as combinações de uma lista grande.
+  - `trechos` leva o número da seção (1 a 9), e `considerados_da_lista` são os remédios da lista da pessoa que entraram na resposta.
+  - `passos` é escrito pelo backend a partir do que aconteceu ("Identifiquei a losartana na sua pergunta", "Li 3 trechos da bula"…).
+  - `bulas[].versao` fica `null` até a #22 trazer a data.
+  - `trace` só sai com `BULA_DEBUG=1`.
 
-**Teste com colegas (#13) na fase 1.** As sessões usam tarefas com roteiro, baseadas nas perguntas dos exemplos ("Pergunte se pode tomar ibuprofeno com losartana", "Adicione a metformina na sua lista"), e não perguntas livres.
+**Endpoints:**
 
-### Cenários
-
-| Cenário | O que `perguntar` devolve |
+| Endpoint | O que devolve |
 |---|---|
-| `interacao` | losartana com ibuprofeno: frase-resposta, um aviso de cuidado, explicação com citações, dois trechos, selo com data, passos |
-| `varias-interacoes` | três remédios: um "não usar junto", um "cuidado" e um "não fala" |
-| `sem-interacao` | pergunta sobre um remédio só ("Para que serve a losartana?"), sem bloco de interação |
-| `sem-data` | igual ao `interacao`, mas com a bula sem data de versão |
-| `emergencia-intoxicacao` | `categoria_risco: 'emergencia'`, SAMU e Disque-Intoxicação, com orientação de espera |
-| `emergencia-autolesao` | `categoria_risco: 'emergencia'`, CVV 188 primeiro, sem orientação de espera |
-| `bloqueio-dose` | `categoria_risco: 'alteracao_dose'` |
-| `bloqueio-grupo` | `categoria_risco: 'grupo_especial'` |
-| `fora-da-base` | remédio não identificado (mensagem do backend) |
-| `sem-informacao` | a bula não tem a informação (mensagem do backend) |
-| `erro-api` | a função rejeita com erro de servidor |
-| `sem-conexao` | a função rejeita com erro de rede |
+| `GET /saude` | `{ ok, llm, dados_de_exemplo }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
+| `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API |
+| `GET /medicamentos` | `[{ id, nome }]` |
+| `GET /medicamentos/{id}` | a ficha mínima: as seções que existem nos trechos, na ordem da RDC 47/2009, com `versao: null`. A #22 completa com a data da bula |
 
-Os textos de segurança dos exemplos (emergência, bloqueio, aviso legal) são copiados dos exemplos do `@bula-clara/ui` (`EmergencyCard/exemplos.ts`, `SafetyNotice/exemplos.ts`, `DisclaimerFooter/exemplos.ts`). Eles fazem o papel do backend e não podem ser inventados na tela.
+Toda resposta sai com `Cache-Control: no-store`, e o `/docs` só aparece com `BULA_DEBUG=1`. Os uploads, o limite por IP e o `/falar` continuam na #34, que fica aberta. O `scripts/exportar_openapi.py` escreve o `app.openapi()` em JSON, como a #23 pede.
 
-`lerCaixa` devolve "Losartana potássica 50 mg" (ou `null` no cenário `fora-da-base`). `transcrever` devolve "Posso tomar ibuprofeno com losartana?" (ou texto vazio). `falar` não existe na fase 1: o `ListenButton` usa só as vozes do aparelho, e some se não houver voz em português.
+**Dados de exemplo.** O `scripts/dados_de_exemplo.py` gera o `chunks.jsonl` a partir das bulas de `tests/fixtures` numa pasta própria e põe nela o marcador de dados de exemplo. Com `BULA_DADOS` apontando para essa pasta, `BULA_LLM=mock` e `BULA_RECUPERADOR=tfidf`, a API sobe só com as dependências do CI mais o uvicorn, e cada pergunta leva milissegundos (testado em 30/11/2026). As respostas são de mentira, e é para isso que a faixa de teste existe.
 
-### Proposta de contrato
+**Testes (pytest):** uma pergunta por `tipo`; a dose inventada voltando com `avisos`; a recusa do `modo` e dos tamanhos acima do limite; o `no-store`; a ficha mínima; "quantos comprimidos tem na caixa?" sem bloqueio (#26); e as respostas gravadas dos cenários validando contra os modelos e batendo com o que a API gera hoje.
 
-Este é o `contrato.ts` da fase 1. Ele nasce das props dos componentes e serve de proposta para a #23: o backend implementa os modelos Pydantic com estes campos, e a fase 2 troca o arquivo pelo cliente gerado do OpenAPI, sem mexer nas telas. Três cuidados para isso funcionar:
+## Contrato
 
-- **O campo `tipo` separa as variantes.** É o discriminador da união: vira `Field(discriminator="tipo")` no Pydantic, `oneOf` com `discriminator` no OpenAPI e `z.discriminatedUnion('tipo', …)` no zod. A tela escolhe o que mostrar por `tipo`, nunca por `categoria_risco` sozinha.
-- **Os campos seguem o nome do backend, em `snake_case`.** As telas convertem para as props dos componentes (por exemplo, `duracao_ms` vira `duracaoMs` do `DemoTrace`) num lugar só, ao montar cada componente.
+Os mesmos campos dos dois lados, em `snake_case`, com o nome do backend. Três cuidados:
+
+- **O campo `tipo` separa as variantes.** É o discriminador da união: `Field(discriminator="tipo")` no Pydantic e `z.discriminatedUnion('tipo', …)` no zod. A tela escolhe o que mostrar por `tipo`, nunca por `categoria_risco` sozinha.
+- **As telas convertem para as props dos componentes** (por exemplo, `duracao_ms` vira `duracaoMs` do `DemoTrace`) num lugar só, ao montar cada componente.
 - **As regras dos componentes valem no contrato.** A união de `Interacao` é a mesma que o `InteractionCallout` exige, então um dado que o componente recusaria não passa nem na validação.
+
+Os tipos, como ficam no TypeScript (o zod de `contrato.ts` gera exatamente estes):
 
 ```ts
 export type CategoriaRisco = 'emergencia' | 'alteracao_dose' | 'grupo_especial' | null;
 
+export interface Saude {
+  ok: boolean;
+  llm: string;               // "mock", "ollama", "hf"
+  dados_de_exemplo: boolean;
+}
+
 export interface PerguntaEnviada {
-  pergunta: string;
-  medicamentos_em_uso: string[];
+  pergunta: string;          // até 500 caracteres
+  medicamentos_em_uso: string[];  // até 20
 }
 
 /** Um contato de emergência, na ordem de prioridade. O app nunca reordena. */
@@ -178,7 +204,8 @@ export interface RespostaNormal {
   tipo: 'resposta';
   categoria_risco: null;
   frase_resposta: string;
-  explicacao: string;              // texto com as citações [n]
+  explicacao: string;              // texto com as citações [n]; pode ser vazio
+  avisos: string[];                // alertas do seguranca_pos, escritos pelo backend
   medicamentos: string[];          // os remédios identificados na pergunta
   considerados_da_lista: string[]; // os da lista que também entraram
   interacoes: Interacao[];         // os pares com frase achada vêm primeiro
@@ -186,7 +213,7 @@ export interface RespostaNormal {
   bulas: BulaUsada[];
   passos: string[];                // "Como chegamos nesta resposta"
   aviso_legal: string;
-  trace?: Trace;                   // só no modo demonstração
+  trace?: Trace;                   // só com BULA_DEBUG=1
 }
 
 /** Emergência: substitui a resposta inteira. */
@@ -239,15 +266,50 @@ export interface RemedioDaBase {
 }
 ```
 
-As funções de `dados/index.ts` têm estas assinaturas, que não mudam na fase 2:
+## Dados no app
+
+As telas nunca montam dados por conta própria: chamam as funções de `src/dados/index.ts` por meio do TanStack Query (`useQuery` para saúde, ficha e lista; `useMutation` para perguntar, ler a caixa e transcrever).
 
 ```ts
-perguntar(entrada: PerguntaEnviada): Promise<Resposta>
-buscarFicha(medicamento: string): Promise<Ficha>
+saude(): Promise<Saude>
+perguntar(entrada: PerguntaEnviada, sinal?: AbortSignal): Promise<Resposta>
+buscarFicha(id: string): Promise<Ficha>
 listarRemedios(): Promise<RemedioDaBase[]>
-lerCaixa(foto: Blob): Promise<string | null>
-transcrever(audio: Blob): Promise<string>
+lerCaixa(foto: Blob): Promise<string | null>     // entra com a #24
+transcrever(audio: Blob): Promise<string>        // entra com a #24
 ```
+
+O `cliente.ts` cuida de três coisas para todas elas:
+
+- **Validação.** Toda resposta passa pelo schema zod. Uma resposta fora do formato, ou com `tipo` desconhecido, vira o erro genérico. A tela nunca tenta adivinhar o que a API quis dizer.
+- **Tempo máximo.** Uma LLM rodando na CPU pode levar dezenas de segundos, então `perguntar` espera até 90 s, e as outras até 15 s. Passou disso, cai no mesmo estado de erro, sem texto novo.
+- **Cancelamento.** Se a pessoa sai da tela ou manda outra pergunta, a anterior é cancelada (`AbortController`). Enquanto uma pergunta está em andamento, o envio fica bloqueado, então um toque duplo não manda duas.
+
+**O app não tenta adivinhar o risco pela pergunta.** A classificação de segurança tem uma fonte só, o `seguranca.py` do backend. As perguntas de exemplo da primeira visita ("Posso tomar ibuprofeno com losartana?" e as outras da página Padrões/Primeira visita) vão para a API como qualquer pergunta digitada.
+
+## Cenários gravados
+
+As respostas que o Playwright usa para testar cada tela ficam em `e2e/cenarios/`, uma por arquivo. Os testes interceptam `/api` e devolvem o cenário certo, então são rápidos e sempre dão o mesmo resultado.
+
+| Cenário | O que é | De onde vem |
+|---|---|---|
+| `interacao` | losartana com ibuprofeno: frase-resposta, interação, explicação com citações, trechos, passos | gerado |
+| `sem-interacao` | um remédio só ("Para que serve a losartana?") | gerado |
+| `aviso-de-dose` | resposta com uma dose que não está na bula, com `avisos` | gerado, com uma LLM de teste que inventa a dose |
+| `emergencia-intoxicacao` | SAMU e Disque-Intoxicação, com orientação de espera | gerado |
+| `emergencia-autolesao` | CVV primeiro, sem orientação de espera | gerado |
+| `bloqueio-dose` | `alteracao_dose` | gerado |
+| `bloqueio-grupo` | `grupo_especial` | gerado |
+| `fora-da-base` | remédio não identificado | gerado |
+| `sem-informacao` | a bula não tem a informação | gerado |
+| `com-data` | igual ao `interacao`, com a data da bula preenchida | derivado do `interacao` |
+| `varias-interacoes` | três remédios: um "não usar junto", um "cuidado" e um "não fala" | gerado; se as bulas de exemplo não derem os três casos, uma bula de exemplo nova entra em `tests/fixtures` |
+| `ficha-losartana` | a ficha mínima | gerado |
+| `erro-api` e `sem-conexao` | o Playwright devolve 500 ou derruba a conexão | no próprio teste |
+
+**Nenhum cenário é escrito à mão.** Todos têm texto de segurança, nem que seja o aviso legal, e esse texto só pode vir do backend (regra 4). O `scripts/gravar_cenarios.py` faz cada pergunta à API, com as bulas de exemplo, e grava a resposta. Uma variação, como o `com-data`, sai de um cenário gerado trocando só um campo sem texto de segurança, e também é feita pelo script. Um teste do pytest gera tudo de novo e compara com os arquivos, então se uma regra do `seguranca.py` mudar, o teste avisa, e alguém roda o script de novo.
+
+Os arquivos passam pelo Pydantic (no pytest) e pelo zod (no Vitest). É isso que garante que o backend e o app falam o mesmo formato.
 
 ## Navegação e estado
 
@@ -263,47 +325,50 @@ transcrever(audio: Blob): Promise<string>
 
 Cada tela tem uma issue própria, com a lista de componentes, os textos, os cenários e os critérios de aceite. Aqui fica só o resumo.
 
-| Tela | Canvas | Padrões | Componentes principais |
-|---|---|---|---|
-| Perguntar (`/`) | `Main.dc.html` | Primeira visita | `Heading`, `Text`, `Button`, `SuggestionChip`, `InputDock` |
-| Resposta (`/resposta`) | `Resposta.dc.html`, `AltoContraste.dc.html` | Bloco de resposta | `AnswerHeadline`, `LoadingStatus`, `ListenButton`, `InteractionCallout`, `Prose`, `SourceChip`, `ProvenanceSeal`, `ReasoningSteps`, `SuggestionChip`, `DisclaimerFooter`, `DemoTrace` |
-| Emergência | `Emergencia.dc.html` | Emergência | `EmergencyCard`, `DisclaimerFooter` |
-| Bloqueio | `Bloqueio.dc.html` | Bloco de resposta (seção "Regras") e a página do `SafetyNotice` | `SafetyNotice`, `DisclaimerFooter` |
-| Ficha (`/remedio`) | `Ficha.dc.html` | Ficha do remédio | `Heading`, `ProvenanceSeal`, `ListenButton`, `Accordion`, `Disclosure` |
-| Foto | `Foto.dc.html` | Captura de foto | `Sheet`, `CameraCapture`, `OcrConfirm` |
-| Voz | (sem tela no canvas) | Captura de voz | `Sheet`, `VoiceRecorder`, `TranscriptConfirm` |
-| Meus remédios | `MeusRemedios.dc.html` | Consentimento | `MedicationList`, `InputDock` |
-| Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` |
-| Erros e sem conexão | — | Erros | `Alert`, `Button` |
+| Tela | Canvas | Padrões | Componentes principais | Quando |
+|---|---|---|---|---|
+| Perguntar (`/`) | `Main.dc.html` | Primeira visita | `Heading`, `Text`, `Button`, `SuggestionChip`, `InputDock` | esqueleto |
+| Resposta (`/resposta`) | `Resposta.dc.html`, `AltoContraste.dc.html` | Bloco de resposta | `AnswerHeadline`, `LoadingStatus`, `ListenButton`, `InteractionCallout`, `Prose`, `SourceChip`, `ProvenanceSeal`, `ReasoningSteps`, `SuggestionChip`, `DisclaimerFooter`, `DemoTrace` | esqueleto |
+| Emergência | `Emergencia.dc.html` | Emergência | `EmergencyCard`, `DisclaimerFooter` | esqueleto |
+| Bloqueio | `Bloqueio.dc.html` | Bloco de resposta (seção "Regras") e a página do `SafetyNotice` | `SafetyNotice`, `DisclaimerFooter` | esqueleto |
+| Ficha (`/remedio`) | `Ficha.dc.html` | Ficha do remédio | `Heading`, `ProvenanceSeal`, `ListenButton`, `Accordion`, `Disclosure` | grupo; com a ficha mínima já dá para fazer, e a #22 completa a data |
+| Foto | `Foto.dc.html` | Captura de foto | `Sheet`, `CameraCapture`, `OcrConfirm` | grupo, depois da #24 |
+| Voz | (sem tela no canvas) | Captura de voz | `Sheet`, `VoiceRecorder`, `TranscriptConfirm` | grupo, depois da #24 |
+| Meus remédios | `MeusRemedios.dc.html` | Consentimento | `MedicationList`, `InputDock` | grupo |
+| Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
+| Erros e sem conexão | — | Erros | `Alert`, `Button` | o erro do envio no esqueleto; sem conexão com o PWA, pelo grupo |
+
+Onde a tela mostra os `avisos` da resposta normal: logo abaixo da frase-resposta, com o componente que a página Padrões/Bloco de resposta usa para avisos de cuidado. Se a página não tiver um caso assim, a issue da Resposta acrescenta o exemplo nela primeiro (regra 1).
 
 **As telas aprovadas estão no repositório**, em `docs/telas/`, como imagens de 390px de largura tiradas do canvas: `perguntar.png`, `resposta.png`, `resposta-alto-contraste-140.png`, `ficha.png`, `emergencia.png`, `bloqueio.png`, `foto.png` e `meus-remedios.png`. É por elas que quem implementa (pessoa ou agente) confere o visual, porque o canvas original fica fora do git. O artifact do canvas (https://claude.ai/artifact/HsoifdUqhsMKzDzg66bA3F) continua sendo a fonte, para quem tiver acesso. As páginas de Padrões ficam no Storybook (`pnpm storybook` em `frontend/`).
 
-## Modo demonstração
+## Como rodar
 
-Só existe quando o app roda com `pnpm dev`. O código de `src/demo/` fica atrás de `import.meta.env.DEV`, e o build publicado não leva nada dele. Com `?demo` na URL:
+O README do `apps/web` explica passo a passo. Em resumo, são dois terminais:
 
-- aparece uma faixa discreta no topo, "Modo demonstração", com o seletor de cenário;
-- a resposta mostra o `DemoTrace` logo depois do "Como chegamos nesta resposta".
+1. **A API, com as bulas de exemplo:** `python scripts/dados_de_exemplo.py` uma vez; depois `uvicorn bula_clara.api:app --reload --port 8000` com `BULA_DADOS` apontando para a pasta gerada, `BULA_LLM=mock`, `BULA_RECUPERADOR=tfidf` e, se quiser ver o funcionamento interno, `BULA_DEBUG=1`.
+2. **O app:** `pnpm --filter @bula-clara/web dev` em `frontend/`.
 
-Para a apresentação final (#15), o app roda localmente com `pnpm dev`.
+Para ver respostas de verdade, basta trocar as variáveis: as bulas reais ingeridas e `BULA_LLM=ollama` (ou `hf`). Na apresentação final (#15), o app roda assim, em `pnpm dev` e com `BULA_DEBUG=1`, para mostrar o `DemoTrace`. O Docker da #29 vai juntar tudo isso num comando só.
 
 ## PWA
 
-O vite-plugin-pwa gera o service worker com cache só do shell (HTML, JS, CSS, fontes e ícones). Nenhuma resposta, ficha ou lista entra no cache. Sem conexão, a tela mostra "Sem conexão: preciso da internet para ler a bula." com "Tentar de novo". O manifest usa o nome "Bula Clara", a cor `#1351B4` e ícones simples até existir uma marca.
+O vite-plugin-pwa gera o service worker com cache só do shell (HTML, JS, CSS, fontes e ícones). Nenhuma resposta, ficha ou lista entra no cache. Sem conexão, a tela mostra "Sem conexão: preciso da internet para ler a bula." com "Tentar de novo". O manifest usa o nome "Bula Clara", a cor `#1351B4` e ícones simples até existir uma marca. Fica com o grupo, numa issue própria.
 
 ## Segurança
 
 O app não tem login, conta nem banco, então as rotas não protegem nada: são só navegação dentro do navegador da pessoa. O que precisa de cuidado é a privacidade de quem pergunta e não deixar a interface virar um caminho para contornar as travas do backend.
 
-**No app (vale desde a fase 1):**
+**No app:**
 
 - A regra 5 é a principal: nenhum dado de saúde na URL, no título da aba, no cache do service worker ou no armazenamento do navegador, a não ser a lista com consentimento.
 - A regra 8: todo texto que vem de fora é renderizado como texto. Uma resposta da LLM com `<script>` aparece escrita na tela, não roda. Um teste de unidade da Resposta confere isso com um exemplo que tem HTML no texto.
-- O app nunca decide segurança. Emergência, bloqueio e aviso legal vêm do backend (regra 4). Se a resposta chegar sem `tipo` conhecido, a tela mostra o erro genérico, e não uma resposta normal.
+- O app nunca decide segurança. Emergência, bloqueio, avisos e aviso legal vêm do backend (regra 4). Se a resposta chegar sem `tipo` conhecido, a tela mostra o erro genérico, e não uma resposta normal.
+- O funcionamento interno (`DemoTrace`) só aparece em `pnpm dev`, mesmo que a API mande o `trace` por engano.
 - Nenhuma chave, token ou segredo no código do app. Tudo que vai no build é público.
 - O app não chama nenhum serviço de terceiros: as fontes já vêm empacotadas (`@fontsource`), sem Google Fonts, sem analytics e sem CDN.
 
-**No deploy (fase 2, junto com a #29):** o build é servido com estes cabeçalhos. Vale conferir com o Playwright contra o build:
+**No deploy (junto com a #29):** o build é servido com estes cabeçalhos. Vale conferir com o Playwright contra o build:
 
 | Cabeçalho | Valor |
 |---|---|
@@ -316,28 +381,23 @@ O app não tem login, conta nem banco, então as rotas não protegem nada: são 
 
 O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilos inline nos componentes. Se a #29 escolher hospedar o app e a API em origens diferentes, o `connect-src` passa a listar a origem da API, e o CORS da API libera só a origem do app.
 
-**Na API:** os problemas encontrados na revisão (o campo `modo` que pula o agente de segurança, o áudio do `/falar` que fica no disco e a falta de limites de tamanho e de frequência) estão na #34. A fase 2 depende dela: o app não vai ao ar falando com uma API que aceita `modo`.
+**Na API:** os problemas encontrados na revisão estão na #34. O PR do backend básico resolve a parte que o app usa (o campo `modo` que pulava o agente de segurança, os limites do `/perguntar`, o `no-store` e o `/docs`). Os uploads, o limite por IP e o áudio do `/falar` continuam abertos lá, e o app só vai ao ar depois deles.
 
 ## Testes
 
-- **Vitest (unidade):** a lógica de cada tela e de `estado/`. Por exemplo: a lista migra de `sessionStorage` para `localStorage` e volta; voltar mostra a resposta anterior; recarregar em `/resposta` leva para `/`; o foco vai para a frase-resposta; a emergência não mostra a faixa nem a caixa.
-- **Playwright com axe (`e2e/`):** cada tela, em cada cenário que ela mostra, roda o axe nas regras WCAG 2.2 AA em quatro situações: 100%, 140%, alto contraste e 320px de largura (com conferência de que não há rolagem lateral). Os testes escolhem o cenário pelo modo demonstração (`?demo` e o seletor), que só existe no servidor de desenvolvimento. Por isso o `webServer` do `playwright.config.ts` roda `pnpm dev`, e não o build.
-- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build` e Playwright (contra o `pnpm dev`, como acima). O orçamento de no máximo 150 KB de JavaScript inicial (gzip) é conferido no resultado do `vite build`, que é o que vai para a pessoa.
+- **pytest:** o que está na seção Backend básico.
+- **Vitest (unidade):** a lógica de cada tela, de `estado/` e de `dados/`. Por exemplo: a lista migra de `sessionStorage` para `localStorage` e volta; voltar mostra a resposta anterior; recarregar em `/resposta` leva para `/`; o foco vai para a frase-resposta; a emergência não mostra a faixa nem a caixa; uma resposta com `tipo` desconhecido vira erro; o tempo máximo e o cancelamento; o `DemoTrace` não aparece fora do `pnpm dev`; todos os cenários gravados passam no zod.
+- **Playwright, telas (`playwright.config.ts`):** roda contra o `vite build` servido pelo `vite preview`, que é o que vai para a pessoa. Cada tela, em cada cenário que ela mostra, roda o axe nas regras WCAG 2.2 AA em quatro situações: 100%, 140%, alto contraste e 320px de largura (com conferência de que não há rolagem lateral). O `/api` é interceptado com os cenários gravados.
+- **Playwright, ponta a ponta (`playwright.ponta-a-ponta.config.ts`):** sobe a API com as bulas de exemplo e o preview juntos, faz uma pergunta e vê a resposta chegar, e confere que "tomei a cartela toda" mostra a emergência.
+- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build`, o orçamento de no máximo 150 KB de JavaScript inicial (gzip) e os dois Playwright. Para o ponta a ponta, ele instala o Python enxuto que o job do pytest já usa, mais o uvicorn, e gera os dados de exemplo.
 
 Uma tela só está pronta quando os testes dela passam no CI.
 
-## Fase 2: integração
-
-Fica para uma issue própria, bloqueada por #22, #23, #24 e #34:
-
-- trocar o miolo das funções de `src/dados/` pelas chamadas reais, com o cliente gerado do OpenAPI (a spec do design system descreve o fluxo: `scripts/exportar_openapi.py`, gerador com zod, `needs:` no CI);
-- apagar `contrato.ts` e os exemplos de produção (os exemplos continuam nos testes);
-- ligar o proxy de `/api` no Vite e servir o build pelo FastAPI na mesma origem;
-- `falar` pelo `/falar`, se a #24 escolher a voz do servidor;
-- rodar de novo o Playwright de cada tela contra a API real com `BULA_LLM=mock`.
-
 ## Fora desta spec
 
-- O Docker (#29).
+- O Docker e a hospedagem (#29).
+- O resto da #34 (uploads, limite por IP, `/falar`).
+- A data da bula e a ficha completa (#22), ler a caixa e transcrever (#24): o esqueleto deixa o lugar pronto para elas.
+- Gerar o cliente do app a partir do OpenAPI. Por enquanto, os cenários gravados validados dos dois lados fazem esse papel.
 - O conteúdo final da tela Sobre além do que já está decidido (aviso legal, de onde vêm as bulas, privacidade, contraste): a issue da tela define o texto, que passa pela página Textos da interface.
 - Login, histórico salvo e qualquer coisa que guarde dado de saúde fora do aparelho. O `docs/etica.md` não permite.
