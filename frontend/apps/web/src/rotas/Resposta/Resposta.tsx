@@ -51,7 +51,11 @@ export function Resposta() {
     conteudo = (
       <ErroDaPergunta
         erro={estado.erro}
-        onTentarDeNovo={() => navigate('/resposta', { replace: true, state: { id: tentarDeNovo(id ?? '') } })}
+        onTentarDeNovo={() => {
+          // Sem id a tela já está voltando para o início; não há o que repetir.
+          if (id === undefined) return;
+          navigate('/resposta', { replace: true, state: { id: tentarDeNovo(id) } });
+        }}
       />
     );
   } else if (estado.situacao === 'pronta') {

@@ -26,7 +26,10 @@ function useFocoAoNavegar() {
   }, [key]);
 }
 
-/** Saiu de /resposta com uma pergunta em andamento: ela é cancelada. */
+/**
+ * Saiu de /resposta com uma pergunta em andamento: ela é cancelada. Voltar de uma resposta carregando
+ * para um /resposta anterior não cancela, de propósito: é a mesma rota, a resposta cai na memória e o Avançar a mostra.
+ */
 function useCancelarAoSairDaResposta() {
   const { pathname } = useLocation();
   useEffect(() => {

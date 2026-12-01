@@ -47,18 +47,18 @@ export function BlocoDaResposta({ pergunta, resposta, onPerguntar }: BlocoDaResp
       <AnswerHeadline pergunta={pergunta} consideradosTambem={resposta.considerados_da_lista} nivel={1}>
         {resposta.frase_resposta}
       </AnswerHeadline>
-      {resposta.avisos.map((aviso) => (
-        <Alert key={aviso} tom="cuidado" nivelTitulo={2} titulo={aviso} />
+      {resposta.avisos.map((aviso, i) => (
+        <Alert key={`${i}-${aviso}`} tom="cuidado" nivelTitulo={2} titulo={aviso} />
       ))}
       <ListenButton texto={textoParaOuvir(resposta)} />
       {resposta.interacoes.length > 0 ? (
         <div className="flex flex-col gap-3">
-          {resposta.interacoes.map((interacao) =>
+          {resposta.interacoes.map((interacao, i) =>
             interacao.secao === null ? (
-              <InteractionCallout key={interacao.remedios.join('+')} remedios={interacao.remedios} secao={null} nivelTitulo={2} />
+              <InteractionCallout key={`${i}-${interacao.remedios.join('+')}`} remedios={interacao.remedios} secao={null} nivelTitulo={2} />
             ) : (
               <InteractionCallout
-                key={interacao.remedios.join('+')}
+                key={`${i}-${interacao.remedios.join('+')}`}
                 remedios={interacao.remedios}
                 secao={interacao.secao}
                 evidencia={interacao.evidencia}
