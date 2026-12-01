@@ -63,7 +63,7 @@ frontend/apps/web/
     ├── main.tsx                   React Router, RouterProvider do React Aria, QueryClient
     ├── App.tsx                    as rotas
     ├── moldura/
-    │   └── Moldura.tsx            SkipLink, TopBar, faixa de teste, EmergencyBar, <main>, região dos Toasts
+    │   └── Moldura.tsx            SkipLink, TopBar, EmergencyBar, faixa de teste, <main>, região dos Toasts
     ├── rotas/                     uma pasta por tela: Perguntar, Resposta, Remedio, MeusRemedios, Sobre
     │   └── <Tela>/<Tela>.tsx, <Tela>.test.tsx
     ├── dados/
@@ -109,7 +109,7 @@ Na mesma etapa, o `InputDock` passa a aceitar `onAbrirCamera` e `onGravar` opcio
 
 O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva até ele. O título da aba é fixo por tela ("Bula Clara · Resposta") e nunca leva nome de remédio.
 
-**Faixa de teste.** Logo abaixo do topo, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface na etapa da base, com Flesch de 50 ou mais (regra 3).
+**Faixa de teste.** Logo abaixo do topo e da faixa de emergência, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface na etapa da base, com Flesch de 50 ou mais (regra 3).
 
 ## Backend básico
 
@@ -118,12 +118,12 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 **`bula_clara/contrato.py`** tem os modelos Pydantic da seção Contrato e a função `montar_resposta(consulta) -> Resposta`:
 
 - **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles são os textos das telas aprovadas, que já estão no design system (os exemplos de `EmergencyCard`, `SafetyNotice` e `DisclaimerFooter`, e a página Textos da interface): sem emoji, com linguagem neutra, como a #23 pede. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800 722 6001), e o `enquanto_espera` é "Enquanto espera" / "Não provoque vômito sem orientação.". Na autolesão, o título é "Ligue agora para o CVV", e os contatos são CVV (188), SAMU (192) e Disque-Intoxicação, nessa ordem, sem `enquanto_espera`. O Disque-Intoxicação continua ali, como no `seguranca.py` de hoje e na #23, porque quem fala em se matar pode já ter tomado remédio demais. O exemplo do design system, que tinha só CVV e SAMU, é atualizado junto, e a mensagem ganha a frase "Se tomou remédio demais, ligue também para o Disque-Intoxicação.". O texto de saída antigo, que o CLI e a avaliação usam, passa a ser montado a partir desses mesmos textos, então existe uma fonte só. Quem revisa o PR é a mariapinaclara, que escreveu as regras atuais do `seguranca.py`, então ela confere esses textos com atenção.
-- **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde que não achou a informação (o texto começa com "Não encontrei", comparado sem acento e sem diferença de maiúscula), que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
+- **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde que não achou a informação (o texto começa com "Não encontrei", comparado sem acento e sem diferença de maiúscula), que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete. Uma resposta vazia da LLM também vira `sem_informacao`. A exceção é quando o agente de interações achou frase na bula: aí a resposta é normal, com a frase da LLM como manchete e as interações logo abaixo, porque um aviso de interação nunca pode sumir.
 - **Resposta normal.**
   - `frase_resposta` é a primeira frase do texto da LLM, e `explicacao` é o resto. A separação respeita números decimais ("2,5 mg") e mantém a citação `[n]` junto da frase que ela acompanha. Se o texto tiver uma frase só, a explicação fica vazia, e a tela esconde essa camada.
-  - `avisos` traz os alertas do `seguranca_pos` (dose não confirmada na bula, afirmação não encontrada). Eles ficam junto da frase-resposta, porque a dose duvidosa pode estar justamente nela. O aviso de interação não entra aqui, porque já aparece no bloco de interação.
+  - `avisos` traz os alertas do `seguranca_pos` (dose não confirmada na bula, afirmação não encontrada) e o aviso do identificador quando ele reconhece o remédio com dúvida ("Entendi que você está falando de: … Se não for isso, me corrija."). Eles ficam junto da frase-resposta, porque a dose duvidosa pode estar justamente nela. O aviso de interação não entra aqui, porque já aparece no bloco de interação.
   - `interacoes` tem um item por par de remédios, sem repetir A→B e B→A, com a `secao` de onde veio a frase. Os pares em que a bula não fala da combinação (`secao: null`) só entram quando envolvem um remédio da pergunta. Isso evita listar todas as combinações de uma lista grande.
-  - `trechos` leva o número da seção (1 a 9), e `considerados_da_lista` são os remédios da lista da pessoa que entraram na resposta.
+  - `trechos` leva o número da seção (1 a 9), e `considerados_da_lista` são os remédios da lista da pessoa que o identificador reconheceu, além dos da pergunta.
   - `passos` é escrito pelo backend a partir do que aconteceu, no estilo da tela aprovada ("Identificamos: losartana e ibuprofeno.", "Lemos a seção 4 das duas bulas.", "Checamos se uma bula fala da outra.", "Conferimos as regras de segurança.").
   - `bulas[].versao` fica `null` até a #22 trazer a data.
   - `trace` só sai com `BULA_DEBUG=1`.
@@ -394,9 +394,9 @@ O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilo
 
 - **pytest:** o que está na seção Backend básico.
 - **Vitest (unidade):** a lógica de cada tela, de `estado/` e de `dados/`. Por exemplo: a lista migra de `sessionStorage` para `localStorage` e volta; voltar mostra a resposta anterior; recarregar em `/resposta` leva para `/`; o foco vai para a frase-resposta; a emergência não mostra a faixa nem a caixa; uma resposta com `tipo` desconhecido vira erro; o tempo máximo e o cancelamento; o `DemoTrace` não aparece fora do `pnpm dev`; todos os cenários gravados passam no zod.
-- **Playwright, telas (`playwright.config.ts`):** roda contra o `vite build` servido pelo `vite preview`, que é o que vai para a pessoa. Cada tela, em cada cenário que ela mostra, roda o axe nas regras WCAG 2.2 AA em quatro situações: 100%, 140%, alto contraste e 320px de largura (com conferência de que não há rolagem lateral). O `/api` é interceptado com os cenários gravados.
+- **Playwright, telas (`playwright.config.ts`):** roda contra o `vite build` servido pelo `vite preview`, que é o que vai para a pessoa. Cada tela, em cada cenário que ela mostra, roda o axe nas regras WCAG 2.2 AA em quatro situações: 100%, 140%, alto contraste e 320px de largura (com conferência de que não há rolagem lateral). O `/api` é interceptado com os cenários gravados. O axe roda com a página rolada até o fim: a caixa de pergunta fica fixa no rodapé e só cobre um botão enquanto a pessoa não rola, e o `scroll-padding-bottom` do `<html>` garante que o foco do teclado nunca fica escondido atrás dela (WCAG 2.4.11), o que um teste próprio confere.
 - **Playwright, ponta a ponta (`playwright.ponta-a-ponta.config.ts`):** sobe a API com as bulas de exemplo e o preview juntos, faz uma pergunta e vê a resposta chegar, e confere que "tomei a cartela toda" mostra a emergência.
-- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build`, o orçamento de no máximo 150 KB de JavaScript inicial (gzip) e os dois Playwright. Para o ponta a ponta, ele instala o Python enxuto que o job do pytest já usa, mais o uvicorn, e gera os dados de exemplo.
+- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build`, o orçamento de no máximo 150 KB (150 × 1024 bytes) de JavaScript inicial (gzip; as telas fora da inicial carregam sob demanda, como a Resposta) e os dois Playwright. Para o ponta a ponta, ele instala o Python enxuto que o job do pytest já usa, mais o uvicorn, e gera os dados de exemplo.
 
 Uma tela só está pronta quando os testes dela passam no CI.
 
