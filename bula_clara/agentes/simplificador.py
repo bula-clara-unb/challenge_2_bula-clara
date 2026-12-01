@@ -17,7 +17,7 @@ def notas_de_nomes(pergunta: str, medicamentos: list[str]) -> str:
     notas = []
     for apelido, med in APELIDOS.items():
         if med in medicamentos and re.search(rf"\b{re.escape(normalizar(apelido))}\b", t):
-            notas.append(f"{apelido.title()} é o mesmo remédio que {med}: use a bula de {med}.")
+            notas.append(f"A pessoa chamou a {med} de {apelido.title()}. São o mesmo remédio.")
     return "\n".join(dict.fromkeys(notas))
 
 

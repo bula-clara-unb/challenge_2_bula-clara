@@ -9,7 +9,7 @@ def _trecho(i, texto="Texto da bula. " * 10):
 
 def test_nome_comercial_vira_observacao():
     assert notas_de_nomes("pra que serve novalgina", ["dipirona"]) == \
-        "Novalgina é o mesmo remédio que dipirona: use a bula de dipirona."
+        "A pessoa chamou a dipirona de Novalgina. São o mesmo remédio."
     assert notas_de_nomes("pra que serve a dipirona", ["dipirona"]) == ""
     assert notas_de_nomes("pra que serve novalgina", ["losartana"]) == ""   # só se o remédio foi identificado
 
@@ -19,8 +19,8 @@ def test_prompt_tem_exemplo_e_limita_os_trechos():
     assert [m["role"] for m in msgs] == ["system", "user", "assistant", "user"]
     final = msgs[-1]["content"]
     assert f"[{MAX_TRECHOS_NO_PROMPT}]" in final and f"[{MAX_TRECHOS_NO_PROMPT + 1}]" not in final
-    assert "OBSERVAÇÃO:\nNovalgina é dipirona." in final
-    assert final.rstrip().endswith("como [1].")
+    assert "NOMES:\nNovalgina é dipirona." in final
+    assert final.rstrip().endswith("só com números.")
 
 
 def test_trecho_longo_e_cortado_em_fim_de_frase():

@@ -23,16 +23,19 @@ SISTEMA_SEM_RAG = (
 MAX_TRECHOS_NO_PROMPT = 4
 MAX_CARACTERES_POR_TRECHO = 900
 INSTRUCAO_FINAL = ("Responda em português, em no máximo 4 frases curtas, com palavras simples. "
-                   "Use só o CONTEXTO. Termine cada frase com o número do trecho usado, como [1].")
+                   "Use só o CONTEXTO desta pergunta (o exemplo anterior serve só para mostrar o formato). "
+                   "Termine cada frase com o número do trecho usado, como [1]. Use colchetes só com números.")
 _EXEMPLO_USUARIO = (
     "CONTEXTO:\n"
-    "[1] Remediol — Para que serve (bula ANVISA: exemplo.pdf)\n"
-    "Remediol é indicado para o alívio da dor de cabeça leve e moderada e para a redução da febre.\n"
-    "[2] Remediol — Efeitos colaterais (bula ANVISA: exemplo.pdf)\n"
-    "Reação comum: sonolência. Reação rara: manchas vermelhas na pele.\n"
-    "\nPERGUNTA: pra que serve o remediol?\n\n" + INSTRUCAO_FINAL
+    "[1] Remediol — Como guardar (bula ANVISA: exemplo.pdf)\n"
+    "Conservar em temperatura ambiente (entre 15 °C e 30 °C). Proteger da luz e da umidade.\n"
+    "[2] Remediol — Como usar (bula ANVISA: exemplo.pdf)\n"
+    "Os comprimidos devem ser engolidos inteiros, com água.\n"
+    "\nPERGUNTA: onde guardo o remediol?\n\n" + INSTRUCAO_FINAL
 )
-_EXEMPLO_RESPOSTA = "O Remediol alivia dor de cabeça leve e moderada [1]. Ele também ajuda a baixar a febre [1]."
+# O exemplo é sobre COMO GUARDAR, de propósito: na 1ª versão ele falava de efeitos colaterais ("sonolência",
+# "manchas vermelhas") e o modelo copiava isso para respostas de outros remédios.
+_EXEMPLO_RESPOSTA = "Guarde o Remediol em temperatura ambiente, entre 15 °C e 30 °C [1]. Deixe longe da luz e da umidade [1]."
 
 
 def _cortar(texto: str, limite: int = MAX_CARACTERES_POR_TRECHO) -> str:
@@ -58,7 +61,7 @@ def prompt_rag(pergunta: str, trechos: list[dict], extra: str = "", notas: str =
     fine-tuning, em que o próprio modelo aprende o formato."""
     conteudo = f"CONTEXTO:\n{montar_contexto(trechos[:MAX_TRECHOS_NO_PROMPT])}\n"
     if notas:
-        conteudo += f"\nOBSERVAÇÃO:\n{notas}\n"
+        conteudo += f"\nNOMES:\n{notas}\n"
     if extra:
         conteudo += f"\nINFORMAÇÕES VERIFICADAS:\n{extra}\n"
     conteudo += f"\nPERGUNTA: {pergunta}\n\n{INSTRUCAO_FINAL}"
