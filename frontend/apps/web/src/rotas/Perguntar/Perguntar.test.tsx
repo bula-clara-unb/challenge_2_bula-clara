@@ -13,11 +13,15 @@ describe('Perguntar', () => {
     simularApi({ '/saude': saude, '/perguntar': interacao });
   });
 
-  it('mostra o título, a explicação e os exemplos', () => {
+  it('mostra o título, a explicação e os três exemplos do canvas, na ordem', () => {
     renderizar('/');
     expect(screen.getByRole('heading', { level: 1, name: 'Tire sua dúvida sobre um remédio' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Posso tomar ibuprofeno com losartana?' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Posso dobrar a dose da losartana?' })).toBeInTheDocument();
+    const exemplos = screen.getAllByRole('button', { name: /\?$/ }).map((botao) => botao.textContent);
+    expect(exemplos).toEqual([
+      'Posso tomar ibuprofeno com losartana?',
+      'Para que serve a losartana?',
+      'Posso dobrar a dose da losartana?',
+    ]);
   });
 
   it('sem câmera e microfone até a #24', () => {

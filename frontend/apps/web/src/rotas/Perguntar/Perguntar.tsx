@@ -3,9 +3,13 @@ import { useNavigate } from 'react-router';
 import { fazerPergunta } from '../../estado/respostas';
 import { Moldura } from '../../moldura/Moldura';
 
-// Os exemplos da página Textos da interface. O segundo mostra, de propósito, como o Bula Clara recusa
+// Os três exemplos do canvas e do padrão Primeira visita. O último mostra, de propósito, como o Bula Clara recusa
 // um pedido de mudança de dose. O app não adivinha o risco: o exemplo vai para a API como qualquer pergunta.
-const EXEMPLOS = ['Posso tomar ibuprofeno com losartana?', 'Posso dobrar a dose da losartana?'];
+const EXEMPLOS = [
+  'Posso tomar ibuprofeno com losartana?',
+  'Para que serve a losartana?',
+  'Posso dobrar a dose da losartana?',
+];
 
 export function usePerguntarAgora() {
   const navigate = useNavigate();

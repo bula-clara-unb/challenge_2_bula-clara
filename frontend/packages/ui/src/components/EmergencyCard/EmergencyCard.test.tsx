@@ -17,6 +17,13 @@ describe('EmergencyCard', () => {
     expect(document.body).not.toHaveTextContent('vômito');
   });
 
+  it('o título recebe o foco da tela sem contorno, como o Heading e o SafetyNotice', () => {
+    // O app leva o foco ao h1 quando a tela chega (tabindex=-1). No Safari do iPhone, sem isto, aparece um
+    // retângulo azul em volta do título, por cima do vermelho do cartão.
+    render(<EmergencyCard {...intoxicacao} />);
+    expect(screen.getByRole('heading', { name: intoxicacao.titulo })).toHaveClass('focus:outline-none');
+  });
+
   it('intoxicação: SAMU, Disque-Intoxicação com o número agrupado e o "enquanto espera"', () => {
     render(<EmergencyCard {...intoxicacao} />);
     expect(hrefs()).toEqual(['tel:192', 'tel:08007226001']);

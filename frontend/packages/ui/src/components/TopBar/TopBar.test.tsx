@@ -17,14 +17,4 @@ describe('TopBar', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Voltar' }));
     expect(onVoltar).toHaveBeenCalledOnce();
   });
-
-  it('sem nome, fica só o que vem à direita', () => {
-    render(
-      <TopBar semNome>
-        <button type="button">A+</button>
-      </TopBar>,
-    );
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'A+' })).toBeInTheDocument();
-  });
 });

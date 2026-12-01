@@ -27,6 +27,13 @@ describe('TextSizeButton', () => {
     expect(onMudar).toHaveBeenCalledWith(120);
   });
 
+  it('com o texto aumentado, fica preenchido, como no canvas', () => {
+    const { rerender } = render(<TextSizeButton escala={100} onMudar={vi.fn()} />);
+    expect(screen.getByRole('button')).not.toHaveAttribute('data-aumentado');
+    rerender(<TextSizeButton escala={120} onMudar={vi.fn()} />);
+    expect(screen.getByRole('button')).toHaveAttribute('data-aumentado');
+  });
+
   it('nunca chama o botão de "A mais"', () => {
     render(<TextSizeButton escala={100} onMudar={vi.fn()} />);
     expect(screen.getByRole('button')).not.toHaveAccessibleName(/A mais/);

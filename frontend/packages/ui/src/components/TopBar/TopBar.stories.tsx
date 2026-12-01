@@ -31,11 +31,6 @@ export const NaFicha: Story = {
   args: { onVoltar: fn() },
 };
 
-export const NaEmergencia: Story = {
-  name: 'Na emergência, só o A+',
-  args: { semNome: true },
-};
-
 export const TextoGrande: Story = {
   name: 'Texto em 140%, 320px',
   globals: { escala: '140' },

@@ -54,6 +54,7 @@ describe('Resposta', () => {
   it('emergência: o cartão no lugar da resposta, sem a faixa e sem a caixa', async () => {
     abrirResposta(intoxicacao);
     expect(await screen.findByRole('heading', { level: 1, name: intoxicacao.titulo })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bula Clara' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Emergência? Ligue 192' })).not.toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
     expect(screen.getByText(intoxicacao.aviso_legal)).toBeInTheDocument();
@@ -105,7 +106,9 @@ describe('Resposta', () => {
     const { roteador } = abrirResposta(interacao);
     await screen.findByRole('heading', { level: 1, name: interacao.frase_resposta });
     simularApi({ '/saude': saude, '/perguntar': bloqueioDose });
-    await userEvent.type(screen.getByRole('textbox', { name: 'Outra pergunta' }), 'Posso dobrar a dose?{Enter}');
+    const outra = screen.getByRole('textbox', { name: 'Outra pergunta' });
+    expect(outra).toHaveAttribute('placeholder', 'Outra pergunta…');
+    await userEvent.type(outra, 'Posso dobrar a dose?{Enter}');
     await screen.findByRole('heading', { level: 1, name: bloqueioDose.titulo });
     await roteador.navigate(-1);
     expect(await screen.findByRole('heading', { level: 1, name: interacao.frase_resposta })).toBeInTheDocument();

@@ -6,13 +6,19 @@ import { FaixaDeTeste } from './FaixaDeTeste';
 export interface MolduraProps {
   /** Nome da tela no título da aba ("Bula Clara · Resposta"). Nunca leva nome de remédio. */
   titulo: string;
-  /** `nome`: "Bula Clara" à esquerda. `voltar`: o "Voltar" (ficha). `so-texto`: só o A+ (emergência). */
-  topo?: 'nome' | 'voltar' | 'so-texto';
+  /** `nome`: "Bula Clara" à esquerda. `voltar`: o "Voltar" (ficha). */
+  topo?: 'nome' | 'voltar';
   onVoltar?: () => void;
   /** A faixa "Emergência? Ligue 192". Só a tela de emergência tira, porque o cartão já é a emergência. */
   faixaDeEmergencia?: boolean;
   /** A navegação de baixo e, se vier `onPerguntar`, a caixa de pergunta. `null`: nada embaixo. */
-  rodape?: { destino: DestinoPrincipal; onPerguntar?: (pergunta: string) => void; rotuloCampo?: string } | null;
+  rodape?: {
+    destino: DestinoPrincipal;
+    onPerguntar?: (pergunta: string) => void;
+    rotuloCampo?: string;
+    /** O texto dentro do campo vazio. Na Resposta: "Outra pergunta…". */
+    exemplo?: string;
+  } | null;
   children: ReactNode;
 }
 
@@ -34,7 +40,7 @@ export function Moldura({
   return (
     <div className="flex min-h-dvh flex-col bg-surface-default">
       <SkipLink />
-      <TopBar onVoltar={topo === 'voltar' ? onVoltar : undefined} semNome={topo === 'so-texto'}>
+      <TopBar onVoltar={topo === 'voltar' ? onVoltar : undefined}>
         <TextSizeButton escala={escala} onMudar={mudarEscala} />
       </TopBar>
       {faixaDeEmergencia ? <EmergencyBar /> : null}
@@ -45,7 +51,7 @@ export function Moldura({
       {rodape ? (
         <div className="sticky bottom-0">
           {rodape.onPerguntar ? (
-            <InputDock destinoAtual={rodape.destino} onPerguntar={rodape.onPerguntar} rotuloCampo={rodape.rotuloCampo} />
+            <InputDock destinoAtual={rodape.destino} onPerguntar={rodape.onPerguntar} rotuloCampo={rodape.rotuloCampo} exemplo={rodape.exemplo} />
           ) : (
             <InputDock destinoAtual={rodape.destino} onPerguntar={() => undefined} mostrarCaixa={false} />
           )}

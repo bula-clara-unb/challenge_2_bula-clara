@@ -8,22 +8,20 @@ export interface TopBarProps {
   inicio?: string;
   /** Mostra "Voltar" no lugar do nome (ficha do remédio). */
   onVoltar?: () => void;
-  /** Sem o nome à esquerda: na emergência, o topo tem só o controle de texto. */
-  semNome?: boolean;
   /** O que fica à direita: o TextSizeButton. */
   children?: ReactNode;
 }
 
 /** A barra do topo de toda tela, com o nome ou o "Voltar" à esquerda e o A+ à direita. */
-export function TopBar({ inicio = '/', onVoltar, semNome = false, children }: TopBarProps) {
-  let esquerda: ReactNode = <span />;
+export function TopBar({ inicio = '/', onVoltar, children }: TopBarProps) {
+  let esquerda: ReactNode;
   if (onVoltar) {
     esquerda = (
       <Button variante="discreta" icone={ArrowLeft} onPress={onVoltar}>
         Voltar
       </Button>
     );
-  } else if (!semNome) {
+  } else {
     esquerda = (
       <AriaLink
         href={inicio}

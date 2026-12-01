@@ -42,7 +42,7 @@ export function Resposta() {
 
   if (sumiu) return null;
 
-  const caixa: MolduraProps['rodape'] = { destino: 'perguntar', onPerguntar: perguntarAgora, rotuloCampo: 'Outra pergunta' };
+  const caixa: MolduraProps['rodape'] = { destino: 'perguntar', onPerguntar: perguntarAgora, rotuloCampo: 'Outra pergunta', exemplo: 'Outra pergunta…' };
   let moldura: Omit<MolduraProps, 'children' | 'titulo'> = { rodape: { destino: 'perguntar' } };
   let conteudo = <SuaPergunta pergunta={estado.pergunta} />;
 
@@ -61,7 +61,7 @@ export function Resposta() {
   } else if (estado.situacao === 'pronta') {
     const { resposta } = estado;
     if (resposta.tipo === 'emergencia') {
-      moldura = { topo: 'so-texto', faixaDeEmergencia: false, rodape: null };
+      moldura = { faixaDeEmergencia: false, rodape: null };
       conteudo = <Emergencia pergunta={estado.pergunta} resposta={resposta} />;
     } else if (resposta.tipo === 'bloqueio') {
       moldura = { rodape: null };

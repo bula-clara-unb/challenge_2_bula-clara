@@ -92,7 +92,7 @@ A `Moldura` envolve todas as telas e monta o que o canvas repete:
 |---|---|---|---|
 | Perguntar (`/`) | sim | "Bula Clara" e A+ | caixa e navegação |
 | Resposta (`/resposta`) | sim | "Bula Clara" e A+ | caixa ("Outra pergunta…") e navegação |
-| Resposta, em emergência | **não** (o cartão já é a emergência) | só A+ | não |
+| Resposta, em emergência | **não** (o cartão já é a emergência) | "Bula Clara" e A+ | não |
 | Resposta, em bloqueio | sim | "Bula Clara" e A+ | não (o `SafetyNotice` tem "Fazer outra pergunta") |
 | Ficha (`/remedio`) | sim | "Voltar" e A+ | não |
 | Meus remédios | sim | "Bula Clara" e A+ | só a navegação |
