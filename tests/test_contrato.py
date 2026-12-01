@@ -56,3 +56,42 @@ def test_secao_do_trecho_vai_de_1_a_9():
 def test_pergunta_fora_dos_limites(entrada):
     with pytest.raises(ValidationError):
         PerguntaEnviada.model_validate(entrada)
+
+
+from bula_clara.contrato import juntar_partes, lista_humana, nome_de_exibicao, separar_frase_resposta  # noqa: E402
+
+
+@pytest.mark.parametrize("texto, frase, resto", [
+    ("Serve para pressão alta. Tome com água. [1]", "Serve para pressão alta.", "Tome com água. [1]"),
+    ("Serve para pressão alta. [1] Tome com água. [2]", "Serve para pressão alta. [1]", "Tome com água. [2]"),
+    ("Tome 2.5 mg ao dia. Depois, converse com o médico.", "Tome 2.5 mg ao dia.", "Depois, converse com o médico."),
+    ("Tome 2,5 mg ao dia [1]. Depois volte.", "Tome 2,5 mg ao dia [1].", "Depois volte."),
+    ("Uma frase só, sem ponto", "Uma frase só, sem ponto", ""),
+    ("  Espaços   demais.  Aqui.  ", "Espaços demais.", "Aqui."),
+])
+def test_separar_frase_resposta(texto, frase, resto):
+    assert separar_frase_resposta(texto) == (frase, resto)
+
+
+def test_juntar_partes_tira_a_sobreposicao():
+    # Na ingestão, a sobreposição é de 150 caracteres; aqui, 60 bastam (o começo procurado tem 40).
+    texto = ("Primeira frase longa da seção de teste. Segunda frase longa da seção de teste. "
+             "Terceira frase longa da seção de teste. Quarta frase.")
+    partes = [texto[:100].strip(), texto[40:].strip()]
+    assert juntar_partes(partes) == texto
+
+
+def test_juntar_partes_sem_sobreposicao_separa_em_paragrafos():
+    assert juntar_partes(["Um.", "Dois."]) == "Um.\n\nDois."
+
+
+def test_lista_humana():
+    assert lista_humana([]) == ""
+    assert lista_humana(["losartana"]) == "losartana"
+    assert lista_humana(["losartana", "ibuprofeno"]) == "losartana e ibuprofeno"
+    assert lista_humana(["a", "b", "c"]) == "a, b e c"
+
+
+def test_nome_de_exibicao():
+    assert nome_de_exibicao("losartana") == "Losartana"
+    assert nome_de_exibicao("acido acetilsalicilico") == "Acido acetilsalicilico"

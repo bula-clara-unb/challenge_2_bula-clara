@@ -3,6 +3,7 @@
 Os mesmos campos estão em frontend/apps/web/src/dados/contrato.ts (zod). As respostas gravadas em
 frontend/apps/web/e2e/cenarios/ passam pelos dois lados: se um mudar sem o outro, o CI quebra.
 """
+import re
 from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
@@ -150,3 +151,47 @@ class Ficha(Modelo):
 class RemedioDaBase(Modelo):
     id: str
     nome: str
+
+
+# ---------------- auxiliares de texto ----------------
+
+# Fim de frase: ponto, exclamação ou interrogação que não está entre dígitos ("2.5 mg"), seguido das
+# citações [n] que acompanham a frase e de um espaço (ou do fim do texto).
+_FIM_DE_FRASE = re.compile(r"[.!?](?!\d)(?:\s*\[\d+\])*(?=\s|$)")
+
+
+def separar_frase_resposta(texto: str) -> tuple[str, str]:
+    """Primeira frase (a frase-resposta) e o resto (a explicação). O resto pode ser vazio."""
+    texto = " ".join(texto.split())
+    m = _FIM_DE_FRASE.search(texto)
+    if not m:
+        return texto, ""
+    return texto[:m.end()].strip(), texto[m.end():].strip()
+
+
+def juntar_partes(partes: list[str]) -> str:
+    """Junta os chunks de uma seção. A ingestão repete até 150 caracteres entre um chunk e o próximo
+    (SOBREPOSICAO): quando o começo do próximo aparece no fim do texto, ele continua de lá."""
+    texto = ""
+    for parte in partes:
+        if not texto:
+            texto = parte
+            continue
+        cauda = texto[-400:]
+        pos = cauda.find(parte[:40])
+        if len(parte) >= 40 and pos >= 0:
+            texto = texto[: len(texto) - len(cauda) + pos] + parte
+        else:
+            texto = f"{texto}\n\n{parte}"
+    return texto
+
+
+def lista_humana(itens: list[str]) -> str:
+    if len(itens) <= 1:
+        return "".join(itens)
+    return f"{', '.join(itens[:-1])} e {itens[-1]}"
+
+
+def nome_de_exibicao(medicamento: str) -> str:
+    """"losartana" -> "Losartana". Só a primeira letra, para nome composto não virar "Acido Acetil..."."""
+    return medicamento[:1].upper() + medicamento[1:]
