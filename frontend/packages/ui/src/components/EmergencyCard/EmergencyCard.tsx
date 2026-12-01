@@ -62,7 +62,7 @@ export function EmergencyCard({ titulo, mensagem, contatos, enquantoEspera, nive
           'alto-contraste:border-3 alto-contraste:border-text-default'
         }
       >
-        <Titulo id={idTitulo} className="font-voz text-resposta font-semibold hyphens-auto wrap-anywhere">
+        <Titulo id={idTitulo} className="font-voz text-resposta font-semibold hyphens-auto wrap-anywhere focus:outline-none">
           {titulo}
         </Titulo>
         <p className="text-corpo">{mensagem}</p>

@@ -11,10 +11,17 @@ describe('EmergencyCard', () => {
   it('autolesão: CVV 188 primeiro e nada de "enquanto espera"', () => {
     render(<EmergencyCard {...autolesao} />);
     expect(screen.getByRole('alert')).toHaveAccessibleName('Ligue agora para o CVV');
-    expect(hrefs()).toEqual(['tel:188', 'tel:192']);
+    expect(hrefs()).toEqual(['tel:188', 'tel:192', 'tel:08007226001']);
     expect(screen.getAllByRole('link')[0]).toHaveAccessibleName('Ligar CVV 188 · grátis, 24h');
     expect(screen.queryByText('Enquanto espera')).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('vômito');
+  });
+
+  it('o título recebe o foco da tela sem contorno, como o Heading e o SafetyNotice', () => {
+    // O app leva o foco ao h1 quando a tela chega (tabindex=-1). No Safari do iPhone, sem isto, aparece um
+    // retângulo azul em volta do título, por cima do vermelho do cartão.
+    render(<EmergencyCard {...intoxicacao} />);
+    expect(screen.getByRole('heading', { name: intoxicacao.titulo })).toHaveClass('focus:outline-none');
   });
 
   it('intoxicação: SAMU, Disque-Intoxicação com o número agrupado e o "enquanto espera"', () => {
@@ -37,7 +44,7 @@ describe('EmergencyCard', () => {
 
   it('mantém a ordem recebida, mesmo que pareça "fora de ordem"', () => {
     render(<EmergencyCard {...autolesao} contatos={[...autolesao.contatos].reverse()} />);
-    expect(hrefs()).toEqual(['tel:192', 'tel:188']);
+    expect(hrefs()).toEqual(['tel:08007226001', 'tel:192', 'tel:188']);
   });
 
   it('o cartão só tem o texto que veio por props', () => {

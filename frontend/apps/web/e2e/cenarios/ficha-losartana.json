@@ -1,0 +1,51 @@
+{
+  "medicamento": "Losartana",
+  "versao": null,
+  "secoes": [
+    {
+      "numero": 1,
+      "pergunta": "1. Para que este medicamento é indicado?",
+      "texto": "Texto de teste da indicação do Losartana. Indicado para a condição de teste C."
+    },
+    {
+      "numero": 2,
+      "pergunta": "2. Como este medicamento funciona?",
+      "texto": "Texto de teste sobre o funcionamento do Losartana no organismo."
+    },
+    {
+      "numero": 3,
+      "pergunta": "3. Quando não devo usar este medicamento?",
+      "texto": "Não use o Losartana se tiver alergia aos componentes da fórmula de teste."
+    },
+    {
+      "numero": 4,
+      "pergunta": "4. O que devo saber antes de usar este medicamento?",
+      "texto": "Cuidados de teste antes do uso do Losartana. Anti-inflamatórios como ibuprofeno podem diminuir o efeito da losartana de teste."
+    },
+    {
+      "numero": 5,
+      "pergunta": "5. Onde, como e por quanto tempo posso guardar este medicamento?",
+      "texto": "Conservar o Losartana em temperatura ambiente de teste, protegido da luz e da umidade."
+    },
+    {
+      "numero": 6,
+      "pergunta": "6. Como devo usar este medicamento?",
+      "texto": "Tomar o Losartana conforme a receita de teste, com um copo de água, após a refeição."
+    },
+    {
+      "numero": 7,
+      "pergunta": "7. O que devo fazer quando eu me esquecer de usar este medicamento?",
+      "texto": "Se esquecer uma dose de Losartana, tome assim que lembrar. Não tome duas doses de uma vez."
+    },
+    {
+      "numero": 8,
+      "pergunta": "8. Quais os males que este medicamento pode me causar?",
+      "texto": "Reação de teste comum do Losartana: enjoo de teste e tontura de teste."
+    },
+    {
+      "numero": 9,
+      "pergunta": "9. O que fazer se alguém usar uma quantidade maior do que a indicada deste medicamento?",
+      "texto": "Em caso de uso de grande quantidade, procure socorro médico e ligue para 0800 722 6001."
+    }
+  ]
+}

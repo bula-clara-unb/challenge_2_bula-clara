@@ -37,9 +37,34 @@ describe('InputDock', () => {
     expect(onPerguntar).toHaveBeenLastCalledWith('Como tomar a losartana?');
   });
 
+  it('com limite, o campo não passa do máximo de caracteres', async () => {
+    const { onPerguntar } = montar({ limiteDeCaracteres: 5 });
+    const campo = screen.getByRole('textbox', { name: 'Sua pergunta' });
+    expect(campo).toHaveAttribute('maxlength', '5');
+    await userEvent.type(campo, 'losartana{Enter}');
+    expect(onPerguntar).toHaveBeenCalledWith('losar');
+  });
+
   it('não pergunta com o campo vazio', async () => {
     const { onPerguntar } = montar();
     await userEvent.type(screen.getByRole('textbox'), '   {Enter}');
+    expect(onPerguntar).not.toHaveBeenCalled();
+  });
+
+  it('sem câmera e microfone, mostra só o campo e o botão de enviar', async () => {
+    const onPerguntar = vi.fn();
+    render(<InputDock destinoAtual="perguntar" onPerguntar={onPerguntar} />);
+    expect(screen.queryByRole('button', { name: 'Fotografar a caixa' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Perguntar falando' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Sua pergunta' }), 'Para que serve a losartana?');
+    await userEvent.click(screen.getByRole('button', { name: 'Perguntar' }));
+    expect(onPerguntar).toHaveBeenCalledWith('Para que serve a losartana?');
+  });
+
+  it('sem microfone e com o campo vazio, enviar não pergunta nada', async () => {
+    const onPerguntar = vi.fn();
+    render(<InputDock destinoAtual="perguntar" onPerguntar={onPerguntar} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Perguntar' }));
     expect(onPerguntar).not.toHaveBeenCalled();
   });
 

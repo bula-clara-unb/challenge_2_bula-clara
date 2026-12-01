@@ -1,0 +1,55 @@
+{
+  "tipo": "resposta",
+  "categoria_risco": null,
+  "frase_resposta": "Cuidados de teste antes do uso do Losartana.",
+  "explicacao": "Anti-inflamatórios como ibuprofeno podem diminuir o efeito da losartana de teste. [1] Cuidados de teste antes do uso do Ibuprofeno. O uso com anti-hipertensivos pode reduzir o efeito desses medicamentos de teste. [2]",
+  "avisos": [],
+  "medicamentos": [
+    "Ibuprofeno",
+    "Losartana"
+  ],
+  "considerados_da_lista": [],
+  "interacoes": [
+    {
+      "remedios": [
+        "Ibuprofeno",
+        "Losartana"
+      ],
+      "secao": "precaucoes_interacoes",
+      "evidencia": {
+        "frase": "O uso com anti-hipertensivos pode reduzir o efeito desses medicamentos de teste.",
+        "remedio": "Ibuprofeno"
+      }
+    }
+  ],
+  "trechos": [
+    {
+      "numero": 1,
+      "medicamento": "Losartana",
+      "secao": 4
+    },
+    {
+      "numero": 2,
+      "medicamento": "Ibuprofeno",
+      "secao": 4
+    }
+  ],
+  "bulas": [
+    {
+      "medicamento": "Losartana",
+      "versao": "03/2025"
+    },
+    {
+      "medicamento": "Ibuprofeno",
+      "versao": null
+    }
+  ],
+  "passos": [
+    "Identificamos: Ibuprofeno e Losartana.",
+    "Lemos a seção 4 das duas bulas.",
+    "Checamos se uma bula fala da outra.",
+    "Conferimos as regras de segurança."
+  ],
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.",
+  "trace": null
+}

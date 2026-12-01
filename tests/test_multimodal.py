@@ -104,3 +104,14 @@ def test_texto_para_fala_remove_fontes_e_citacoes():
     t = texto_para_fala(resp)
     assert "[1]" not in t and "Fontes" not in t and "⚠" not in t
     assert "miligramas" in t
+
+
+@pytest.mark.parametrize("regra", ["intoxicacao", "autolesao"])
+def test_fala_le_o_disque_intoxicacao_dos_textos_de_seguranca(regra):
+    from bula_clara.agentes.seguranca import texto_corrido
+    t = texto_para_fala(texto_corrido(regra))
+    assert "zero oitocentos, sete dois dois, seis zero zero um" in t and "0800" not in t
+
+
+def test_fala_le_o_disque_intoxicacao_com_hifen():
+    assert "0800" not in texto_para_fala("Ligue 0800-722-6001.")

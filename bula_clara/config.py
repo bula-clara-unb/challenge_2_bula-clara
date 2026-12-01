@@ -38,3 +38,11 @@ OLLAMA_MODELO = os.getenv("OLLAMA_MODELO", "qwen2.5:1.5b")
 
 TOP_K = int(os.getenv("BULA_TOP_K", "4"))
 MAX_NOVOS_TOKENS = int(os.getenv("BULA_MAX_TOKENS", "350"))
+
+# Modo de depuração: devolve o trace dos agentes e abre o /docs. Nunca ligar em produção (#34).
+DEBUG = os.getenv("BULA_DEBUG") == "1"
+
+# Quando a pasta de dados tem este arquivo, são as bulas fictícias de tests/fixtures
+# (scripts/dados_de_exemplo.py). O app mostra a faixa de teste.
+NOME_MARCADOR_DADOS_DE_EXEMPLO = "DADOS_DE_EXEMPLO"
+MARCADOR_DADOS_DE_EXEMPLO = DADOS / NOME_MARCADOR_DADOS_DE_EXEMPLO

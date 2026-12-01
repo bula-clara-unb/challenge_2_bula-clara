@@ -46,7 +46,7 @@ jobs:
       - name: Dependências Python (leves)
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pypdf scikit-learn pydantic fastapi httpx requests pillow pytesseract python-multipart
+          pip install pytest pypdf scikit-learn pydantic fastapi requests pillow pytesseract python-multipart httpx
 
       - name: Rodar testes
         env:
@@ -99,3 +99,61 @@ jobs:
           name: storybook
           path: frontend/packages/ui/storybook-static
           retention-days: 14
+
+  web:
+    name: App web (lint, tipos, testes, build, Playwright com axe)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: frontend/package.json
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Python enxuto para o ponta a ponta
+        working-directory: .
+        run: pip install pypdf scikit-learn pydantic fastapi requests pillow pytesseract python-multipart uvicorn
+
+      - name: Dependências
+        run: pnpm install --frozen-lockfile
+
+      - name: Chromium para o Playwright
+        run: pnpm --filter @bula-clara/web exec playwright install --with-deps chromium
+
+      - name: Tokens
+        run: pnpm --filter @bula-clara/tokens build
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Tipos
+        run: pnpm --filter @bula-clara/web typecheck
+
+      - name: Testes de unidade
+        run: pnpm --filter @bula-clara/web test
+
+      - name: Build
+        run: pnpm --filter @bula-clara/web build
+
+      - name: Orçamento de JavaScript
+        run: pnpm --filter @bula-clara/web orcamento
+
+      - name: Telas com axe (Playwright)
+        run: pnpm --filter @bula-clara/web e2e
+
+      - name: Ponta a ponta contra a API (Playwright)
+        run: pnpm --filter @bula-clara/web e2e:ponta-a-ponta

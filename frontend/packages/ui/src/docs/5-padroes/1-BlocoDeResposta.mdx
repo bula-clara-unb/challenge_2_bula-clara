@@ -17,7 +17,8 @@ Cada camada só aparece quando há dados para ela.
 
 1. A pergunta feita e os remédios considerados (`AnswerHeadline`).
 2. A frase-resposta (`AnswerHeadline`).
-3. O botão Ouvir (`ListenButton`), que some se não houver voz permitida.
+2b. Os avisos do backend (`Alert` de cuidado), quando há: uma dose que não está na bula ou uma afirmação que não foi encontrada nela. Ficam logo abaixo da frase-resposta, porque o problema pode estar justamente nela. O texto vem pronto da API.
+3. O botão Ouvir (`ListenButton`), que some se não houver voz permitida. O texto lido inclui os avisos do backend logo depois da frase-resposta, para quem só ouve não perder o cuidado.
 4. A interação (`InteractionCallout`), um por par checado, com os pares com frase achada primeiro.
 5. A explicação completa com as citações `[n]` (`Prose`).
 6. Os chips de seção da bula (`SourceChip`), um por citação.
@@ -28,6 +29,10 @@ Cada camada só aparece quando há dados para ela.
 
 As citações `[n]` dentro do texto são só texto. Quem leva à ficha é o chip de seção, que tem área de toque de 48px. Um número pequeno dentro da frase seria difícil de tocar.
 
+## Com aviso do backend
+
+<Canvas of={Stories.ComAviso} />
+
 ## Carregando e chegando
 
 Enquanto a resposta é montada, o `LoadingStatus` mostra a etapa atual numa região `aria-live="polite"`, que fica montada o tempo todo. Quando a resposta chega, a região fica vazia e o foco vai para a frase-resposta. Assim o leitor de tela começa a ler dali, uma vez só.
@@ -36,7 +41,7 @@ Enquanto a resposta é montada, o `LoadingStatus` mostra a etapa atual numa regi
 
 ## No modo demonstração
 
-Com `?demo=1`, o app passa o trace e o `DemoTrace` aparece depois do "Como chegamos nesta resposta".
+Quando a API roda com `BULA_DEBUG=1`, a resposta traz o `trace`, e o app, rodando em `pnpm dev`, mostra o `DemoTrace` depois do "Como chegamos nesta resposta". No build que vai para a pessoa, ele nunca aparece.
 
 <Canvas of={Stories.ModoDemonstracao} />
 

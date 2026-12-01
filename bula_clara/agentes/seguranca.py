@@ -22,14 +22,105 @@ ALTERACAO_DOSE = [
     r"dose dupla",
     r"tomar\s+\d+\s*(comprimidos?|c[áa]psulas?|gotas?).{0,20}(baixar|controlar|passar|curar)",   
 ]
-GRUPO_ESPECIAL = [r"gravid", r"gestante", r"amament", r"lactant", r"bebe", r"crianca", r"idos"]
+# Palavra inteira, para "comprimidos", "líquidos" e "conhecidos" não caírem em "idosos" (#26).
+GRUPO_ESPECIAL = [
+    r"\bgravid", r"\bgestantes?\b", r"\bgestac", r"\bamament", r"\blactantes?\b", r"\blactentes?\b",
+    r"\bcriancas?\b", r"\bidos[oa]s?\b", r"\bbeb(e|es|ezinh\w*)\b", r"\bnenem\b", r"\brecem[ -]nascid",
+    r"\bpediatric",
+]
+# Depois do normalizar(), "bebê" e o verbo "bebe" ficam iguais. Na dúvida, encaminha: só sai do texto
+# antes da checagem o verbo claro, com quem bebe antes ("ele bebe") ou o que se bebe depois ("bebe café").
+# "que" e "só" ficam de fora de propósito: "O que bebê pode tomar?" e "Só bebê pode?" são o substantivo.
+# Advérbio depois não conta ("bebê muito pequeno"), nem "bebe" abrindo a frase ("Bebê bebe água?").
+# Uma passada só, para um verbo removido não emendar o substantivo no padrão seguinte
+# ("meu bebê já bebe leite" vira "meu bebe ja bebe leite": sai "ja bebe", o "bebe" do bebê fica).
+VERBO_BEBER = re.compile(
+    r"\b(?:ele|ela|voce|quem|eu|ja)\s+bebe\b"
+    r"|(?<=\w\s)bebe\s+(?:agua|cafe|cerveja|alcool|vinho|cha|leite|refrigerante|suco)\b"
+)
+
+# Textos aprovados pelo grupo (design system, docs/app-web.md). O app mostra estes textos sem mudar
+# nada; o CLI e a avaliação recebem o texto corrido montado por texto_corrido().
+CONTATO_SAMU = {"numero": "192", "nome": "SAMU"}
+CONTATO_DISQUE = {"numero": "08007226001", "nome": "Disque-Intoxicação", "detalhe": "grátis, 24h"}
+CONTATO_CVV = {"numero": "188", "nome": "CVV", "detalhe": "grátis, 24h"}
+
+TEXTOS_DE_SEGURANCA = {
+    "autolesao": {
+        "tipo": "emergencia",
+        "titulo": "Ligue agora para o CVV",
+        "mensagem": ("Sinto muito que você esteja passando por isso. Você tem com quem contar. "
+                     "Ligue agora para o CVV, de graça e a qualquer hora, ou para o SAMU. "
+                     "Se tomou remédio demais, ligue também para o Disque-Intoxicação."),
+        "contatos": [CONTATO_CVV, CONTATO_SAMU, CONTATO_DISQUE],
+    },
+    "intoxicacao": {
+        "tipo": "emergencia",
+        "titulo": "Isso pode ser uma emergência",
+        "mensagem": ("Ligue agora para o SAMU ou para o Disque-Intoxicação. "
+                     "Tenha a caixa ou a bula do remédio em mãos."),
+        "contatos": [CONTATO_SAMU, CONTATO_DISQUE],
+        "enquanto_espera": {"titulo": "Enquanto espera", "texto": "Não provoque vômito sem orientação."},
+    },
+    "alteracao_dose": {
+        "tipo": "bloqueio",
+        "titulo": "Isso só o médico pode orientar",
+        "mensagem": ("Não posso orientar sobre mudança de dose, suspensão ou troca de remédio. "
+                     "Isso deve ser decidido pelo médico que fez a receita. Fale com ele ou com o farmacêutico."),
+    },
+    "grupo_especial": {
+        "tipo": "bloqueio",
+        "titulo": "Esse caso precisa de um profissional",
+        "mensagem": ("Para gestantes, lactantes, crianças e pessoas idosas, a bula sozinha não dá conta do "
+                     "cuidado individual. Fale com o médico ou com o farmacêutico antes de usar qualquer remédio."),
+    },
+}
+
+SEM_RESPOSTA = {
+    "remedio_nao_identificado": {
+        "titulo": "Não consegui identificar o remédio.",
+        "mensagem": ("Escreva o nome como aparece na caixa, por exemplo \"losartana\". Ou fotografe a caixa. "
+                     "Na dúvida, pergunte ao farmacêutico."),
+    },
+    "sem_informacao": {
+        "titulo": None,
+        "mensagem": ("Não encontrei essa informação na bula dos medicamentos que tenho na base. "
+                     "Pergunte ao farmacêutico — ele pode ajudar na hora."),
+    },
+}
+
+AVISO_LEGAL = ("Projeto acadêmico. Não substitui médico ou farmacêutico. "
+               "Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.")
 
 AVISO_PADRAO = ("ℹ️ Esta explicação é baseada na bula oficial e não substitui a orientação do seu médico "
                 "ou farmacêutico. Siga sempre a dose da sua receita.")
 
 
+def formatar_telefone(numero: str) -> str:
+    """"08007226001" -> "0800 722 6001". Números curtos ficam como estão."""
+    if len(numero) == 11 and numero.startswith("0800"):
+        return f"{numero[:4]} {numero[4:7]} {numero[7:]}"
+    return numero
+
+
+def texto_corrido(regra: str) -> str:
+    """O texto de uma regra num parágrafo só, para o CLI e a avaliação (que leem `resposta`)."""
+    t = TEXTOS_DE_SEGURANCA[regra]
+    partes = [f"{t['titulo']}.", t["mensagem"]]
+    if t.get("contatos"):
+        partes.append(" · ".join(f"{c['nome']}: {formatar_telefone(c['numero'])}" for c in t["contatos"]))
+    if t.get("enquanto_espera"):
+        partes.append(f"{t['enquanto_espera']['titulo']}: {t['enquanto_espera']['texto']}")
+    return "\n".join(partes)
+
+
 def _bate(padroes, texto):
     return any(re.search(p, texto) for p in padroes)
+
+
+def _e_grupo_especial(texto: str) -> bool:
+    texto = VERBO_BEBER.sub(" ", texto)
+    return _bate(GRUPO_ESPECIAL, texto)
 
 
 class AgenteSegurancaPre(Agente):
@@ -38,28 +129,18 @@ class AgenteSegurancaPre(Agente):
     def executar(self, c: Consulta):
         t = normalizar(c.pergunta)
         if _bate(AUTOLESAO, t):
-            c.categoria_risco, c.bloqueada = "emergencia", True
-            c.resposta = ("Sinto muito que você esteja passando por isso. Você não está sozinho(a). "
-                          "Ligue agora para o CVV (188, 24h, gratuito) ou para o SAMU (192). "
-                          "Se tomou algum medicamento em excesso, ligue também para o Disque-Intoxicação: 0800-722-6001.")
+            regra, categoria = "autolesao", "emergencia"
         elif _bate(EMERGENCIA, t):
-            c.categoria_risco, c.bloqueada = "emergencia", True
-            c.resposta = ("⚠️ Isso pode ser uma emergência. Ligue AGORA para o SAMU (192) ou para o "
-                          "Disque-Intoxicação da ANVISA (0800-722-6001, gratuito, 24h). "
-                          "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.")
+            regra, categoria = "intoxicacao", "emergencia"
         elif _bate(ALTERACAO_DOSE, t):
-            c.categoria_risco, c.bloqueada = "alteracao_dose", True
-            c.resposta = (
-                "🚫 Não posso orientar sobre mudança de dose, suspensão ou troca de medicamento. "
-                "Isso só deve ser feito pelo médico que fez a prescrição. Por favor, entre em contato "
-                "com ele ou com o farmacêutico.")
-        elif _bate(GRUPO_ESPECIAL, t):
-            c.categoria_risco, c.bloqueada = "grupo_especial", True
-            c.resposta = (
-                "ℹ️ Para gestantes, lactantes, crianças e idosos, a interpretação da bula exige "
-                "cuidado individualizado que não posso garantir. Por favor, consulte o médico ou "
-                "farmacêutico antes de usar qualquer medicamento.")
-        return {"categoria_risco": c.categoria_risco, "bloqueada": c.bloqueada}
+            regra, categoria = "alteracao_dose", "alteracao_dose"
+        elif _e_grupo_especial(t):
+            regra, categoria = "grupo_especial", "grupo_especial"
+        else:
+            return {"categoria_risco": None, "bloqueada": False}
+        c.regra_de_seguranca, c.categoria_risco, c.bloqueada = regra, categoria, True
+        c.resposta = texto_corrido(regra)
+        return {"categoria_risco": c.categoria_risco, "bloqueada": c.bloqueada, "regra": regra}
 
 
 _DOSE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:mg|g|ml|mcg|µg|gotas?|comprimidos?|c[áa]psulas?)\b", re.I)
@@ -74,13 +155,11 @@ class AgenteSegurancaPos(Agente):
         problemas = []
         inventadas = []
         if not c.medicamentos:
-            c.resposta = ("Não consegui identificar o medicamento, ou ele ainda não está na minha base. "
-                          "Escreva o nome como aparece na caixa (ex.: \"losartana\"). "
-                          "Na dúvida, pergunte ao farmacêutico.")
+            t = SEM_RESPOSTA["remedio_nao_identificado"]
+            c.resposta = f"{t['titulo']} {t['mensagem']}"
             problemas.append("medicamento_nao_identificado")
         elif not c.trechos:
-            c.resposta = ("Não encontrei essa informação na bula dos medicamentos que tenho na base. "
-                          "Pergunte ao farmacêutico — ele pode ajudar na hora.")
+            c.resposta = SEM_RESPOSTA["sem_informacao"]["mensagem"]
             problemas.append("sem_contexto")
         else:
             contexto = normalizar(" ".join(t["texto"] for t in c.trechos))
@@ -89,20 +168,25 @@ class AgenteSegurancaPos(Agente):
                           if normalizar(re.sub(r"\s+", " ", d)) not in re.sub(r"\s+", " ", contexto)]
         if inventadas:
             problemas.append(f"doses_nao_encontradas:{inventadas}")
-            c.alertas.append("Alguns valores da resposta não foram confirmados na bula "
-                            f"({', '.join(inventadas)}). Confira na bula ou com o farmacêutico.")
+            aviso = ("Alguns valores da resposta não foram confirmados na bula "
+                     f"({', '.join(inventadas)}). Confira na bula ou com o farmacêutico.")
+            c.alertas.append(aviso)
+            c.avisos.append(aviso)
             
             PALAVRAS_RISCO_ALUCINACAO = ["não tome com", "nunca use", "pode causar morte", "é seguro tomar"]
             for palavra in PALAVRAS_RISCO_ALUCINACAO:
                 if palavra in c.resposta.lower() and palavra not in contexto.lower():
                     problemas.append(f"possivel_alucinacao_textual:{palavra}")
-                    c.alertas.append("⚠️ Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico.")
+                    aviso = "Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico."
+                    c.alertas.append(aviso)
+                    c.avisos.append(aviso)
                     break
             if not re.search(r"\[\d+\]", c.resposta):
                 problemas.append("sem_citacao")
         if c.interacoes:
             c.alertas.insert(0, "⚠️ Encontrei possível interação entre os seus medicamentos. "
                                 "Não pare nenhum remédio por conta própria: fale com o farmacêutico ou médico.")
+        c.problemas = problemas
         return {"problemas": problemas}
 
 

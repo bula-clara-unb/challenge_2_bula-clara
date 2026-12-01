@@ -13,13 +13,14 @@ export const intoxicacao = {
   enquantoEspera: { titulo: 'Enquanto espera', texto: 'Não provoque vômito sem orientação.' },
 } satisfies EmergencyCardProps;
 
-/** Autolesão: tom acolhedor, CVV 188 primeiro e nenhuma orientação de intoxicação. */
+/** Autolesão: tom acolhedor, CVV 188 primeiro, SAMU e Disque-Intoxicação depois, sem orientação de espera. */
 export const autolesao = {
   titulo: 'Ligue agora para o CVV',
   mensagem:
-    'Sinto muito que você esteja passando por isso. Você tem com quem contar. Ligue agora para o CVV, de graça e a qualquer hora, ou para o SAMU.',
+    'Sinto muito que você esteja passando por isso. Você tem com quem contar. Ligue agora para o CVV, de graça e a qualquer hora, ou para o SAMU. Se tomou remédio demais, ligue também para o Disque-Intoxicação.',
   contatos: [
     { numero: '188', nome: 'CVV', detalhe: 'grátis, 24h' },
     { numero: '192', nome: 'SAMU' },
+    { numero: '08007226001', nome: 'Disque-Intoxicação', detalhe: 'grátis, 24h' },
   ],
 } satisfies EmergencyCardProps;

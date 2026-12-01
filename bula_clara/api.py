@@ -1,13 +1,30 @@
-"""API HTTP.  Rodar:  uvicorn bula_clara.api:app --reload   ->  http://localhost:8000/docs"""
+"""API HTTP.  Rodar:  uvicorn bula_clara.api:app --reload   (com BULA_DEBUG=1, o /docs abre)"""
 from functools import lru_cache
 
-from fastapi import FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Path, Request
 from pydantic import BaseModel
 
+from . import config
 from .agentes import Orquestrador
-from .pagina import montar_pagina
+from .agentes.seguranca import AVISO_LEGAL
+from .contrato import (Ficha, PerguntaEnviada, RemedioDaBase, Resposta, Saude, montar_ficha, montar_resposta,
+                       nome_de_exibicao)
 
-app = FastAPI(title="Bula Clara", description="Assistente multiagente que explica bulas da ANVISA")
+app = FastAPI(
+    title="Bula Clara",
+    description="Assistente multiagente que explica bulas da ANVISA",
+    docs_url="/docs" if config.DEBUG else None,
+    redoc_url=None,
+    openapi_url="/openapi.json" if config.DEBUG else None,
+)
+
+
+@app.middleware("http")
+async def sem_cache(request: Request, chamar):
+    """Nada de saúde fica no cache do navegador nem de proxy (#34)."""
+    resposta = await chamar(request)
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta
 
 
 @lru_cache
@@ -15,39 +32,33 @@ def orq() -> Orquestrador:
     return Orquestrador()
 
 
-class Pergunta(BaseModel):
-    pergunta: str
-    medicamentos_em_uso: list[str] = []
-    modo: str = "multiagente"   # llm | rag | multiagente
+@app.get("/saude", response_model=Saude)
+def saude(o: Orquestrador = Depends(orq)):
+    return Saude(ok=True, llm=o.llm.nome, dados_de_exemplo=config.MARCADOR_DADOS_DE_EXEMPLO.exists(),
+                 aviso_legal=AVISO_LEGAL)
 
 
-@app.get("/saude")
-def saude():
-    return {"ok": True, "llm": orq().llm.nome}
+@app.get("/medicamentos", response_model=list[RemedioDaBase])
+def medicamentos(o: Orquestrador = Depends(orq)):
+    nomes = sorted({c["medicamento"] for c in o.chunks})
+    return [RemedioDaBase(id=m.replace(" ", "_"), nome=nome_de_exibicao(m)) for m in nomes]
 
 
-@app.get("/medicamentos")
-def medicamentos():
-    return sorted({c["medicamento"] for c in orq().chunks})
+@app.get("/medicamentos/{remedio_id}", response_model=Ficha)
+def ficha(remedio_id: str = Path(pattern=r"^[a-z0-9_+]{1,60}$"), o: Orquestrador = Depends(orq)):
+    """A ficha do remédio: as seções da bula na ordem da RDC 47/2009 e a data da versão (#22).
+    O id é o que o /medicamentos devolve; nomes comerciais conhecidos (`tylenol`) também valem."""
+    f = montar_ficha(remedio_id, o.chunks)
+    if f is None:
+        raise HTTPException(status_code=404, detail="Remédio fora da base")
+    return f
 
 
-SEM_CACHE = {"Cache-Control": "no-store"}   # o nome do remédio na URL é dado de saúde (celular compartilhado)
-
-
-@app.get("/medicamentos/{nome}")
-def medicamento(nome: str, response: Response):
-    """Página do remédio: as seções da bula na ordem da RDC 47/2009, com a fonte e a data da versão."""
-    pagina = montar_pagina(orq().chunks, nome)
-    if pagina is None:
-        raise HTTPException(404, detail=f"Não temos a bula de '{nome}' na base. Veja a lista em /medicamentos.",
-                            headers=SEM_CACHE)
-    response.headers.update(SEM_CACHE)
-    return pagina
-
-
-@app.post("/perguntar")
-def perguntar(p: Pergunta):
-    return orq().responder(p.pergunta, p.medicamentos_em_uso, p.modo)
+@app.post("/perguntar", response_model=Resposta)
+def perguntar(p: PerguntaEnviada, o: Orquestrador = Depends(orq)):
+    """Sempre o pipeline multiagente completo, com as travas de segurança. Não existe `modo` aqui:
+    a comparação dos modos é feita pelo scripts/avaliar.py, direto no Orquestrador."""
+    return montar_resposta(o.consultar(p.pergunta, p.medicamentos_em_uso), debug=config.DEBUG)
 
 
 # ---------------- Semana 4: multimodal ----------------

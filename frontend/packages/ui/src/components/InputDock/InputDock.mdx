@@ -41,6 +41,12 @@ No rodapé de Perguntar e de cada resposta. Em Meus remédios e Sobre, só a bar
 
 <Canvas of={Stories.AltoContraste} />
 
+### Sem câmera e microfone
+
+Enquanto a foto e a voz não existem (issue #24), o app não passa `onAbrirCamera` nem `onGravar`. Os dois botões somem e o de enviar fica sempre no lugar. Nunca mostre um botão que não funciona.
+
+<Canvas of={Stories.SemCameraEMicrofone} />
+
 ## Acessibilidade
 
 - O rótulo do campo fica escondido da tela (`sr-only`) e é lido pelo leitor de tela. O exemplo nunca faz o papel do rótulo.

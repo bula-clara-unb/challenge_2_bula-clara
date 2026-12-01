@@ -17,6 +17,10 @@ class Consulta:
     bloqueada: bool = False
     resposta: str = ""
     trace: list[dict] = field(default_factory=list)
+    medicamentos_da_pergunta: list[str] = field(default_factory=list)  # só os da pergunta, sem a lista
+    regra_de_seguranca: str | None = None   # autolesao | intoxicacao | alteracao_dose | grupo_especial
+    avisos: list[str] = field(default_factory=list)       # alertas do seguranca_pos que vão para a tela
+    problemas: list[str] = field(default_factory=list)    # o que o seguranca_pos encontrou
 
     def registrar(self, agente: str, inicio: float, **info):
         self.trace.append({"agente": agente, "ms": round((time.perf_counter() - inicio) * 1000, 1), **info})

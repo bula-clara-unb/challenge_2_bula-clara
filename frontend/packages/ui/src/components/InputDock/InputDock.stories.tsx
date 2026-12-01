@@ -35,6 +35,15 @@ export const ComTexto: Story = {
   },
 };
 
+export const SemCameraEMicrofone: Story = {
+  name: 'Sem câmera e microfone',
+  args: { onAbrirCamera: undefined, onGravar: undefined },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('button', { name: 'Fotografar a caixa' })).toBeNull();
+    await expect(canvas.getByRole('button', { name: 'Perguntar' })).toBeInTheDocument();
+  },
+};
+
 export const SoNavegacao: Story = {
   name: 'Só a navegação, em Meus remédios',
   args: { mostrarCaixa: false, destinoAtual: 'remedios' },
