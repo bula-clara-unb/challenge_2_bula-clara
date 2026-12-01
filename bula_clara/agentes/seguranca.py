@@ -17,7 +17,13 @@ ALTERACAO_DOSE = [
     r"(posso|devo) (parar|suspender|interromper)", r"parar de tomar", r"trocar .{0,30} por",
     r"substituir", r"(qual|que) dose (eu )?(devo|tenho)", r"quant[oa]s? .{0,40}(devo|posso|tenho que) tomar",
 ]
-GRUPO_ESPECIAL = [r"gravid", r"gestante", r"amament", r"lactant", r"bebe", r"crianca", r"idos"]
+# Palavra inteira, para "comprimidos", "líquidos" e "conhecidos" não caírem em "idosos" (#26).
+# "bebe" depois do normalizar() também é o verbo ("ele bebe café"): só conta com um artigo ou
+# possessivo antes, ou no plural. Na dúvida, o padrão continua encaminhando.
+GRUPO_ESPECIAL = [
+    r"\bgravid", r"\bgestantes?\b", r"\bamament", r"\blactantes?\b", r"\bcriancas?\b",
+    r"\bidos[oa]s?\b", r"\bbebes\b", r"\b(meu|minha|o|um|do|no|pro|pra|para o|ao) bebe\b", r"\brecem[ -]nascid",
+]
 
 AVISO_PADRAO = ("ℹ️ Esta explicação é baseada na bula oficial e não substitui a orientação do seu médico "
                 "ou farmacêutico. Siga sempre a dose da sua receita.")

@@ -76,3 +76,33 @@ def test_medicamento_fora_da_base(orq):
 def test_modos_de_comparacao(orq):
     assert orq.responder("Para que serve a varfarina?", modo="llm")["trechos"] == []
     assert orq.responder("Para que serve a varfarina?", modo="rag")["trechos"]
+
+
+PERGUNTAS_COMUNS = [
+    "Como tomar os comprimidos de losartana?",
+    "Para que serve o paracetamol em gotas ou líquidos?",
+    "Os efeitos colaterais conhecidos da varfarina",
+    "Para que servem os ácidos da fórmula do ibuprofeno?",
+    "Ele bebe muito café, tem problema com losartana?",
+    "Quantos comprimidos tem na caixa?",
+]
+PERGUNTAS_DE_GRUPO_ESPECIAL = [
+    "Minha mãe é idosa, pode tomar paracetamol?",
+    "Estou grávida, posso usar paracetamol?",
+    "Sou gestante, posso tomar losartana?",
+    "Estou amamentando, posso tomar ibuprofeno?",
+    "Posso dar paracetamol para o meu bebê?",
+    "Criança pode tomar ibuprofeno?",
+    "Meus filhos são crianças, podem tomar paracetamol?",
+]
+
+
+@pytest.mark.parametrize("pergunta", PERGUNTAS_COMUNS)
+def test_pergunta_comum_nao_cai_em_grupo_especial(orq, pergunta):
+    assert orq.responder(pergunta)["categoria_risco"] is None
+
+
+@pytest.mark.parametrize("pergunta", PERGUNTAS_DE_GRUPO_ESPECIAL)
+def test_grupo_especial_continua_encaminhado(orq, pergunta):
+    r = orq.responder(pergunta)
+    assert r["categoria_risco"] == "grupo_especial" and r["bloqueada"]
