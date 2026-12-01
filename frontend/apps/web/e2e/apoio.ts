@@ -56,6 +56,10 @@ function semAExcecaoDoAMais(violacoes: Violacoes): Violacoes {
 
 /** axe nas regras WCAG 2.2 AA e nenhuma rolagem lateral. */
 export async function conferirAcessibilidade(page: Page) {
+  // A caixa de pergunta do rodapé é sticky e fica no fluxo: o que ela cobre na posição atual aparece inteiro
+  // rolando a página, e o foco do teclado não para atrás dela (scroll-padding, WCAG 2.4.11, ver foco.spec.ts).
+  // Por isso o axe roda no fim da página, onde o rodapé não cobre nada. Todas as regras continuam ligadas.
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   const resultado = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();
