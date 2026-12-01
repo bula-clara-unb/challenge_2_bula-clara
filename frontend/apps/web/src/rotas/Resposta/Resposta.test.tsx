@@ -8,7 +8,7 @@ import foraDaBase from '../../../e2e/cenarios/fora-da-base.json';
 import interacao from '../../../e2e/cenarios/interacao.json';
 import saude from '../../../e2e/cenarios/saude.json';
 import semInformacao from '../../../e2e/cenarios/sem-informacao.json';
-import { esquecerTudo, fazerPergunta } from '../../estado/respostas';
+import { esquecerTudo, fazerPergunta, lerPergunta } from '../../estado/respostas';
 import { renderizar } from '../../test/renderizar';
 import { simularApi } from '../../test/simularApi';
 
@@ -109,5 +109,32 @@ describe('Resposta', () => {
     await screen.findByRole('heading', { level: 1, name: bloqueioDose.titulo });
     await roteador.navigate(-1);
     expect(await screen.findByRole('heading', { level: 1, name: interacao.frase_resposta })).toBeInTheDocument();
+  });
+
+  it('sair da resposta cancela a pergunta que ainda carrega', async () => {
+    const fetch = simularApi({ '/saude': saude, '/perguntar': () => new Promise<Response>(() => undefined) });
+    const id = fazerPergunta('Qualquer?');
+    const { roteador } = renderizar('/resposta', { id });
+    await screen.findByText('“Qualquer?”');
+    await roteador.navigate('/sobre');
+    await waitFor(() => expect(lerPergunta(id)?.situacao).toBe('cancelada'));
+    const chamada = fetch.mock.calls.find(([url]) => url.endsWith('/perguntar'));
+    expect(chamada?.[1]?.signal?.aborted).toBe(true);
+  });
+
+  it('"Tentar de novo" refaz a pergunta, trocando a entrada do histórico', async () => {
+    simularApi({ '/saude': saude, '/perguntar': new TypeError('Failed to fetch') });
+    const { roteador } = renderizar('/resposta', { id: fazerPergunta('Posso tomar ibuprofeno com losartana?') });
+    const botao = await screen.findByRole('button', { name: 'Tentar de novo' });
+    simularApi({ '/saude': saude, '/perguntar': interacao });
+    await userEvent.click(botao);
+    expect(await screen.findByRole('heading', { level: 1, name: interacao.frase_resposta })).toBeInTheDocument();
+    expect(roteador.state.historyAction).toBe('REPLACE');
+  });
+
+  it('tipo de resposta desconhecido: o erro, nada pela metade', async () => {
+    simularApi({ '/saude': saude, '/perguntar': { tipo: 'outro', aviso_legal: 'x' } });
+    renderizar('/resposta', { id: fazerPergunta('Qualquer?') });
+    expect(await screen.findByText('Não consegui montar a resposta com segurança')).toBeInTheDocument();
   });
 });

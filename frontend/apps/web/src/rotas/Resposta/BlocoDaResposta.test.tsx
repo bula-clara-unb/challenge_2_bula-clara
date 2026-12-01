@@ -79,11 +79,17 @@ describe('BlocoDaResposta', () => {
     expect(document.querySelector('img[src="x"]')).toBeNull();
   });
 
-  it('o modo demonstração só aparece no pnpm dev e quando a API manda o trace', () => {
+  it('fora do pnpm dev, o trace da API não aparece', () => {
     const r = normal({ ...interacao, trace: { etapas: [{ agente: 'seguranca_pre', duracao_ms: 1 }] } });
     vi.stubEnv('DEV', false);
     montar(r);
     expect(screen.queryByText('Modo demonstração: o que os agentes fizeram')).not.toBeInTheDocument();
+  });
+
+  it('no pnpm dev, com trace da API, mostra o modo demonstração', () => {
+    vi.stubEnv('DEV', true);
+    montar(normal({ ...interacao, trace: { etapas: [{ agente: 'seguranca_pre', duracao_ms: 1 }] } }));
+    expect(screen.getByText('Modo demonstração: o que os agentes fizeram')).toBeInTheDocument();
   });
 
   it('sem trace, nada de modo demonstração, mesmo no dev', () => {
