@@ -3,15 +3,16 @@ import re
 import unicodedata
 
 # (id, nome curto, padrão que identifica o título da seção)
+# Fitoterápicos (ex.: Seakalm) usam "ESTE PRODUTO" no lugar de "ESTE MEDICAMENTO" nos títulos.
 SECOES = [
-    ("indicacao", "Para que serve", r"PARA\s+QU[EÊ]\s+(ESTE|ESSE)\s+MEDICAMENTO\s+[ÉE]\s+INDICADO"),
-    ("funcionamento", "Como funciona", r"COMO\s+(ESTE|ESSE)\s+MEDICAMENTO\s+FUNCIONA"),
+    ("indicacao", "Para que serve", r"PARA\s+QU[EÊ]\s+(ESTE|ESSE)\s+(MEDICAMENTO|PRODUTO)\s+[ÉE]\s+INDICADO"),
+    ("funcionamento", "Como funciona", r"COMO\s+(ESTE|ESSE)\s+(MEDICAMENTO|PRODUTO)\s+FUNCIONA"),
     ("contraindicacao", "Quando não usar", r"QUANDO\s+N[ÃA]O\s+DEVO\s+USAR"),
     ("precaucoes_interacoes", "Antes de usar / Interações", r"O\s+QUE\s+DEVO\s+SABER\s+ANTES\s+DE\s+USAR"),
     ("armazenamento", "Como guardar", r"ONDE,?\s+COMO\s+E\s+POR\s+QUANTO\s+TEMPO"),
-    ("posologia", "Como usar", r"COMO\s+DEVO\s+USAR\s+(ESTE|ESSE)\s+MEDICAMENTO"),
+    ("posologia", "Como usar", r"COMO\s+DEVO\s+USAR\s+(ESTE|ESSE)\s+(MEDICAMENTO|PRODUTO)"),
     ("esquecimento", "Se esquecer uma dose", r"O\s+QUE\s+DEVO\s+FAZER\s+QUANDO\s+(EU\s+)?(ME\s+)?ESQUECER"),
-    ("reacoes_adversas", "Efeitos colaterais", r"QUAIS\s+(OS\s+)?MALES\s+QUE\s+(ESTE|ESSE)\s+MEDICAMENTO"),
+    ("reacoes_adversas", "Efeitos colaterais", r"QUAIS\s+(OS\s+)?MALES\s+QUE\s+(ESTE|ESSE)\s+(MEDICAMENTO|PRODUTO)"),
     ("superdose", "Superdose", r"O\s+QUE\s+FAZER\s+SE\s+ALGU[ÉE]M\s+USAR\s+UMA\s+QUANTIDADE\s+MAIOR"),
 ]
 NOME_SECAO = {sid: nome for sid, nome, _ in SECOES}
@@ -77,7 +78,7 @@ def dividir_em_secoes(texto: str) -> dict[str, str]:
         prox = achados[i + 1][0] if i + 1 < len(achados) else len(texto)
         corpo = texto[fim:prox].strip()
         # título quebrado em duas linhas: remove o resto ("MEDICAMENTO?") do começo do corpo
-        corpo = re.sub(r"^((ESTE|ESSE)\s+)?MEDICAMENTO\??\s*", "", corpo, flags=re.IGNORECASE)
+        corpo = re.sub(r"^((ESTE|ESSE)\s+)?(MEDICAMENTO|PRODUTO)\??\s*", "", corpo, flags=re.IGNORECASE)
         if sid not in secoes and corpo:
             secoes[sid] = corpo
     return secoes

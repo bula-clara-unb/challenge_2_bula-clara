@@ -80,3 +80,14 @@ def test_citacao_de_outra_secao_nao_corta_o_texto():
     secoes = dividir_em_secoes(bula)
     assert "Informe seu médico." in secoes["precaucoes_interacoes"]
     assert secoes["contraindicacao"] == "Alergia ao componente."
+
+
+def test_fitoterapico_usa_produto_no_titulo():
+    from bula_clara.secoes import dividir_em_secoes
+    texto = "\n".join([
+        "1. PARA QUE ESTE PRODUTO É INDICADO?", "Ansiedade leve.",
+        "2. COMO ESTE PRODUTO FUNCIONA?", "Efeito calmante.",
+        "6. COMO DEVO USAR ESTE PRODUTO?", "Um comprimido à noite.",
+        "8. QUAIS OS MALES QUE ESTE PRODUTO PODE ME CAUSAR?", "Sonolência.",
+    ])
+    assert list(dividir_em_secoes(texto)) == ["indicacao", "funcionamento", "posologia", "reacoes_adversas"]

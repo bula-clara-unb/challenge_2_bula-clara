@@ -76,3 +76,11 @@ def test_medicamento_fora_da_base(orq):
 def test_modos_de_comparacao(orq):
     assert orq.responder("Para que serve a varfarina?", modo="llm")["trechos"] == []
     assert orq.responder("Para que serve a varfarina?", modo="rag")["trechos"]
+
+
+def test_nome_da_base_vale_mais_que_apelido_e_nome_mais_longo_ganha():
+    from bula_clara.agentes.identificador import AgenteIdentificador
+    idf = AgenteIdentificador(["paracetamol", "tylenol", "tylenol sinus"])
+    assert idf.identificar("tylenol")[0][0] == "tylenol"
+    assert [m for m, _ in idf.identificar("tomei tylenol sinus")] == ["tylenol sinus"]
+    assert AgenteIdentificador(["paracetamol"]).identificar("tylenol")[0][0] == "paracetamol"

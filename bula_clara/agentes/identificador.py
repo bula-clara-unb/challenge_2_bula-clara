@@ -15,21 +15,25 @@ class AgenteIdentificador(Agente):
     def __init__(self, medicamentos_na_base: list[str]):
         self.base = sorted(set(medicamentos_na_base))
         # vocabulário: nome na base e apelidos -> nome na base (normalizados)
-        self.vocab = {normalizar(m): m for m in self.base}
-        self.vocab.update({normalizar(a): m for a, m in APELIDOS.items() if m in self.base})
+        # o nome de uma bula da base vale mais que um apelido igual (ex.: "tylenol" tem bula própria)
+        self.vocab = {normalizar(a): m for a, m in APELIDOS.items() if m in self.base}
+        self.vocab.update({normalizar(m): m for m in self.base})
 
     def identificar(self, texto: str) -> list[tuple[str, float]]:
         t = normalizar(texto)
         palavras = re.findall(r"[a-z0-9]+", t)
         achados: dict[str, float] = {}
         # 1) correspondência exata (inclui nomes compostos, ex.: "acido acetilsalicilico")
-        for termo, med in self.vocab.items():
-            if re.search(rf"\b{re.escape(termo)}\b", t):
-                achados[med] = 1.0
+        exatos = [termo for termo in self.vocab if re.search(rf"\b{re.escape(termo)}\b", t)]
+        for termo in exatos:
+            # "tylenol sinus" não conta também como "tylenol": vale o nome mais longo
+            if not any(outro != termo and re.search(rf"\b{re.escape(termo)}\b", outro) for outro in exatos):
+                achados[self.vocab[termo]] = 1.0
         # 2) correspondência aproximada palavra a palavra (erros de digitação: "losartan", "dipirôna")
         termos_simples = [k for k in self.vocab if " " not in k]
+        ja_cobertas = {w for termo in exatos for w in termo.split()}
         for p in palavras:
-            if len(p) < 5:
+            if len(p) < 5 or p in ja_cobertas:
                 continue
             m = difflib.get_close_matches(p, termos_simples, n=1, cutoff=0.8)
             if m:
