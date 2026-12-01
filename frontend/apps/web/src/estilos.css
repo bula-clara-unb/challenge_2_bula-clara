@@ -1,0 +1,4 @@
+@import '@bula-clara/ui/styles.css';
+
+/* As classes usadas nas telas do app também entram no CSS gerado. */
+@source './';
