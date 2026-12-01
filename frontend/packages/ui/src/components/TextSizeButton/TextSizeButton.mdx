@@ -1,0 +1,45 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './TextSizeButton.stories';
+
+<Meta of={Stories} />
+
+# TextSizeButton
+
+O botão "A+" do topo de toda tela. Cada toque aumenta o texto: 100, 120 e 140%. Em 140%, o próximo toque volta ao normal.
+
+<Canvas of={Stories.Alternando} />
+
+## Quando usar
+
+Uma vez por tela, à direita da `TopBar`.
+
+## Quando não usar
+
+Para outros ajustes de leitura, como o alto contraste, que fica na tela Sobre.
+
+## Anatomia
+
+- Botão de 48px com borda de 2px na cor primária e o texto "A+" em negrito.
+- O "A+" fica escondido do leitor de tela, que ouve o nome do botão.
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Estados
+
+Normal, com foco, com o ponteiro em cima e pressionado. O nome muda com o tamanho.
+
+## Acessibilidade
+
+- O nome segue o canvas: "Aumentar o texto, agora em 120%". Em 140%, "Voltar o texto ao tamanho normal". Nunca "A mais".
+- O componente não guarda a escolha. O app guarda no `localStorage` e aplica `data-escala` no `<html>`.
+
+## Conteúdo
+
+Os nomes estão na página Conteúdo e voz/Textos da interface.
+
+## Faça e não faça
+
+- Faça: deixar o botão sempre no mesmo lugar, no topo à direita.
+- Não faça: esconder o botão em telas de emergência. Quem está nervoso também precisa ler.
