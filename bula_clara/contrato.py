@@ -3,10 +3,15 @@
 Os mesmos campos estão em frontend/apps/web/src/dados/contrato.ts (zod). As respostas gravadas em
 frontend/apps/web/e2e/cenarios/ passam pelos dois lados: se um mudar sem o outro, o CI quebra.
 """
+import itertools
 import re
 from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+
+from .agentes.base import Consulta
+from .agentes.seguranca import AVISO_LEGAL, SEM_RESPOSTA, TEXTOS_DE_SEGURANCA
+from .secoes import ORDEM, normalizar
 
 
 class Modelo(BaseModel):
@@ -195,3 +200,127 @@ def lista_humana(itens: list[str]) -> str:
 def nome_de_exibicao(medicamento: str) -> str:
     """"losartana" -> "Losartana". Só a primeira letra, para nome composto não virar "Acido Acetil..."."""
     return medicamento[:1].upper() + medicamento[1:]
+
+
+# ---------------- montar o contrato a partir da Consulta ----------------
+
+PERGUNTAS_DAS_SECOES = [
+    "1. Para que este medicamento é indicado?",
+    "2. Como este medicamento funciona?",
+    "3. Quando não devo usar este medicamento?",
+    "4. O que devo saber antes de usar este medicamento?",
+    "5. Onde, como e por quanto tempo posso guardar este medicamento?",
+    "6. Como devo usar este medicamento?",
+    "7. O que devo fazer quando eu me esquecer de usar este medicamento?",
+    "8. Quais os males que este medicamento pode me causar?",
+    "9. O que fazer se alguém usar uma quantidade maior do que a indicada deste medicamento?",
+]
+_PESO_DA_SECAO = {"contraindicacao": 0, "precaucoes_interacoes": 1}
+_EXTENSO = {2: "duas", 3: "três", 4: "quatro"}
+
+
+def numero_da_secao(secao_id: str) -> int:
+    return ORDEM[secao_id] + 1
+
+
+def _sem_resposta(motivo: str) -> RespostaSemResposta:
+    t = SEM_RESPOSTA[motivo]
+    return RespostaSemResposta(motivo=motivo, titulo=t["titulo"], mensagem=t["mensagem"], aviso_legal=AVISO_LEGAL)
+
+
+def _llm_nao_achou(texto: str) -> bool:
+    return normalizar(texto).strip().startswith("nao encontrei")
+
+
+def _interacoes(c: Consulta) -> list[InteracaoComFrase | InteracaoSemFrase]:
+    """Um item por par (sem repetir A-B e B-A). Com frase, a de "Quando não usar" ganha da de
+    "Antes de usar". Sem frase, o par só entra se envolver um remédio da pergunta."""
+    if len(c.medicamentos) < 2:
+        return []
+    com_frase, sem_frase = [], []
+    for a, b in itertools.combinations(c.medicamentos, 2):
+        achadas = [i for i in c.interacoes if {i["bula_de"], i["menciona"]} == {a, b}]
+        if achadas:
+            i = min(achadas, key=lambda x: _PESO_DA_SECAO.get(x["secao"], 9))
+            com_frase.append(InteracaoComFrase(
+                remedios=(nome_de_exibicao(i["bula_de"]), nome_de_exibicao(i["menciona"])),
+                secao=i["secao"],
+                evidencia=EvidenciaDaBula(frase=i["evidencia"], remedio=nome_de_exibicao(i["bula_de"])),
+            ))
+        elif a in c.medicamentos_da_pergunta or b in c.medicamentos_da_pergunta:
+            sem_frase.append(InteracaoSemFrase(remedios=(nome_de_exibicao(a), nome_de_exibicao(b))))
+    return [*com_frase, *sem_frase]
+
+
+def _passos(c: Consulta, trechos: list[Trecho], bulas: list[BulaUsada]) -> list[str]:
+    passos = [f"Identificamos: {lista_humana(c.medicamentos)}."]
+    if trechos:
+        secoes = sorted({t.secao for t in trechos})
+        qual = "a seção" if len(secoes) == 1 else "as seções"
+        de_onde = "da bula" if len(bulas) == 1 else f"das {_EXTENSO.get(len(bulas), len(bulas))} bulas"
+        passos.append(f"Lemos {qual} {lista_humana([str(s) for s in secoes])} {de_onde}.")
+    if len(c.medicamentos) >= 2:
+        passos.append("Checamos se uma bula fala da outra.")
+    passos.append("Conferimos as regras de segurança.")
+    return passos
+
+
+def _trace(c: Consulta) -> Trace:
+    etapas = []
+    for p in c.trace:
+        detalhe = "; ".join(f"{k}: {v}" for k, v in p.items() if k not in ("agente", "ms"))
+        etapas.append(EtapaDoTrace(agente=p["agente"], duracao_ms=p["ms"], detalhe=detalhe[:200] or None))
+    trechos = [TrechoDoTrace(remedio=nome_de_exibicao(t["medicamento"]), secao=t["secao"], texto=t["texto"],
+                             pontuacao=t.get("score")) for t in c.trechos]
+    return Trace(etapas=etapas, trechos=trechos or None)
+
+
+def montar_resposta(c: Consulta, debug: bool = False):
+    """Monta o contrato a partir da Consulta que o pipeline preencheu. Não chama nenhum agente."""
+    if c.bloqueada:
+        t = TEXTOS_DE_SEGURANCA[c.regra_de_seguranca]
+        if t["tipo"] == "emergencia":
+            espera = t.get("enquanto_espera")
+            return RespostaEmergencia(
+                titulo=t["titulo"], mensagem=t["mensagem"], contatos=[Contato(**x) for x in t["contatos"]],
+                enquanto_espera=EnquantoEspera(**espera) if espera else None, aviso_legal=AVISO_LEGAL)
+        return RespostaBloqueio(categoria_risco=c.categoria_risco, titulo=t["titulo"], mensagem=t["mensagem"],
+                                aviso_legal=AVISO_LEGAL)
+    if "medicamento_nao_identificado" in c.problemas:
+        return _sem_resposta("remedio_nao_identificado")
+    if "sem_contexto" in c.problemas or _llm_nao_achou(c.resposta):
+        return _sem_resposta("sem_informacao")
+
+    frase, explicacao = separar_frase_resposta(c.resposta)
+    trechos = [Trecho(numero=i, medicamento=nome_de_exibicao(t["medicamento"]), secao=numero_da_secao(t["secao"]))
+               for i, t in enumerate(c.trechos, 1)]
+    bulas = [BulaUsada(medicamento=nome_de_exibicao(m), versao=None)
+             for m in dict.fromkeys(t["medicamento"] for t in c.trechos)]
+    da_pergunta = c.medicamentos_da_pergunta
+    return RespostaNormal(
+        frase_resposta=frase,
+        explicacao=explicacao,
+        avisos=list(c.avisos),
+        medicamentos=[nome_de_exibicao(m) for m in da_pergunta],
+        considerados_da_lista=[nome_de_exibicao(m) for m in c.medicamentos if m not in da_pergunta],
+        interacoes=_interacoes(c),
+        trechos=trechos,
+        bulas=bulas,
+        passos=_passos(c, trechos, bulas),
+        aviso_legal=AVISO_LEGAL,
+        trace=_trace(c) if debug else None,
+    )
+
+
+def montar_ficha(remedio_id: str, chunks: list[dict]) -> Ficha | None:
+    """Ficha mínima: as seções que existem nos chunks, na ordem da RDC 47/2009. A #22 traz a data."""
+    medicamento = remedio_id.replace("_", " ")
+    do_remedio = [ch for ch in chunks if ch["medicamento"] == medicamento]
+    if not do_remedio:
+        return None
+    por_secao: dict[str, list[str]] = {}
+    for ch in sorted(do_remedio, key=lambda x: (ORDEM[x["secao"]], int(x["id"].rsplit("::", 1)[1]))):
+        por_secao.setdefault(ch["secao"], []).append(ch["texto"])
+    secoes = [SecaoDaFicha(numero=numero_da_secao(s), pergunta=PERGUNTAS_DAS_SECOES[ORDEM[s]],
+                           texto=juntar_partes(partes)) for s, partes in por_secao.items()]
+    return Ficha(medicamento=nome_de_exibicao(medicamento), versao=None, secoes=secoes)

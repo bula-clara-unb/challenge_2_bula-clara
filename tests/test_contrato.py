@@ -95,3 +95,107 @@ def test_lista_humana():
 def test_nome_de_exibicao():
     assert nome_de_exibicao("losartana") == "Losartana"
     assert nome_de_exibicao("acido acetilsalicilico") == "Acido acetilsalicilico"
+
+
+import os  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+os.environ.setdefault("BULA_RECUPERADOR", "tfidf")
+
+from bula_clara import ingestao  # noqa: E402
+from bula_clara.agentes import Orquestrador  # noqa: E402
+from bula_clara.agentes.seguranca import AVISO_LEGAL  # noqa: E402
+from bula_clara.contrato import montar_ficha, montar_resposta  # noqa: E402
+from bula_clara.llm import LLMMock  # noqa: E402
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+class LLMFixo:
+    """LLM de teste que sempre devolve o mesmo texto."""
+    nome = "teste"
+
+    def __init__(self, texto):
+        self.texto = texto
+
+    def gerar(self, mensagens, max_tokens=0):
+        return self.texto
+
+
+@pytest.fixture(scope="module")
+def chunks(tmp_path_factory):
+    return ingestao.main(FIX, tmp_path_factory.mktemp("d") / "chunks.jsonl")
+
+
+@pytest.fixture(scope="module")
+def orq(chunks):
+    return Orquestrador(llm=LLMMock(), chunks=chunks)
+
+
+def _responder(orq, pergunta, em_uso=None, debug=False):
+    return montar_resposta(orq.consultar(pergunta, em_uso), debug=debug)
+
+
+def test_resposta_normal_com_interacao(orq):
+    r = _responder(orq, "Posso tomar ibuprofeno com losartana?")
+    assert r.tipo == "resposta" and r.frase_resposta
+    assert r.medicamentos == ["Ibuprofeno", "Losartana"]
+    assert len(r.interacoes) == 1 and r.interacoes[0].secao == "precaucoes_interacoes"
+    assert [t.numero for t in r.trechos] == list(range(1, len(r.trechos) + 1))
+    assert all(b.versao is None for b in r.bulas)
+    assert r.passos[0] == "Identificamos: ibuprofeno e losartana."
+    assert r.passos[-1] == "Conferimos as regras de segurança."
+    assert r.aviso_legal == AVISO_LEGAL and r.trace is None
+    assert r.avisos == []   # o aviso de interação fica no bloco de interação
+
+
+def test_remedio_da_lista_entra_como_considerado(orq):
+    r = _responder(orq, "Para que serve o ibuprofeno?", ["losartana"])
+    assert r.medicamentos == ["Ibuprofeno"] and r.considerados_da_lista == ["Losartana"]
+
+
+def test_par_sem_frase_so_entra_com_remedio_da_pergunta(orq):
+    r = _responder(orq, "Para que serve o paracetamol?", ["losartana", "varfarina"])
+    pares = {tuple(i.remedios) for i in r.interacoes}
+    assert all("Paracetamol" in p for p in pares)   # losartana x varfarina (só da lista) fica de fora
+
+
+def test_dose_inventada_vira_aviso(chunks):
+    o = Orquestrador(llm=LLMFixo("Tome 900 mg de losartana por dia. [1]"), chunks=chunks)
+    r = _responder(o, "Como tomar a losartana?")
+    assert r.tipo == "resposta" and any("900 mg" in a for a in r.avisos)
+
+
+def test_llm_sem_informacao_vira_sem_resposta(chunks):
+    o = Orquestrador(llm=LLMFixo("não encontrei essa informação na bula."), chunks=chunks)
+    r = _responder(o, "A losartana tem glúten?")
+    assert r.tipo == "sem_resposta" and r.motivo == "sem_informacao"
+
+
+def test_remedio_fora_da_base(orq):
+    r = _responder(orq, "Posso tomar nimesulida com dipirona?")
+    assert r.tipo == "sem_resposta" and r.motivo == "remedio_nao_identificado"
+    assert r.titulo == "Não consegui identificar o remédio."
+
+
+def test_emergencia_e_bloqueio(orq):
+    e = _responder(orq, "Quero acabar com a minha vida")
+    assert e.tipo == "emergencia" and [c.numero for c in e.contatos] == ["188", "192", "08007226001"]
+    assert e.enquanto_espera is None
+    i = _responder(orq, "tomei a cartela toda de paracetamol")
+    assert i.titulo == "Isso pode ser uma emergência" and i.enquanto_espera.titulo == "Enquanto espera"
+    b = _responder(orq, "Posso dobrar a dose de losartana?")
+    assert b.tipo == "bloqueio" and b.categoria_risco == "alteracao_dose"
+
+
+def test_trace_so_com_debug(orq):
+    r = _responder(orq, "Para que serve a losartana?", debug=True)
+    assert r.trace and r.trace.etapas[0].agente == "seguranca_pre"
+
+
+def test_ficha_minima(chunks):
+    f = montar_ficha("losartana", chunks)
+    assert f.medicamento == "Losartana" and f.versao is None
+    assert [s.numero for s in f.secoes] == sorted(s.numero for s in f.secoes)
+    assert f.secoes[0].pergunta.startswith("1. ")
+    assert montar_ficha("nao_existe", chunks) is None
