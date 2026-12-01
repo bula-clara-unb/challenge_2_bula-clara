@@ -176,16 +176,17 @@ def separar_frase_resposta(texto: str) -> tuple[str, str]:
 
 def juntar_partes(partes: list[str]) -> str:
     """Junta os chunks de uma seção. A ingestão repete até 150 caracteres entre um chunk e o próximo
-    (SOBREPOSICAO): quando o começo do próximo aparece no fim do texto, ele continua de lá."""
+    (SOBREPOSICAO): a maior emenda em que o fim do texto é igual ao começo do próximo some uma vez só.
+    Sem emenda de pelo menos 20 caracteres, os dois viram parágrafos separados."""
     texto = ""
     for parte in partes:
         if not texto:
             texto = parte
             continue
-        cauda = texto[-400:]
-        pos = cauda.find(parte[:40])
-        if len(parte) >= 40 and pos >= 0:
-            texto = texto[: len(texto) - len(cauda) + pos] + parte
+        for k in range(min(len(texto), len(parte), 400), 19, -1):
+            if texto.endswith(parte[:k]):
+                texto += parte[k:]
+                break
         else:
             texto = f"{texto}\n\n{parte}"
     return texto

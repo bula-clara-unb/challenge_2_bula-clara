@@ -74,10 +74,29 @@ def test_separar_frase_resposta(texto, frase, resto):
 
 
 def test_juntar_partes_tira_a_sobreposicao():
-    # Na ingestão, a sobreposição é de 150 caracteres; aqui, 60 bastam (o começo procurado tem 40).
+    # Na ingestão, a sobreposição é de 150 caracteres; aqui, 60 bastam (a emenda mínima é de 20).
     texto = ("Primeira frase longa da seção de teste. Segunda frase longa da seção de teste. "
              "Terceira frase longa da seção de teste. Quarta frase.")
     partes = [texto[:100].strip(), texto[40:].strip()]
+    assert juntar_partes(partes) == texto
+
+
+@pytest.mark.parametrize("separador", [" ", "\n"])
+@pytest.mark.parametrize("semente", range(10))
+def test_juntar_partes_nao_perde_nem_repete_texto(separador, semente):
+    # Seção longa e repetitiva, como as de interação: o começo de um chunk aparece várias vezes no fim
+    # do anterior. Juntar o que a ingestão quebrou tem que devolver o texto inteiro, uma vez só.
+    import random
+
+    from bula_clara.ingestao import quebrar
+    sorteio = random.Random(semente)
+    drogas = ["varfarina", "lítio", "diuréticos", "AINEs", "álcool", "metotrexato", "digoxina", "heparina"]
+    texto = separador.join(f"Informe ao seu médico se você estiver usando {sorteio.choice(drogas)}."
+                           for _ in range(40))
+    partes = quebrar(texto)
+    assert len(partes) > 1
+    # quebrar() tira os espaços das pontas de cada pedaço; o texto aqui não tem espaço nas pontas.
+    assert texto == texto.strip()
     assert juntar_partes(partes) == texto
 
 
