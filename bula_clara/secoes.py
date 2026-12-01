@@ -15,6 +15,18 @@ SECOES = [
     ("superdose", "Superdose", r"O\s+QUE\s+FAZER\s+SE\s+ALGU[ÉE]M\s+USAR\s+UMA\s+QUANTIDADE\s+MAIOR"),
 ]
 NOME_SECAO = {sid: nome for sid, nome, _ in SECOES}
+# Título de cada seção como pergunta, para a página do remédio (mesmo formato do NHS/MedlinePlus)
+PERGUNTA_SECAO = {
+    "indicacao": "Para que serve?",
+    "funcionamento": "Como funciona?",
+    "contraindicacao": "Quando não devo usar?",
+    "precaucoes_interacoes": "O que devo saber antes de usar?",
+    "armazenamento": "Como devo guardar?",
+    "posologia": "Como devo usar?",
+    "esquecimento": "E se eu esquecer uma dose?",
+    "reacoes_adversas": "O que pode me fazer mal?",
+    "superdose": "E se eu usar mais do que devia?",
+}
 ORDEM = {sid: i for i, (sid, _, _) in enumerate(SECOES)}
 
 _TITULO = re.compile(

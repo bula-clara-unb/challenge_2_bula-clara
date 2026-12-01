@@ -58,5 +58,8 @@ python -m bula_clara.cli "posso tomar com varfarina?" --foto caixa.jpg
 python -m bula_clara.cli --audio pergunta.ogg --falar              # pergunta falada, resposta em mp3
 python scripts/avaliar_imagens.py                                  # acurácia nas fotos de data/avaliacao/fotos/
 ```
+API da página do remédio: `GET /medicamentos/{nome}` devolve as 9 seções da bula na ordem da RDC 47/2009,
+com a fonte e a data da versão (`data/bulas/metadados.json`, ver `docs/pipeline-ingestao.md`).
+
 API: `POST /perguntar-multimodal` (form-data: `pergunta`, `medicamentos_em_uso`, `imagem`, `audio`) e `POST /falar`.
 Código: `bula_clara/multimodal/` (OCR e voz), `bula_clara/agentes/leitor_imagem.py`, `bula_clara/assistente.py`.

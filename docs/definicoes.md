@@ -59,7 +59,7 @@ O modelo de linguagem é **treinado pelo grupo** por fine-tuning com LoRA de um 
 | R2 | **Uso como prescrição**: usuário trata a resposta como orientação médica | Média | Muito alto | Agente de Segurança bloqueia pedidos de dose/troca/suspensão; aviso fixo; encaminhamento |
 | R3 | **Identificação errada do medicamento** (nome parecido, genérico × referência) | Média | Alto | Confirmação com o usuário quando a confiança for baixa; busca por princípio ativo |
 | R4 | **Interação não detectada** (falso negativo) | Média | Alto | Métrica de recall de interações como prioridade; aviso de que a ausência de alerta não garante segurança |
-| R5 | **Bula desatualizada** na base | Baixa | Médio | Data de coleta registrada; reprocessamento periódico |
+| R5 | **Bula desatualizada** na base | Baixa | Médio | Data de coleta e data da versão registradas em `data/bulas/metadados.json`; reprocessamento periódico |
 | R6 | **Situações de emergência** (overdose, ingestão por criança, reação grave) | Baixa | Muito alto | Detecção por regras antes do LLM; resposta imediata com SAMU 192 e 0800-722-6001 |
 | R7 | **Privacidade / LGPD**: os medicamentos revelam a condição de saúde (dado sensível, art. 11) | Média | Alto | Sem login; sem armazenar histórico; processamento local; nenhum envio para API de terceiros |
 | R8 | **Viés / exclusão**: o modelo funciona pior para quem escreve com erros ou usa nomes populares | Média | Médio | Busca tolerante a erros (fuzzy); testes com perguntas escritas de forma informal |

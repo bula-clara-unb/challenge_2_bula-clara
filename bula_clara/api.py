@@ -1,10 +1,11 @@
 """API HTTP.  Rodar:  uvicorn bula_clara.api:app --reload   ->  http://localhost:8000/docs"""
 from functools import lru_cache
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
 
 from .agentes import Orquestrador
+from .pagina import montar_pagina
 
 app = FastAPI(title="Bula Clara", description="Assistente multiagente que explica bulas da ANVISA")
 
@@ -28,6 +29,20 @@ def saude():
 @app.get("/medicamentos")
 def medicamentos():
     return sorted({c["medicamento"] for c in orq().chunks})
+
+
+SEM_CACHE = {"Cache-Control": "no-store"}   # o nome do remédio na URL é dado de saúde (celular compartilhado)
+
+
+@app.get("/medicamentos/{nome}")
+def medicamento(nome: str, response: Response):
+    """Página do remédio: as seções da bula na ordem da RDC 47/2009, com a fonte e a data da versão."""
+    pagina = montar_pagina(orq().chunks, nome)
+    if pagina is None:
+        raise HTTPException(404, detail=f"Não temos a bula de '{nome}' na base. Veja a lista em /medicamentos.",
+                            headers=SEM_CACHE)
+    response.headers.update(SEM_CACHE)
+    return pagina
 
 
 @app.post("/perguntar")
