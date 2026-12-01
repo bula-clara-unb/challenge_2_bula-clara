@@ -11,6 +11,8 @@ function ComEstado() {
 const meta = {
   title: 'Componentes/Domínio/TextSizeButton',
   component: TextSizeButton,
+  // O "A+" é símbolo; ver a seção Acessibilidade do MDX.
+  parameters: { a11y: { config: { rules: [{ id: 'label-content-name-mismatch', enabled: false }] } } },
   args: { escala: 100, onMudar: () => undefined },
 } satisfies Meta<typeof TextSizeButton>;
 

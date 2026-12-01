@@ -6,7 +6,11 @@ import { TopBar } from './TopBar';
 const meta = {
   title: 'Componentes/Domínio/TopBar',
   component: TopBar,
-  parameters: { layout: 'fullscreen' },
+  // O "A+" é símbolo; ver a seção Acessibilidade do MDX do TextSizeButton.
+  parameters: {
+    layout: 'fullscreen',
+    a11y: { config: { rules: [{ id: 'label-content-name-mismatch', enabled: false }] } },
+  },
   args: { inicio: '#inicio', children: <TextSizeButton escala={100} onMudar={() => undefined} /> },
 } satisfies Meta<typeof TopBar>;
 

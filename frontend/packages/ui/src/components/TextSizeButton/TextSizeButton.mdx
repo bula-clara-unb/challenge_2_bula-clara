@@ -33,6 +33,7 @@ Normal, com foco, com o ponteiro em cima e pressionado. O nome muda com o tamanh
 ## Acessibilidade
 
 - O nome segue o canvas: "Aumentar o texto, agora em 120%". Em 140%, "Voltar o texto ao tamanho normal". Nunca "A mais".
+- O "A+" é um símbolo, não uma palavra. O WCAG 2.5.3 (Rótulo no nome) aceita isso para texto simbólico, então o nome diz a ação e a regra `label-content-name-mismatch` do axe fica desligada só nas stories deste botão e da `TopBar`. Quem usa comando de voz pode dizer "clique em Aumentar o texto".
 - O componente não guarda a escolha. O app guarda no `localStorage` e aplica `data-escala` no `<html>`.
 
 ## Conteúdo

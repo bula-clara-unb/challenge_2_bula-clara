@@ -27,14 +27,14 @@ export function TextSizeButton({ escala, onMudar }: TextSizeButtonProps) {
       aria-label={nome(escala)}
       onPress={() => onMudar(proximaEscala(escala))}
       className={
-        'inline-flex min-h-12 min-w-12 flex-none cursor-pointer items-center justify-center rounded-controle px-2 ' +
+        'inline-flex min-h-alvo min-w-12 flex-none cursor-pointer items-center justify-center rounded-controle px-2 ' +
         'border-(length:--bc-borda-controle) border-action-primary bg-surface-default text-botao font-bold text-action-primary ' +
         'transition-colors duration-rapida ease-out outline-none data-focus-visible:foco-visivel ' +
         'data-hovered:bg-action-primary-subtle data-pressed:bg-action-primary-subtle alto-contraste:border-3 alto-contraste:border-text-default'
       }
     >
-      {/* O "A+" vem do CSS: texto de verdade faria o axe exigir "A+" dentro do nome, e o nome nunca pode dizer "A mais". */}
-      <span aria-hidden="true" data-texto="A+" className="before:content-[attr(data-texto)]" />
+      {/* O "A+" é um símbolo (WCAG 2.5.3 aceita texto simbólico): o nome é a ação, nunca "A mais". */}
+      <span aria-hidden="true">A+</span>
     </AriaButton>
   );
 }
