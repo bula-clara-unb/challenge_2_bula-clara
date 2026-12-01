@@ -9,10 +9,10 @@ export type DestinoPrincipal = 'perguntar' | 'remedios' | 'sobre';
 export interface InputDockProps {
   /** Recebe a pergunta digitada, já sem espaços nas pontas. Nunca recebe texto vazio. */
   onPerguntar: (pergunta: string) => void;
-  /** Abre a câmera (CameraCapture). */
-  onAbrirCamera: () => void;
-  /** Abre a gravação (VoiceRecorder). */
-  onGravar: () => void;
+  /** Abre a câmera (CameraCapture). Sem ela, o botão da câmera não aparece (até a #24). */
+  onAbrirCamera?: () => void;
+  /** Abre a gravação (VoiceRecorder). Sem ela, o botão de enviar fica no lugar do microfone. */
+  onGravar?: () => void;
   /** A tela atual, marcada com aria-current="page" na barra de navegação. */
   destinoAtual: DestinoPrincipal;
   /** Endereços dos três destinos. O app usa o RouterProvider do React Aria para navegar sem recarregar. */
@@ -65,12 +65,14 @@ export function InputDock({
     <div className="border-t border-border-subtle bg-surface-default">
       {mostrarCaixa ? (
         <form onSubmit={enviar} className="flex items-center gap-2 px-3 py-2">
-          <IconButton variante="primaria" icone={Camera} aria-label="Fotografar a caixa" onPress={onAbrirCamera} />
+          {onAbrirCamera ? (
+            <IconButton variante="primaria" icone={Camera} aria-label="Fotografar a caixa" onPress={onAbrirCamera} />
+          ) : null}
           <AriaTextField value={pergunta} onChange={setPergunta} className="min-w-0 flex-1">
             <Label className="sr-only">{rotuloCampo}</Label>
             <Input placeholder={exemplo} enterKeyHint="send" className={classesDaEntrada} />
           </AriaTextField>
-          {temTexto ? (
+          {temTexto || !onGravar ? (
             <IconButton variante="primaria" icone={PaperPlaneRight} aria-label="Perguntar" type="submit" />
           ) : (
             <IconButton variante="primaria" icone={Microphone} aria-label="Perguntar falando" onPress={onGravar} />
