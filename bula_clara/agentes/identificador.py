@@ -46,5 +46,7 @@ class AgenteIdentificador(Agente):
         c.confianca_identificacao = min([s for _, s in achados], default=1.0 if em_uso else 0.0)
         if achados and c.confianca_identificacao < 0.9:
             nomes = ", ".join(m for m, _ in achados)
-            c.alertas.append(f"Entendi que você está falando de: {nomes}. Se não for isso, me corrija.")
+            aviso = f"Entendi que você está falando de: {nomes}. Se não for isso, me corrija."
+            c.alertas.append(aviso)
+            c.avisos.append(aviso)   # o app mostra os avisos; o texto corrido do CLI, os alertas
         return {"medicamentos": c.medicamentos, "confianca": c.confianca_identificacao}

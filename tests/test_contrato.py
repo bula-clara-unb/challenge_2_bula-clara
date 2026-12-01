@@ -254,3 +254,10 @@ def test_llm_nao_acha_mas_a_interacao_da_bula_aparece(chunks):
     assert r.frase_resposta == "Não encontrei essa informação na bula." and r.explicacao == ""
     assert len(r.interacoes) == 1 and r.interacoes[0].secao == "precaucoes_interacoes"
     assert r.trechos and r.bulas and r.passos
+
+
+def test_remedio_identificado_com_duvida_vira_aviso_no_app(orq):
+    c = orq.consultar("lozartana da tontura?")
+    assert c.confianca_identificacao < 0.9   # erro de digitação: a identificação tem dúvida
+    r = montar_resposta(c)
+    assert "Entendi que você está falando de: losartana. Se não for isso, me corrija." in r.avisos
