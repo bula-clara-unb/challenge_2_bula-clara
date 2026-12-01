@@ -98,3 +98,27 @@ def test_ficha(cliente):
     assert r["medicamento"] == "Losartana" and r["versao"] is None and r["secoes"]
     assert cliente.get("/medicamentos/nao_existe").status_code == 404
     assert cliente.get("/medicamentos/Losartana%20X").status_code == 422
+
+
+import importlib.util  # noqa: E402
+
+RAIZ = Path(__file__).resolve().parent.parent
+
+
+def _script(nome):
+    spec = importlib.util.spec_from_file_location(nome, RAIZ / "scripts" / f"{nome}.py")
+    modulo = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(modulo)
+    return modulo
+
+
+def test_dados_de_exemplo(tmp_path):
+    pasta = _script("dados_de_exemplo").gerar(tmp_path / "exemplo")
+    assert (pasta / "chunks.jsonl").exists() and (pasta / "DADOS_DE_EXEMPLO").exists()
+
+
+def test_exportar_openapi():
+    doc = _script("exportar_openapi").openapi()
+    assert "/perguntar" in doc["paths"]
+    assert {"RespostaNormal", "RespostaEmergencia", "RespostaBloqueio", "RespostaSemResposta"} <= set(
+        doc["components"]["schemas"])
