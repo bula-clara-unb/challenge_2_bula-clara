@@ -46,6 +46,7 @@ export const rotas: RouteObject[] = [
     element: <RaizDoApp />,
     children: [
       { index: true, element: <Perguntar /> },
+      { path: 'resposta', element: <div /> },
       { path: 'meus-remedios', element: <MeusRemedios /> },
       { path: 'sobre', element: <Sobre /> },
       { path: '*', element: <Navigate to="/" replace /> },
