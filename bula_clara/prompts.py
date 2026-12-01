@@ -8,7 +8,7 @@ SISTEMA = (
     "2. Cite a fonte de cada informação com o número do trecho entre colchetes, ex.: [1].\n"
     "3. Se a resposta não estiver no contexto, diga: \"Não encontrei essa informação na bula.\"\n"
     "4. Nunca recomende, aumente, reduza, troque ou suspenda doses. Não faça diagnóstico.\n"
-    "5. Use frases curtas, palavras do dia a dia e no máximo 6 frases.\n"
+    "5. Use frases curtas, palavras do dia a dia e no máximo 4 frases.\n"
     "6. Quando houver risco, oriente procurar o farmacêutico ou o médico."
 )
 
@@ -18,20 +18,53 @@ SISTEMA_SEM_RAG = (
 )
 
 
+# Modelos pequenos (1.5B) seguem melhor um EXEMPLO do que uma lista de regras (#12). O exemplo usa um
+# remédio inventado, para o modelo copiar o FORMATO (frases curtas terminadas em [n]) e não o conteúdo.
+MAX_TRECHOS_NO_PROMPT = 4
+MAX_CARACTERES_POR_TRECHO = 900
+INSTRUCAO_FINAL = ("Responda em português, em no máximo 4 frases curtas, com palavras simples. "
+                   "Use só o CONTEXTO. Termine cada frase com o número do trecho usado, como [1].")
+_EXEMPLO_USUARIO = (
+    "CONTEXTO:\n"
+    "[1] Remediol — Para que serve (bula ANVISA: exemplo.pdf)\n"
+    "Remediol é indicado para o alívio da dor de cabeça leve e moderada e para a redução da febre.\n"
+    "[2] Remediol — Efeitos colaterais (bula ANVISA: exemplo.pdf)\n"
+    "Reação comum: sonolência. Reação rara: manchas vermelhas na pele.\n"
+    "\nPERGUNTA: pra que serve o remediol?\n\n" + INSTRUCAO_FINAL
+)
+_EXEMPLO_RESPOSTA = "O Remediol alivia dor de cabeça leve e moderada [1]. Ele também ajuda a baixar a febre [1]."
+
+
+def _cortar(texto: str, limite: int = MAX_CARACTERES_POR_TRECHO) -> str:
+    texto = " ".join(texto.split())
+    if len(texto) <= limite:
+        return texto
+    corte = texto.rfind(". ", 0, limite)
+    return texto[: corte + 1 if corte > limite // 2 else limite] + " (...)"
+
+
 def montar_contexto(trechos: list[dict]) -> str:
     linhas = []
     for i, t in enumerate(trechos, 1):
         linhas.append(f"[{i}] {t['medicamento'].title()} — {t['secao_nome']} (bula ANVISA: {t['fonte']})")
-        linhas.append(t["texto"].strip())
+        linhas.append(_cortar(t["texto"]))
     return "\n".join(linhas)
 
 
-def prompt_rag(pergunta: str, trechos: list[dict], extra: str = "") -> list[dict]:
-    conteudo = f"CONTEXTO:\n{montar_contexto(trechos)}\n"
+def prompt_rag(pergunta: str, trechos: list[dict], extra: str = "", notas: str = "",
+               exemplo: bool = True) -> list[dict]:
+    """Os trechos vão na mesma ordem de c.trechos (só os primeiros), então o [n] do modelo bate com a
+    lista de Fontes montada pelo código. exemplo=False tira o exemplo (few-shot): é o formato do dataset de
+    fine-tuning, em que o próprio modelo aprende o formato."""
+    conteudo = f"CONTEXTO:\n{montar_contexto(trechos[:MAX_TRECHOS_NO_PROMPT])}\n"
+    if notas:
+        conteudo += f"\nOBSERVAÇÃO:\n{notas}\n"
     if extra:
         conteudo += f"\nINFORMAÇÕES VERIFICADAS:\n{extra}\n"
-    conteudo += f"\nPERGUNTA: {pergunta}"
-    return [{"role": "system", "content": SISTEMA}, {"role": "user", "content": conteudo}]
+    conteudo += f"\nPERGUNTA: {pergunta}\n\n{INSTRUCAO_FINAL}"
+    few_shot = [{"role": "user", "content": _EXEMPLO_USUARIO},
+                {"role": "assistant", "content": _EXEMPLO_RESPOSTA}] if exemplo else []
+    return [{"role": "system", "content": SISTEMA}, *few_shot, {"role": "user", "content": conteudo}]
 
 
 def prompt_sem_rag(pergunta: str) -> list[dict]:

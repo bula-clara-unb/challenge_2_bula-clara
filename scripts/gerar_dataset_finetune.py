@@ -112,7 +112,7 @@ def resumo(texto: str, n: int = 3, max_chars: int = 450) -> str:
 
 
 def exemplo(pergunta: str, trechos: list[dict], resposta: str, tipo: str, extra: str = "") -> dict:
-    msgs = prompt_rag(pergunta, trechos, extra=extra)
+    msgs = prompt_rag(pergunta, trechos, extra=extra, exemplo=False)
     return {"messages": [*msgs, {"role": "assistant", "content": resposta}], "tipo": tipo}
 
 
