@@ -36,3 +36,14 @@ export const AltoContraste: Story = {
   name: 'Alto contraste',
   globals: { contraste: 'alto' },
 };
+
+export const TextoGrande: Story = {
+  name: 'Texto em 140%',
+  globals: { escala: '140' },
+  args: { escala: 140 },
+  play: async ({ canvas }) => {
+    // O min-h-alvo cresce com o texto: 48px + 2,5 × (22,4px − 16px) = 64px em 140%.
+    const botao = canvas.getByRole('button', { name: 'Voltar o texto ao tamanho normal' });
+    await expect(botao.getBoundingClientRect().height).toBeGreaterThanOrEqual(64);
+  },
+};

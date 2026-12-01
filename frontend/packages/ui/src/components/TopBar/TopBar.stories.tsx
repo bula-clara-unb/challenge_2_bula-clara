@@ -20,7 +20,9 @@ type Story = StoryObj<typeof meta>;
 export const ComONome: Story = {
   name: 'Com o nome',
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('link', { name: 'Bula Clara' })).toBeInTheDocument();
+    const nome = canvas.getByRole('link', { name: 'Bula Clara' });
+    // O nome é um link: alvo de toque de 48px, como os botões.
+    await expect(nome.getBoundingClientRect().height).toBeGreaterThanOrEqual(48);
   },
 };
 
@@ -48,5 +50,7 @@ export const TextoGrande: Story = {
   play: async ({ canvas }) => {
     const topo = canvas.getByRole('banner');
     await expect(topo.scrollWidth).toBeLessThanOrEqual(topo.clientWidth);
+    // O alvo do nome cresce com o texto: 48px + 2,5 × (22,4px − 16px) = 64px em 140%.
+    await expect(canvas.getByRole('link', { name: 'Bula Clara' }).getBoundingClientRect().height).toBeGreaterThanOrEqual(64);
   },
 };

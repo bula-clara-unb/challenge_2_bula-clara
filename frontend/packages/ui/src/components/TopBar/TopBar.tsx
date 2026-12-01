@@ -27,7 +27,7 @@ export function TopBar({ inicio = '/', onVoltar, semNome = false, children }: To
     esquerda = (
       <AriaLink
         href={inicio}
-        className="rounded-controle text-titulo-3 font-bold text-action-primary no-underline outline-none data-focus-visible:foco-visivel"
+        className="inline-flex min-h-alvo items-center rounded-controle text-titulo-3 font-bold text-action-primary no-underline outline-none data-focus-visible:foco-visivel"
       >
         Bula Clara
       </AriaLink>
