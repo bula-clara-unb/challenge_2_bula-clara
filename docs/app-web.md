@@ -117,14 +117,14 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 
 **`bula_clara/contrato.py`** tem os modelos Pydantic da seção Contrato e a função `montar_resposta(consulta) -> Resposta`:
 
-- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa o PR é a mariapinaclara, que escreveu as regras atuais do `seguranca.py`, então ela confere esses textos com atenção.
+- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles são os textos das telas aprovadas, que já estão no design system (os exemplos de `EmergencyCard`, `SafetyNotice` e `DisclaimerFooter`, e a página Textos da interface): sem emoji, com linguagem neutra, como a #23 pede. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800 722 6001), e o `enquanto_espera` é "Enquanto espera" / "Não provoque vômito sem orientação.". Na autolesão, o título é "Ligue agora para o CVV", e os contatos são CVV (188), SAMU (192) e Disque-Intoxicação, nessa ordem, sem `enquanto_espera`. O Disque-Intoxicação continua ali, como no `seguranca.py` de hoje e na #23, porque quem fala em se matar pode já ter tomado remédio demais. O exemplo do design system, que tinha só CVV e SAMU, é atualizado junto, e a mensagem ganha a frase "Se tomou remédio demais, ligue também para o Disque-Intoxicação.". O texto de saída antigo, que o CLI e a avaliação usam, passa a ser montado a partir desses mesmos textos, então existe uma fonte só. Quem revisa o PR é a mariapinaclara, que escreveu as regras atuais do `seguranca.py`, então ela confere esses textos com atenção.
 - **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde que não achou a informação (o texto começa com "Não encontrei", comparado sem acento e sem diferença de maiúscula), que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
 - **Resposta normal.**
   - `frase_resposta` é a primeira frase do texto da LLM, e `explicacao` é o resto. A separação respeita números decimais ("2,5 mg") e mantém a citação `[n]` junto da frase que ela acompanha. Se o texto tiver uma frase só, a explicação fica vazia, e a tela esconde essa camada.
   - `avisos` traz os alertas do `seguranca_pos` (dose não confirmada na bula, afirmação não encontrada). Eles ficam junto da frase-resposta, porque a dose duvidosa pode estar justamente nela. O aviso de interação não entra aqui, porque já aparece no bloco de interação.
   - `interacoes` tem um item por par de remédios, sem repetir A→B e B→A, com a `secao` de onde veio a frase. Os pares em que a bula não fala da combinação (`secao: null`) só entram quando envolvem um remédio da pergunta. Isso evita listar todas as combinações de uma lista grande.
   - `trechos` leva o número da seção (1 a 9), e `considerados_da_lista` são os remédios da lista da pessoa que entraram na resposta.
-  - `passos` é escrito pelo backend a partir do que aconteceu ("Identifiquei a losartana na sua pergunta", "Li 3 trechos da bula"…).
+  - `passos` é escrito pelo backend a partir do que aconteceu, no estilo da tela aprovada ("Identificamos: losartana e ibuprofeno.", "Lemos a seção 4 das duas bulas.", "Checamos se uma bula fala da outra.", "Conferimos as regras de segurança.").
   - `bulas[].versao` fica `null` até a #22 trazer a data.
   - `trace` só sai com `BULA_DEBUG=1`.
 
@@ -132,7 +132,7 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 
 | Endpoint | O que devolve |
 |---|---|
-| `GET /saude` | `{ ok, llm, dados_de_exemplo }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
+| `GET /saude` | `{ ok, llm, dados_de_exemplo, aviso_legal }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
 | `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API, e qualquer campo a mais é recusado com 422 (`extra="forbid"`) |
 | `GET /medicamentos` | `[{ id, nome }]` |
 | `GET /medicamentos/{id}` | a ficha mínima: as seções que existem nos trechos, na ordem da RDC 47/2009, com `versao: null`. A #22 completa com a data da bula |
@@ -160,6 +160,7 @@ export interface Saude {
   ok: boolean;
   llm: string;               // "mock", "ollama", "hf"
   dados_de_exemplo: boolean;
+  aviso_legal: string;       // o mesmo das respostas, para as telas de erro
 }
 
 export interface PerguntaEnviada {
@@ -272,7 +273,7 @@ export interface RemedioDaBase {
 
 ## Dados no app
 
-As telas nunca montam dados por conta própria: chamam as funções de `src/dados/index.ts` por meio do TanStack Query (`useQuery` para saúde, ficha e lista; `useMutation` para perguntar, ler a caixa e transcrever).
+As telas nunca montam dados por conta própria. Saúde, ficha e lista passam pelo TanStack Query (`useQuery`). A pergunta passa por `estado/respostas.ts`, que guarda cada resposta da sessão com o seu id e controla o cancelamento (ver Navegação e estado). Ler a caixa e transcrever entram com a #24.
 
 ```ts
 saude(): Promise<Saude>
@@ -341,6 +342,8 @@ As telas do esqueleto ficam na #36. As outras têm uma issue cada, com a lista d
 | Meus remédios | `MeusRemedios.dc.html` | Consentimento | `MedicationList`, `InputDock` | grupo |
 | Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
 | Erros e sem conexão | — | Erros | `Alert`, `Button` | o erro do envio no esqueleto; sem conexão com o PWA, pelo grupo |
+
+No erro de resposta fora do formato, a tela da página Padrões/Erros tem o aviso legal no rodapé. Como a interface não escreve esse texto, ele vem do `aviso_legal` do `/saude`. Se o `/saude` ainda não respondeu, a tela fica sem rodapé.
 
 Onde a tela mostra os `avisos` da resposta normal: logo abaixo da frase-resposta, com o componente que a página Padrões/Bloco de resposta usa para avisos de cuidado. Se a página não tiver um caso assim, a etapa do fluxo principal acrescenta o exemplo nela primeiro (regra 1).
 
