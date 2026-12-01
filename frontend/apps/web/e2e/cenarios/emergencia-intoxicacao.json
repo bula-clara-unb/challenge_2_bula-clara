@@ -1,0 +1,23 @@
+{
+  "tipo": "emergencia",
+  "categoria_risco": "emergencia",
+  "titulo": "Isso pode ser uma emergência",
+  "mensagem": "Ligue agora para o SAMU ou para o Disque-Intoxicação. Tenha a caixa ou a bula do remédio em mãos.",
+  "contatos": [
+    {
+      "numero": "192",
+      "nome": "SAMU",
+      "detalhe": null
+    },
+    {
+      "numero": "08007226001",
+      "nome": "Disque-Intoxicação",
+      "detalhe": "grátis, 24h"
+    }
+  ],
+  "enquanto_espera": {
+    "titulo": "Enquanto espera",
+    "texto": "Não provoque vômito sem orientação."
+  },
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001."
+}

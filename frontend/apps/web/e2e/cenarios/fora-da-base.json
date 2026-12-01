@@ -1,0 +1,8 @@
+{
+  "tipo": "sem_resposta",
+  "categoria_risco": null,
+  "motivo": "remedio_nao_identificado",
+  "titulo": "Não consegui identificar o remédio.",
+  "mensagem": "Escreva o nome como aparece na caixa, por exemplo \"losartana\". Ou fotografe a caixa. Na dúvida, pergunte ao farmacêutico.",
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001."
+}

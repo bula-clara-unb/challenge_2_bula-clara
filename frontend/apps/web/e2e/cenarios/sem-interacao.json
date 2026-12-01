@@ -1,0 +1,32 @@
+{
+  "tipo": "resposta",
+  "categoria_risco": null,
+  "frase_resposta": "Texto de teste da indicação do Losartana.",
+  "explicacao": "Indicado para a condição de teste C. [1]",
+  "avisos": [],
+  "medicamentos": [
+    "Losartana"
+  ],
+  "considerados_da_lista": [],
+  "interacoes": [],
+  "trechos": [
+    {
+      "numero": 1,
+      "medicamento": "Losartana",
+      "secao": 1
+    }
+  ],
+  "bulas": [
+    {
+      "medicamento": "Losartana",
+      "versao": null
+    }
+  ],
+  "passos": [
+    "Identificamos: losartana.",
+    "Lemos a seção 1 da bula.",
+    "Conferimos as regras de segurança."
+  ],
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.",
+  "trace": null
+}
