@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import { expect, fn, waitFor } from 'storybook/test';
+import { Alert } from '../../components/Alert';
 import { AnswerHeadline } from '../../components/AnswerHeadline';
 import { DemoTrace } from '../../components/DemoTrace';
 import { traceDeExemplo } from '../../components/DemoTrace/exemplos';
@@ -29,12 +30,14 @@ interface BlocoDeRespostaProps {
   onAbrirFicha: (remedio: string, secao: number) => void;
   onPerguntar: (pergunta: string) => void;
   focarAoMontar?: boolean;
+  /** Aviso do backend (dose que não está na bula, afirmação não encontrada). */
+  aviso?: string;
   /** Só no modo demonstração (?demo=1). */
   demonstracao?: boolean;
 }
 
 /** As 10 camadas da resposta, na ordem da spec. Cada camada só aparece quando há dados. */
-function BlocoDeResposta({ onAbrirFicha, onPerguntar, focarAoMontar = false, demonstracao = false }: BlocoDeRespostaProps) {
+function BlocoDeResposta({ onAbrirFicha, onPerguntar, focarAoMontar = false, demonstracao = false, aviso }: BlocoDeRespostaProps) {
   const sugestoes = sugestoesDePerguntarMais({
     remedio: { nome: 'Losartana', artigo: 'a' },
     outros: ['Paracetamol'],
@@ -52,6 +55,8 @@ function BlocoDeResposta({ onAbrirFicha, onPerguntar, focarAoMontar = false, dem
       >
         {frase}
       </AnswerHeadline>
+      {/* 2b: os avisos do backend (dose que não está na bula, afirmação não encontrada), logo abaixo da frase */}
+      {aviso ? <Alert tom="cuidado" nivelTitulo={3} titulo={aviso} /> : null}
       {/* 3: Ouvir */}
       <ListenButton texto={[frase, ...explicacao].join(' ')} />
       {/* 4: as interações, as com frase achada primeiro */}
@@ -163,6 +168,18 @@ export const Completo: Story = {
     canvas.getByRole('button', { name: '[1] Na bula: Losartana · seção 4' }).click();
     await expect(args.onAbrirFicha).toHaveBeenCalledWith('losartana', 4);
     await expect(canvas.getAllByRole('button', { name: /^(Como tomar|Para que serve|E com)/ })).toHaveLength(3);
+  },
+};
+
+export const ComAviso: Story = {
+  name: 'Com aviso do backend',
+  args: {
+    aviso: 'Alguns valores da resposta não foram confirmados na bula (900 mg). Confira na bula ou com o farmacêutico.',
+  },
+  play: async ({ canvas }) => {
+    const titulo = canvas.getByRole('heading', { name: frase });
+    const aviso = canvas.getByRole('heading', { name: /não foram confirmados na bula/ });
+    await expect(titulo.compareDocumentPosition(aviso) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   },
 };
 

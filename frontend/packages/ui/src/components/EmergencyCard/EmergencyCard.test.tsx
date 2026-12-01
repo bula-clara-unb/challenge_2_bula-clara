@@ -11,7 +11,7 @@ describe('EmergencyCard', () => {
   it('autolesão: CVV 188 primeiro e nada de "enquanto espera"', () => {
     render(<EmergencyCard {...autolesao} />);
     expect(screen.getByRole('alert')).toHaveAccessibleName('Ligue agora para o CVV');
-    expect(hrefs()).toEqual(['tel:188', 'tel:192']);
+    expect(hrefs()).toEqual(['tel:188', 'tel:192', 'tel:08007226001']);
     expect(screen.getAllByRole('link')[0]).toHaveAccessibleName('Ligar CVV 188 · grátis, 24h');
     expect(screen.queryByText('Enquanto espera')).not.toBeInTheDocument();
     expect(document.body).not.toHaveTextContent('vômito');
@@ -37,7 +37,7 @@ describe('EmergencyCard', () => {
 
   it('mantém a ordem recebida, mesmo que pareça "fora de ordem"', () => {
     render(<EmergencyCard {...autolesao} contatos={[...autolesao.contatos].reverse()} />);
-    expect(hrefs()).toEqual(['tel:192', 'tel:188']);
+    expect(hrefs()).toEqual(['tel:08007226001', 'tel:192', 'tel:188']);
   });
 
   it('o cartão só tem o texto que veio por props', () => {
