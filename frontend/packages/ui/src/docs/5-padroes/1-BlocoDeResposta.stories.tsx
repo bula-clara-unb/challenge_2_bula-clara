@@ -58,7 +58,7 @@ function BlocoDeResposta({ onAbrirFicha, onPerguntar, focarAoMontar = false, dem
       {/* 2b: os avisos do backend (dose que não está na bula, afirmação não encontrada), logo abaixo da frase */}
       {aviso ? <Alert tom="cuidado" nivelTitulo={3} titulo={aviso} /> : null}
       {/* 3: Ouvir */}
-      <ListenButton texto={[frase, ...explicacao].join(' ')} />
+      <ListenButton texto={[frase, aviso, ...explicacao].filter(Boolean).join(' ')} />
       {/* 4: as interações, as com frase achada primeiro */}
       <div className="flex flex-col gap-3">
         <InteractionCallout

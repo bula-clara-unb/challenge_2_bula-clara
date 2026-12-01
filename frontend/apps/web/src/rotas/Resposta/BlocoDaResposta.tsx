@@ -24,6 +24,11 @@ function semCitacoes(texto: string) {
   return texto.replace(/\s*\[\d+\]/g, '');
 }
 
+/** O que o Ouvir lê: a frase-resposta, os avisos do backend e a explicação, sem as citações [n]. */
+export function textoParaOuvir(resposta: RespostaNormal) {
+  return semCitacoes([resposta.frase_resposta, ...resposta.avisos, resposta.explicacao].filter(Boolean).join(' '));
+}
+
 /**
  * A resposta normal, nas camadas da página Padrões/Bloco de resposta. Todo texto vem da API e entra
  * como texto do React (regra 8). Os chips de seção (SourceChip) entram com a tela da Ficha.
@@ -45,7 +50,7 @@ export function BlocoDaResposta({ pergunta, resposta, onPerguntar }: BlocoDaResp
       {resposta.avisos.map((aviso) => (
         <Alert key={aviso} tom="cuidado" nivelTitulo={2} titulo={aviso} />
       ))}
-      <ListenButton texto={semCitacoes([resposta.frase_resposta, resposta.explicacao].filter(Boolean).join(' '))} />
+      <ListenButton texto={textoParaOuvir(resposta)} />
       {resposta.interacoes.length > 0 ? (
         <div className="flex flex-col gap-3">
           {resposta.interacoes.map((interacao) =>

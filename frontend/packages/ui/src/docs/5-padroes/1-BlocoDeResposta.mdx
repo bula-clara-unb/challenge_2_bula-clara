@@ -18,7 +18,7 @@ Cada camada só aparece quando há dados para ela.
 1. A pergunta feita e os remédios considerados (`AnswerHeadline`).
 2. A frase-resposta (`AnswerHeadline`).
 2b. Os avisos do backend (`Alert` de cuidado), quando há: uma dose que não está na bula ou uma afirmação que não foi encontrada nela. Ficam logo abaixo da frase-resposta, porque o problema pode estar justamente nela. O texto vem pronto da API.
-3. O botão Ouvir (`ListenButton`), que some se não houver voz permitida.
+3. O botão Ouvir (`ListenButton`), que some se não houver voz permitida. O texto lido inclui os avisos do backend logo depois da frase-resposta, para quem só ouve não perder o cuidado.
 4. A interação (`InteractionCallout`), um por par checado, com os pares com frase achada primeiro.
 5. A explicação completa com as citações `[n]` (`Prose`).
 6. Os chips de seção da bula (`SourceChip`), um por citação.

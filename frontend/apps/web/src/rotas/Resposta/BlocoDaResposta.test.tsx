@@ -5,7 +5,7 @@ import comData from '../../../e2e/cenarios/com-data.json';
 import interacao from '../../../e2e/cenarios/interacao.json';
 import variasInteracoes from '../../../e2e/cenarios/varias-interacoes.json';
 import { esquemaResposta, type RespostaNormal } from '../../dados';
-import { BlocoDaResposta } from './BlocoDaResposta';
+import { BlocoDaResposta, textoParaOuvir } from './BlocoDaResposta';
 
 function normal(cenario: unknown): RespostaNormal {
   const r = esquemaResposta.parse(cenario);
@@ -57,6 +57,14 @@ describe('BlocoDaResposta', () => {
     const avisoNaTela = screen.getByText(r.avisos[0] ?? '');
     const frase = screen.getByRole('heading', { level: 1 });
     expect(frase.compareDocumentPosition(avisoNaTela) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('o texto lido inclui os avisos, logo depois da frase-resposta', () => {
+    const r = normal(aviso);
+    const texto = textoParaOuvir(r);
+    expect(r.avisos[0]).toBeTruthy();
+    expect(texto).toContain(r.avisos[0]);
+    expect(texto.indexOf(r.avisos[0] ?? '')).toBe(r.frase_resposta.length + 1);
   });
 
   it('o selo mostra a data quando a bula tem', () => {
