@@ -218,3 +218,30 @@ def test_ficha_minima(chunks):
     assert [s.numero for s in f.secoes] == sorted(s.numero for s in f.secoes)
     assert f.secoes[0].pergunta.startswith("1. ")
     assert montar_ficha("nao_existe", chunks) is None
+
+
+from bula_clara.agentes.base import Consulta  # noqa: E402
+
+
+def _consulta_com_trecho(resposta):
+    c = Consulta(pergunta="Como tomar a losartana?", resposta=resposta)
+    c.medicamentos = c.medicamentos_da_pergunta = ["losartana"]
+    c.trechos = [{"medicamento": "losartana", "secao": "posologia", "texto": "Tome 50 mg.", "secao_nome": "x"}]
+    return c
+
+
+@pytest.mark.parametrize("vazia", ["", "   ", "\n\n"])
+def test_resposta_vazia_da_llm_vira_sem_informacao(vazia):
+    r = montar_resposta(_consulta_com_trecho(vazia))
+    assert r.tipo == "sem_resposta" and r.motivo == "sem_informacao"
+
+
+@pytest.mark.parametrize("categoria, tipo, titulo", [
+    ("emergencia", "emergencia", "Isso pode ser uma emergência"),
+    ("alteracao_dose", "bloqueio", "Isso só o médico pode orientar"),
+    ("grupo_especial", "bloqueio", "Esse caso precisa de um profissional"),
+])
+def test_bloqueio_sem_regra_usa_a_categoria(categoria, tipo, titulo):
+    c = Consulta(pergunta="x", bloqueada=True, categoria_risco=categoria)
+    r = montar_resposta(c)
+    assert r.tipo == tipo and r.titulo == titulo

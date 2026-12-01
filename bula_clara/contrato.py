@@ -229,6 +229,11 @@ def _sem_resposta(motivo: str) -> RespostaSemResposta:
     return RespostaSemResposta(motivo=motivo, titulo=t["titulo"], mensagem=t["mensagem"], aviso_legal=AVISO_LEGAL)
 
 
+# Bloqueio que chegou sem a regra (não devia acontecer): a categoria diz qual texto mostrar.
+_REGRA_DA_CATEGORIA = {"emergencia": "intoxicacao", "alteracao_dose": "alteracao_dose",
+                       "grupo_especial": "grupo_especial"}
+
+
 def _llm_nao_achou(texto: str) -> bool:
     return normalizar(texto).strip().startswith("nao encontrei")
 
@@ -279,7 +284,7 @@ def _trace(c: Consulta) -> Trace:
 def montar_resposta(c: Consulta, debug: bool = False):
     """Monta o contrato a partir da Consulta que o pipeline preencheu. Não chama nenhum agente."""
     if c.bloqueada:
-        t = TEXTOS_DE_SEGURANCA[c.regra_de_seguranca]
+        t = TEXTOS_DE_SEGURANCA[c.regra_de_seguranca or _REGRA_DA_CATEGORIA[c.categoria_risco]]
         if t["tipo"] == "emergencia":
             espera = t.get("enquanto_espera")
             return RespostaEmergencia(
@@ -289,7 +294,7 @@ def montar_resposta(c: Consulta, debug: bool = False):
                                 aviso_legal=AVISO_LEGAL)
     if "medicamento_nao_identificado" in c.problemas:
         return _sem_resposta("remedio_nao_identificado")
-    if "sem_contexto" in c.problemas or _llm_nao_achou(c.resposta):
+    if "sem_contexto" in c.problemas or not c.resposta.strip() or _llm_nao_achou(c.resposta):
         return _sem_resposta("sem_informacao")
 
     frase, explicacao = separar_frase_resposta(c.resposta)
