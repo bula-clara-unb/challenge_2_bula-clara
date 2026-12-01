@@ -6,7 +6,7 @@ O design system já está na `dev` (PR #30), com os pacotes `@bula-clara/tokens`
 
 ## Como o trabalho se divide
 
-O app já nasce falando com a API de verdade, sem uma fase de dados de exemplo no meio. Primeiro sai um **esqueleto que funciona de ponta a ponta**, em três PRs pequenos, nesta ordem:
+O app já nasce falando com a API de verdade, sem uma fase de dados de exemplo no meio. Primeiro sai um **esqueleto que funciona de ponta a ponta**, num PR só, feito em três etapas, nesta ordem. Cada etapa é um bloco de commits que termina com os testes dela passando, para a revisão poder ir commit por commit:
 
 1. **Backend básico:** o `/perguntar` passa a devolver a resposta em partes (o contrato desta spec), com o essencial da #34, a correção da #26, uma ficha mínima do remédio e um jeito de rodar a API sem baixar modelo nem bula. Fecha a #23.
 2. **Base do app:** `TopBar` e `TextSizeButton` no `packages/ui`, o `apps/web` com Moldura, rotas, A+, contraste, a faixa de teste, o cliente da API, o job `web` no CI e o README de como rodar.
@@ -96,24 +96,24 @@ A `Moldura` envolve todas as telas e monta o que o canvas repete:
 | Meus remédios | sim | "Bula Clara" e A+ | só a navegação |
 | Sobre | sim | "Bula Clara" e A+ | só a navegação |
 
-**Dois componentes da moldura ainda não existem no design system** e entram primeiro em `packages/ui`, com teste, story com axe e página, no PR da base do app (regra 1):
+**Dois componentes da moldura ainda não existem no design system** e entram primeiro em `packages/ui`, com teste, story com axe e página, na etapa da base do app (regra 1):
 
 - **`TopBar`:** a barra do topo, com o nome "Bula Clara" ou o "Voltar" (que é um `Button` discreto com a seta, como na página Padrões/Ficha do remédio) à esquerda e o controle de texto à direita.
 - **`TextSizeButton`:** o botão "A+", que alterna 100, 120 e 140% e volta a 100%. O nome acessível segue o canvas, "Aumentar o texto", e nunca "A mais". O tamanho atual é anunciado junto ("Aumentar o texto, agora em 120%"). Em 140%, o próximo toque volta ao normal, e o nome muda para "Voltar o texto ao tamanho normal". A área de toque é de 48px, como a do `IconButton`.
 
-No mesmo PR, o `InputDock` passa a aceitar `onAbrirCamera` e `onGravar` opcionais: sem a função, o botão não aparece. Assim o app não mostra botão que não funciona antes da #24.
+Na mesma etapa, o `InputDock` passa a aceitar `onAbrirCamera` e `onGravar` opcionais: sem a função, o botão não aparece. Assim o app não mostra botão que não funciona antes da #24.
 
 O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva até ele. O título da aba é fixo por tela ("Bula Clara · Resposta") e nunca leva nome de remédio.
 
-**Faixa de teste.** Logo abaixo do topo, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface no PR da base, com Flesch de 50 ou mais (regra 3).
+**Faixa de teste.** Logo abaixo do topo, toda tela mostra um `Alert` de tom informativo dizendo que as respostas vêm de um modo de teste e não servem como orientação. A faixa só some quando o `/saude` confirma as duas coisas: LLM de verdade (`llm` diferente de `mock`) e bulas reais (`dados_de_exemplo: false`). Se o `/saude` falhar ou ainda estiver carregando, a faixa aparece. O texto exato entra na página Textos da interface na etapa da base, com Flesch de 50 ou mais (regra 3).
 
 ## Backend básico
 
-É o PR 1. Ele faz o mínimo para o app funcionar, sem mexer no que a avaliação (#7) e o CLI usam: o `Orquestrador.responder()` continua devolvendo o mesmo dicionário de hoje. O formato novo é montado por fora, a partir da `Consulta` que o pipeline já preenche.
+É a primeira etapa. Ela faz o mínimo para o app funcionar, sem mexer no que a avaliação (#7) e o CLI usam: o `Orquestrador.responder()` continua devolvendo o mesmo dicionário de hoje. O formato novo é montado por fora, a partir da `Consulta` que o pipeline já preenche.
 
 **`bula_clara/contrato.py`** tem os modelos Pydantic da seção Contrato e a função `montar_resposta(consulta) -> Resposta`:
 
-- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa este PR é quem escreveu o `seguranca.py`.
+- **Emergência e bloqueio.** Os textos continuam no `seguranca.py`, mas passam a ser estruturados: `titulo`, `mensagem`, `contatos` em ordem e `enquanto_espera`, quando há. Eles saem das frases que já existem lá, sem emoji e sem frase nova. Na intoxicação, o título é "Isso pode ser uma emergência", os contatos são SAMU (192) e Disque-Intoxicação (0800-722-6001), e o `enquanto_espera` traz "Tenha a caixa ou a bula do medicamento em mãos e não provoque vômito sem orientação.". Na autolesão, o CVV (188) vem primeiro, e não há `enquanto_espera`. Quem revisa esta etapa é quem escreveu o `seguranca.py`.
 - **Sem resposta.** Sai dos dois casos que o `seguranca_pos` já detecta (remédio não identificado e sem trecho na bula) e de quando a própria LLM responde "Não encontrei essa informação na bula.", que vira `sem_informacao` em vez de uma resposta normal com essa frase como manchete.
 - **Resposta normal.**
   - `frase_resposta` é a primeira frase do texto da LLM, e `explicacao` é o resto. A separação respeita números decimais ("2,5 mg") e mantém a citação `[n]` junto da frase que ela acompanha. Se o texto tiver uma frase só, a explicação fica vazia, e a tela esconde essa camada.
@@ -381,7 +381,7 @@ O app não tem login, conta nem banco, então as rotas não protegem nada: são 
 
 O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilos inline nos componentes. Se a #29 escolher hospedar o app e a API em origens diferentes, o `connect-src` passa a listar a origem da API, e o CORS da API libera só a origem do app.
 
-**Na API:** os problemas encontrados na revisão estão na #34. O PR do backend básico resolve a parte que o app usa (o campo `modo` que pulava o agente de segurança, os limites do `/perguntar`, o `no-store` e o `/docs`). Os uploads, o limite por IP e o áudio do `/falar` continuam abertos lá, e o app só vai ao ar depois deles.
+**Na API:** os problemas encontrados na revisão estão na #34. O PR do esqueleto resolve a parte que o app usa (o campo `modo` que pulava o agente de segurança, os limites do `/perguntar`, o `no-store` e o `/docs`). Os uploads, o limite por IP e o áudio do `/falar` continuam abertos lá, e o app só vai ao ar depois deles.
 
 ## Testes
 
