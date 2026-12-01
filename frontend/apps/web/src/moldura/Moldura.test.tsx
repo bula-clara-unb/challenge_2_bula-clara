@@ -85,9 +85,9 @@ describe('Moldura', () => {
   it.each([
     ['/meus-remedios', 'Meus remédios'],
     ['/sobre', 'Sobre'],
-  ])('%s já existe, só com o título', (caminho, titulo) => {
+  ])('%s abre com o título', async (caminho, titulo) => {
     renderizar(caminho);
-    expect(screen.getByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
   });
 
   it('rota desconhecida volta ao início', () => {
