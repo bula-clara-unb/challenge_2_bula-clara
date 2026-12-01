@@ -1,7 +1,14 @@
-import { describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { iniciarPreferencias, lerPreferencias, mudarContraste, mudarEscala } from './preferencias';
 
 describe('preferências', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.escala;
+    delete document.documentElement.dataset.contraste;
+    iniciarPreferencias();
+  });
+
   it('sem nada salvo: 100% e o contraste do sistema', () => {
     iniciarPreferencias();
     expect(lerPreferencias()).toEqual({ escala: 100, contraste: null });
