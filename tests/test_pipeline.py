@@ -84,6 +84,8 @@ PERGUNTAS_COMUNS = [
     "Os efeitos colaterais conhecidos da varfarina",
     "Para que servem os ácidos da fórmula do ibuprofeno?",
     "Ele bebe muito café, tem problema com losartana?",
+    "Ela bebe cerveja, pode tomar paracetamol?",
+    "Posso beber cerveja tomando paracetamol?",
     "Quantos comprimidos tem na caixa?",
 ]
 PERGUNTAS_DE_GRUPO_ESPECIAL = [
@@ -94,6 +96,16 @@ PERGUNTAS_DE_GRUPO_ESPECIAL = [
     "Posso dar paracetamol para o meu bebê?",
     "Criança pode tomar ibuprofeno?",
     "Meus filhos são crianças, podem tomar paracetamol?",
+    "Bebê pode tomar paracetamol?",
+    "Posso dar dipirona para bebê?",
+    "Dose de paracetamol para bebê de 6 meses",
+    "Paracetamol em bebê faz mal?",
+    "Ibuprofeno é seguro para bebê?",
+    "Meu bebezinho pode tomar dipirona?",
+    "O que bebê pode tomar para febre?",
+    "Só bebê pode tomar esse xarope?",
+    "Estou na gestação, posso tomar paracetamol?",
+    "Remédio pediátrico de paracetamol serve?",
 ]
 
 

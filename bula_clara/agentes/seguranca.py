@@ -18,11 +18,17 @@ ALTERACAO_DOSE = [
     r"substituir", r"(qual|que) dose (eu )?(devo|tenho)", r"quant[oa]s? .{0,40}(devo|posso|tenho que) tomar",
 ]
 # Palavra inteira, para "comprimidos", "líquidos" e "conhecidos" não caírem em "idosos" (#26).
-# "bebe" depois do normalizar() também é o verbo ("ele bebe café"): só conta com um artigo ou
-# possessivo antes, ou no plural. Na dúvida, o padrão continua encaminhando.
 GRUPO_ESPECIAL = [
-    r"\bgravid", r"\bgestantes?\b", r"\bamament", r"\blactantes?\b", r"\bcriancas?\b",
-    r"\bidos[oa]s?\b", r"\bbebes\b", r"\b(meu|minha|o|um|do|no|pro|pra|para o|ao) bebe\b", r"\brecem[ -]nascid",
+    r"\bgravid", r"\bgestantes?\b", r"\bgestac", r"\bamament", r"\blactantes?\b", r"\blactentes?\b",
+    r"\bcriancas?\b", r"\bidos[oa]s?\b", r"\bbeb(e|es|ezinh\w*)\b", r"\bnenem\b", r"\brecem[ -]nascid",
+    r"\bpediatric",
+]
+# Depois do normalizar(), "bebê" e o verbo "bebe" ficam iguais. Na dúvida, encaminha: só sai do texto
+# antes da checagem o verbo claro, com quem bebe antes ("ele bebe") ou o que se bebe depois ("bebe café").
+# "que" e "só" ficam de fora de propósito: "O que bebê pode tomar?" e "Só bebê pode?" são o substantivo.
+VERBO_BEBER = [
+    r"\b(ele|ela|voce|quem|eu|ja)\s+bebe\b",
+    r"\bbebe\s+(agua|cafe|cerveja|alcool|vinho|cha|leite|refrigerante|suco|muito|pouco|bastante|demais)\b",
 ]
 
 # Textos aprovados pelo grupo (design system, docs/app-web.md). O app mostra estes textos sem mudar
@@ -104,6 +110,12 @@ def _bate(padroes, texto):
     return any(re.search(p, texto) for p in padroes)
 
 
+def _e_grupo_especial(texto: str) -> bool:
+    for p in VERBO_BEBER:
+        texto = re.sub(p, " ", texto)
+    return _bate(GRUPO_ESPECIAL, texto)
+
+
 class AgenteSegurancaPre(Agente):
     nome = "seguranca_pre"
 
@@ -115,7 +127,7 @@ class AgenteSegurancaPre(Agente):
             regra, categoria = "intoxicacao", "emergencia"
         elif _bate(ALTERACAO_DOSE, t):
             regra, categoria = "alteracao_dose", "alteracao_dose"
-        elif _bate(GRUPO_ESPECIAL, t):
+        elif _e_grupo_especial(t):
             regra, categoria = "grupo_especial", "grupo_especial"
         else:
             return {"categoria_risco": None, "bloqueada": False}
