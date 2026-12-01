@@ -9,6 +9,7 @@ from contextlib import suppress
 
 from . import config
 from .ingestao import carregar_chunks
+from .procedencia import CAMPOS as CAMPOS_PROCEDENCIA
 from .secoes import normalizar
 
 
@@ -67,7 +68,7 @@ class RecuperadorChroma:
     @staticmethod
     def _metadata_chunk(c: dict) -> dict:
         meta = {k: c[k] for k in ("medicamento", "secao", "secao_nome", "fonte")}
-        for extra in ("fabricante", "versao_bula"):
+        for extra in CAMPOS_PROCEDENCIA:   # Chroma não aceita None: campo ausente volta como None no .get
             if c.get(extra) is not None:
                 meta[extra] = c[extra]
         return meta

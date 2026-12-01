@@ -34,7 +34,6 @@ env/
 .claude/settings.local.json
 
 # Dados e artefatos gerados
-data/bulas/*.pdf
 data/chunks.jsonl
 data/manifesto.json
 data/relatorios/

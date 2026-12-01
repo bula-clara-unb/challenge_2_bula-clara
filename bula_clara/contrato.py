@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from .agentes.base import Consulta
 from .agentes.seguranca import AVISO_LEGAL, SEM_RESPOSTA, TEXTOS_DE_SEGURANCA
+from .pagina import montar_pagina
 from .secoes import ORDEM, normalizar
 
 
@@ -187,24 +188,6 @@ def separar_frase_resposta(texto: str) -> tuple[str, str]:
     return texto[:m.end()].strip(), texto[m.end():].strip()
 
 
-def juntar_partes(partes: list[str]) -> str:
-    """Junta os chunks de uma seção. A ingestão repete até 150 caracteres entre um chunk e o próximo
-    (SOBREPOSICAO): a maior emenda em que o fim do texto é igual ao começo do próximo some uma vez só.
-    Sem emenda de pelo menos 20 caracteres, os dois viram parágrafos separados."""
-    texto = ""
-    for parte in partes:
-        if not texto:
-            texto = parte
-            continue
-        for k in range(min(len(texto), len(parte), 400), 19, -1):
-            if texto.endswith(parte[:k]):
-                texto += parte[k:]
-                break
-        else:
-            texto = f"{texto}\n\n{parte}"
-    return texto
-
-
 def lista_humana(itens: list[str]) -> str:
     if len(itens) <= 1:
         return "".join(itens)
@@ -316,8 +299,10 @@ def montar_resposta(c: Consulta, debug: bool = False):
     frase, explicacao = separar_frase_resposta(c.resposta)
     trechos = [Trecho(numero=i, medicamento=nome_de_exibicao(t["medicamento"]), secao=numero_da_secao(t["secao"]))
                for i, t in enumerate(c.trechos, 1)]
-    bulas = [BulaUsada(medicamento=nome_de_exibicao(m), versao=None)
-             for m in dict.fromkeys(t["medicamento"] for t in c.trechos)]
+    versoes: dict[str, str | None] = {}
+    for t in c.trechos:
+        versoes[t["medicamento"]] = versoes.get(t["medicamento"]) or t.get("versao_bula")
+    bulas = [BulaUsada(medicamento=nome_de_exibicao(m), versao=formatar_versao(v)) for m, v in versoes.items()]
     da_pergunta = c.medicamentos_da_pergunta
     return RespostaNormal(
         frase_resposta=frase,
@@ -334,15 +319,21 @@ def montar_resposta(c: Consulta, debug: bool = False):
     )
 
 
-def montar_ficha(remedio_id: str, chunks: list[dict]) -> Ficha | None:
-    """Ficha mínima: as seções que existem nos chunks, na ordem da RDC 47/2009. A #22 traz a data."""
-    medicamento = remedio_id.replace("_", " ")
-    do_remedio = [ch for ch in chunks if ch["medicamento"] == medicamento]
-    if not do_remedio:
+def formatar_versao(versao_bula: str | None) -> str | None:
+    """"2025-03-01" (data de aprovação da bula, em ISO) -> "03/2025", como o selo de fonte mostra."""
+    if not versao_bula:
         return None
-    por_secao: dict[str, list[str]] = {}
-    for ch in sorted(do_remedio, key=lambda x: (ORDEM[x["secao"]], int(x["id"].rsplit("::", 1)[1]))):
-        por_secao.setdefault(ch["secao"], []).append(ch["texto"])
-    secoes = [SecaoDaFicha(numero=numero_da_secao(s), pergunta=PERGUNTAS_DAS_SECOES[ORDEM[s]],
-                           texto=juntar_partes(partes)) for s, partes in por_secao.items()]
-    return Ficha(medicamento=nome_de_exibicao(medicamento), versao=None, secoes=secoes)
+    ano, mes, _ = versao_bula.split("-")
+    return f"{mes}/{ano}"
+
+
+def montar_ficha(remedio_id: str, chunks: list[dict]) -> Ficha | None:
+    """A ficha: a página do remédio da #22 (uma bula só, seções na ordem da RDC 47/2009, sem repetir a
+    sobreposição dos chunks) no formato do contrato, com a data da versão da bula."""
+    pagina = montar_pagina(chunks, remedio_id)
+    if pagina is None:
+        return None
+    secoes = [SecaoDaFicha(numero=s["numero"], pergunta=PERGUNTAS_DAS_SECOES[s["numero"] - 1], texto=s["texto"])
+              for s in pagina["secoes"]]
+    return Ficha(medicamento=nome_de_exibicao(pagina["medicamento"]),
+                 versao=formatar_versao(pagina["procedencia"]["versao_bula"]), secoes=secoes)

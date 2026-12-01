@@ -58,7 +58,8 @@ def test_pergunta_fora_dos_limites(entrada):
         PerguntaEnviada.model_validate(entrada)
 
 
-from bula_clara.contrato import juntar_partes, lista_humana, nome_de_exibicao, separar_frase_resposta  # noqa: E402
+from bula_clara.contrato import lista_humana, nome_de_exibicao, separar_frase_resposta  # noqa: E402
+from bula_clara.pagina import juntar_partes  # noqa: E402
 
 
 @pytest.mark.parametrize("texto, frase, resto", [
@@ -109,8 +110,8 @@ def test_juntar_partes_nao_perde_nem_repete_texto(separador, semente):
     assert juntar_partes(partes) == texto
 
 
-def test_juntar_partes_sem_sobreposicao_separa_em_paragrafos():
-    assert juntar_partes(["Um.", "Dois."]) == "Um.\n\nDois."
+def test_juntar_partes_sem_sobreposicao_quebra_a_linha():
+    assert juntar_partes(["Um.", "Dois."]) == "Um.\nDois."
 
 
 def test_lista_humana():
@@ -223,7 +224,7 @@ def test_trace_so_com_debug(orq):
 
 def test_ficha_minima(chunks):
     f = montar_ficha("losartana", chunks)
-    assert f.medicamento == "Losartana" and f.versao is None
+    assert f.medicamento == "Losartana" and f.versao is None   # as fixtures não têm metadados.json
     assert [s.numero for s in f.secoes] == sorted(s.numero for s in f.secoes)
     assert f.secoes[0].pergunta.startswith("1. ")
     assert montar_ficha("nao_existe", chunks) is None

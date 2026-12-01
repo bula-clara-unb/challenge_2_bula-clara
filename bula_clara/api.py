@@ -45,7 +45,9 @@ def medicamentos(o: Orquestrador = Depends(orq)):
 
 
 @app.get("/medicamentos/{remedio_id}", response_model=Ficha)
-def ficha(remedio_id: str = Path(pattern=r"^[a-z0-9_]{1,60}$"), o: Orquestrador = Depends(orq)):
+def ficha(remedio_id: str = Path(pattern=r"^[a-z0-9_+]{1,60}$"), o: Orquestrador = Depends(orq)):
+    """A ficha do remédio: as seções da bula na ordem da RDC 47/2009 e a data da versão (#22).
+    O id é o que o /medicamentos devolve; nomes comerciais conhecidos (`tylenol`) também valem."""
     f = montar_ficha(remedio_id, o.chunks)
     if f is None:
         raise HTTPException(status_code=404, detail="Remédio fora da base")

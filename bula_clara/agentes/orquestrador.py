@@ -10,6 +10,7 @@ import time
 from .. import config
 from ..ingestao import carregar_chunks
 from ..llm import criar_llm
+from ..procedencia import CAMPOS as CAMPOS_PROCEDENCIA
 from ..prompts import prompt_rag, prompt_sem_rag
 from ..recuperador import criar_recuperador
 from .base import Consulta
@@ -66,7 +67,9 @@ class Orquestrador:
             "resposta": final,
             "resposta_llm": c.resposta,
             "medicamentos": c.medicamentos,
-            "trechos": [{k: t[k] for k in ("id", "medicamento", "secao", "secao_nome", "texto")} for t in c.trechos],
+            "trechos": [{**{k: t[k] for k in ("id", "medicamento", "secao", "secao_nome", "texto")},
+                         "fonte": t.get("fonte"), **{k: t.get(k) for k in CAMPOS_PROCEDENCIA}}
+                        for t in c.trechos],
             "interacoes": c.interacoes,
             "categoria_risco": c.categoria_risco,
             "bloqueada": c.bloqueada,
