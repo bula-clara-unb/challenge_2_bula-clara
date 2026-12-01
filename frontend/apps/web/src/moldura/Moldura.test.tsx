@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import saudeDeExemplo from '../../e2e/cenarios/saude.json';
@@ -40,9 +40,26 @@ describe('Moldura', () => {
   });
 
   it('com o /saude fora do ar, a faixa continua', async () => {
-    const fetch = simularApi({ '/saude': new TypeError('Failed to fetch') });
-    renderizar('/');
-    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    simularApi({ '/saude': new TypeError('Failed to fetch') });
+    const { cliente } = renderizar('/');
+    await waitFor(() => expect(cliente.getQueryState(['saude'])?.status).toBe('error'));
+    expect(screen.getByText('Versão de teste')).toBeInTheDocument();
+  });
+
+  it('o /saude estava bem e depois falhou: a faixa volta', async () => {
+    simularApi({ '/saude': deVerdade });
+    const { cliente } = renderizar('/');
+    await waitFor(() => expect(screen.queryByText('Versão de teste')).not.toBeInTheDocument());
+    simularApi({ '/saude': new TypeError('Failed to fetch') });
+    await act(() => cliente.refetchQueries({ queryKey: ['saude'] }));
+    expect(cliente.getQueryState(['saude'])?.status).toBe('error');
+    expect(await screen.findByText('Versão de teste')).toBeInTheDocument();
+  });
+
+  it('o /saude diz que não está ok: a faixa aparece', async () => {
+    simularApi({ '/saude': { ...deVerdade, ok: false } });
+    const { cliente } = renderizar('/');
+    await waitFor(() => expect(cliente.getQueryState(['saude'])?.status).toBe('success'));
     expect(screen.getByText('Versão de teste')).toBeInTheDocument();
   });
 
