@@ -3,19 +3,30 @@
 // Com "Lembrar neste aparelho" ligado, a lista está no localStorage; senão, no sessionStorage.
 export const CHAVE_DA_LISTA = 'bula-clara:remedios';
 
-function lerDe(area: Storage): string[] | null {
+/** Lê a lista de uma área. Até pegar a área pode falhar (SecurityError com o armazenamento bloqueado). */
+function lerDe(area: () => Storage): string[] | null {
   try {
-    const bruto = area.getItem(CHAVE_DA_LISTA);
+    const bruto = area().getItem(CHAVE_DA_LISTA);
     if (bruto === null) return null;
     const lido: unknown = JSON.parse(bruto);
     if (!Array.isArray(lido)) return null;
-    return lido.filter((nome): nome is string => typeof nome === 'string' && nome.length > 0 && nome.length <= 80);
+    const nomes: string[] = [];
+    const vistos = new Set<string>();
+    for (const item of lido) {
+      if (typeof item !== 'string') continue;
+      const nome = item.trim();
+      const chave = nome.toLocaleLowerCase('pt-BR');
+      if (nome.length === 0 || nome.length > 80 || vistos.has(chave)) continue;
+      vistos.add(chave);
+      nomes.push(nome);
+    }
+    return nomes;
   } catch {
     return null;
   }
 }
 
-/** Os nomes da lista, nos limites da API (até 20, de até 80 caracteres). */
+/** Os nomes da lista, sem repetir, nos limites da API (até 20, de até 80 caracteres). */
 export function lerListaDeRemedios(): string[] {
-  return (lerDe(localStorage) ?? lerDe(sessionStorage) ?? []).slice(0, 20);
+  return (lerDe(() => localStorage) ?? lerDe(() => sessionStorage) ?? []).slice(0, 20);
 }
