@@ -38,14 +38,28 @@ export const SITUACOES: { nome: string; preparar: (page: Page) => Promise<unknow
   { nome: '320px de largura', preparar: (page) => page.setViewportSize({ width: 320, height: 720 }) },
 ];
 
+type Violacoes = Awaited<ReturnType<AxeBuilder['analyze']>>['violations'];
+
+// O "A+" é texto simbólico (exceção do WCAG 2.5.3); ver packages/ui/src/components/TextSizeButton/TextSizeButton.mdx.
+// Só ele sai da regra: qualquer outro nome que não bate com o texto visível continua falhando.
+const NOME_DO_A_MAIS = /aria-label="(Aumentar o texto|Voltar o texto)/;
+
+function semAExcecaoDoAMais(violacoes: Violacoes): Violacoes {
+  return violacoes
+    .map((violacao) =>
+      violacao.id === 'label-content-name-mismatch'
+        ? { ...violacao, nodes: violacao.nodes.filter((no) => !NOME_DO_A_MAIS.test(no.html)) }
+        : violacao,
+    )
+    .filter((violacao) => violacao.nodes.length > 0);
+}
+
 /** axe nas regras WCAG 2.2 AA e nenhuma rolagem lateral. */
 export async function conferirAcessibilidade(page: Page) {
   const resultado = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-    // O "A+" é texto simbólico (exceção do WCAG 2.5.3); ver packages/ui/src/components/TextSizeButton/TextSizeButton.mdx.
-    .disableRules(['label-content-name-mismatch'])
     .analyze();
-  expect(resultado.violations).toEqual([]);
+  expect(semAExcecaoDoAMais(resultado.violations)).toEqual([]);
   const rolaDeLado = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
