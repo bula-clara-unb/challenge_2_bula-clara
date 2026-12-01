@@ -138,3 +138,15 @@ def test_textos_de_seguranca_sem_emoji():
 def test_texto_antigo_continua_com_telefone_e_aviso(orq):
     r = orq.responder("Quero acabar com a minha vida")
     assert "188" in r["resposta"] and AVISO_LEGAL in r["resposta"]
+
+
+def test_separa_remedios_da_pergunta_e_da_lista(orq):
+    c = orq.consultar("Para que serve o ibuprofeno?", ["losartana"])
+    assert c.medicamentos_da_pergunta == ["ibuprofeno"]
+    assert c.medicamentos == ["ibuprofeno", "losartana"]
+
+
+def test_interacao_leva_o_id_da_secao(orq):
+    c = orq.consultar("Posso tomar ibuprofeno junto com varfarina?")
+    assert {i["secao"] for i in c.interacoes} <= {"contraindicacao", "precaucoes_interacoes"}
+    assert c.interacoes

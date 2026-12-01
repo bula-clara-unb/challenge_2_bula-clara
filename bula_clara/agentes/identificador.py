@@ -42,6 +42,7 @@ class AgenteIdentificador(Agente):
         achados = self.identificar(c.pergunta)
         em_uso = [m for nome in c.medicamentos_em_uso for m, _ in self.identificar(nome)[:1]]
         c.medicamentos = list(dict.fromkeys([m for m, _ in achados] + em_uso))
+        c.medicamentos_da_pergunta = list(dict.fromkeys(m for m, _ in achados))
         c.confianca_identificacao = min([s for _, s in achados], default=1.0 if em_uso else 0.0)
         if achados and c.confianca_identificacao < 0.9:
             nomes = ", ".join(m for m, _ in achados)
