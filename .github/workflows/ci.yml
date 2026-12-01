@@ -119,6 +119,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Python enxuto para o ponta a ponta
+        working-directory: .
+        run: pip install pypdf scikit-learn pydantic fastapi requests pillow pytesseract python-multipart uvicorn
+
       - name: Dependências
         run: pnpm install --frozen-lockfile
 
@@ -145,3 +154,6 @@ jobs:
 
       - name: Telas com axe (Playwright)
         run: pnpm --filter @bula-clara/web e2e
+
+      - name: Ponta a ponta contra a API (Playwright)
+        run: pnpm --filter @bula-clara/web e2e:ponta-a-ponta
