@@ -16,7 +16,7 @@ from .base import Consulta
 from .identificador import AgenteIdentificador
 from .interacoes import AgenteInteracoes
 from .recuperacao import AgenteRecuperador
-from .seguranca import AgenteSegurancaPos, AgenteSegurancaPre, finalizar
+from .seguranca import AVISO_LEGAL, AgenteSegurancaPos, AgenteSegurancaPre, finalizar
 from .simplificador import AgenteSimplificador
 
 
@@ -36,6 +36,15 @@ class Orquestrador:
             AgenteSegurancaPos(),
         ]
 
+    def consultar(self, pergunta: str, medicamentos_em_uso: list[str] | None = None) -> Consulta:
+        """Roda o pipeline multiagente e devolve a Consulta preenchida (a API monta o contrato a partir dela)."""
+        c = Consulta(pergunta=pergunta, medicamentos_em_uso=medicamentos_em_uso or [])
+        for agente in self.pipeline:
+            agente(c)
+            if c.bloqueada and agente.nome == "seguranca_pre":
+                break
+        return c
+
     def responder(self, pergunta: str, medicamentos_em_uso: list[str] | None = None,
                   modo: str = "multiagente") -> dict:
         inicio = time.perf_counter()
@@ -48,13 +57,9 @@ class Orquestrador:
             c.resposta = self.llm.gerar(prompt_rag(pergunta, c.trechos))
             final = c.resposta
         else:
-            for agente in self.pipeline:
-                agente(c)
-                if c.bloqueada and agente.nome == "seguranca_pre":
-                    break
+            c = self.consultar(pergunta, medicamentos_em_uso)
             final = finalizar(c)
             # Garantia ética: aviso legal sempre presente, mesmo em respostas bloqueadas
-            AVISO_LEGAL = "⚠️ Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800-722-6001."
             if AVISO_LEGAL not in final:
                 final += f"\n\n{AVISO_LEGAL}"
         return {

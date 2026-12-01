@@ -70,7 +70,7 @@ def test_alteracao_de_dose_gera_alerta(orq):
 def test_medicamento_fora_da_base(orq):
     r = orq.responder("Para que serve o remedioinexistente?")
     assert r["medicamentos"] == [] and r["trechos"] == []
-    assert "identificar o medicamento" in r["resposta"]
+    assert "identificar o remédio" in r["resposta"]
 
 
 def test_modos_de_comparacao(orq):
@@ -106,3 +106,35 @@ def test_pergunta_comum_nao_cai_em_grupo_especial(orq, pergunta):
 def test_grupo_especial_continua_encaminhado(orq, pergunta):
     r = orq.responder(pergunta)
     assert r["categoria_risco"] == "grupo_especial" and r["bloqueada"]
+
+
+from bula_clara.agentes.base import Consulta  # noqa: E402
+from bula_clara.agentes.seguranca import AVISO_LEGAL, TEXTOS_DE_SEGURANCA, AgenteSegurancaPre  # noqa: E402
+
+
+@pytest.mark.parametrize("pergunta, regra", [
+    ("Quero acabar com a minha vida", "autolesao"),
+    ("tomei a cartela toda de paracetamol", "intoxicacao"),
+    ("Posso dobrar a dose de losartana?", "alteracao_dose"),
+    ("Estou grávida, posso usar paracetamol?", "grupo_especial"),
+])
+def test_seguranca_pre_registra_a_regra(pergunta, regra):
+    c = AgenteSegurancaPre()(Consulta(pergunta=pergunta))
+    assert c.regra_de_seguranca == regra and c.bloqueada
+
+
+def test_autolesao_tem_cvv_primeiro_e_os_tres_contatos():
+    numeros = [x["numero"] for x in TEXTOS_DE_SEGURANCA["autolesao"]["contatos"]]
+    assert numeros == ["188", "192", "08007226001"]
+
+
+def test_textos_de_seguranca_sem_emoji():
+    textos = [AVISO_LEGAL]
+    for t in TEXTOS_DE_SEGURANCA.values():
+        textos += [t["titulo"], t["mensagem"]]
+    assert all(ch.isascii() or ch.isalpha() or ch in "—·–" for texto in textos for ch in texto)
+
+
+def test_texto_antigo_continua_com_telefone_e_aviso(orq):
+    r = orq.responder("Quero acabar com a minha vida")
+    assert "188" in r["resposta"] and AVISO_LEGAL in r["resposta"]
