@@ -1,11 +1,12 @@
 # Frontend do Bula Clara
 
-Aqui fica o design system (e, mais adiante, o app). A spec está em `docs/design-system.md`.
+Aqui ficam o design system e o app web. As specs estão em `docs/design-system.md` e `docs/app-web.md`.
 
 ## Pacotes
 
 - `packages/tokens` (`@bula-clara/tokens`): cores, tipografia, espaço e movimento em JSON (formato DTCG). O build gera as variáveis CSS dos temas padrão e alto contraste e o tema do Tailwind.
 - `packages/ui` (`@bula-clara/ui`): os componentes, feitos sobre React Aria Components. Cada componente tem o `.tsx`, as stories e os testes na mesma pasta.
+- `apps/web` (`@bula-clara/web`): o app. Como rodar está no README dele.
 
 ## Comandos
 
