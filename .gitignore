@@ -45,3 +45,6 @@ modelos/
 resultados/*.json
 *.wav
 *.mp3
+
+# Perfil do navegador do baixar_bulas_navegador.py
+.playwright-perfil/
