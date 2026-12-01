@@ -294,7 +294,10 @@ def montar_resposta(c: Consulta, debug: bool = False):
                                 aviso_legal=AVISO_LEGAL)
     if "medicamento_nao_identificado" in c.problemas:
         return _sem_resposta("remedio_nao_identificado")
-    if "sem_contexto" in c.problemas or not c.resposta.strip() or _llm_nao_achou(c.resposta):
+    if "sem_contexto" in c.problemas or not c.resposta.strip():
+        return _sem_resposta("sem_informacao")
+    # A LLM não achou a resposta, mas uma bula fala da outra: a interação não pode sumir da tela.
+    if _llm_nao_achou(c.resposta) and not c.interacoes:
         return _sem_resposta("sem_informacao")
 
     frase, explicacao = separar_frase_resposta(c.resposta)

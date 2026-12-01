@@ -245,3 +245,12 @@ def test_bloqueio_sem_regra_usa_a_categoria(categoria, tipo, titulo):
     c = Consulta(pergunta="x", bloqueada=True, categoria_risco=categoria)
     r = montar_resposta(c)
     assert r.tipo == tipo and r.titulo == titulo
+
+
+def test_llm_nao_acha_mas_a_interacao_da_bula_aparece(chunks):
+    o = Orquestrador(llm=LLMFixo("Não encontrei essa informação na bula."), chunks=chunks)
+    r = _responder(o, "Posso tomar ibuprofeno com losartana?")
+    assert r.tipo == "resposta"
+    assert r.frase_resposta == "Não encontrei essa informação na bula." and r.explicacao == ""
+    assert len(r.interacoes) == 1 and r.interacoes[0].secao == "precaucoes_interacoes"
+    assert r.trechos and r.bulas and r.passos
