@@ -1,0 +1,44 @@
+import { ArgTypes, Canvas, Meta } from '@storybook/addon-docs/blocks';
+import * as Stories from './TopBar.stories';
+
+<Meta of={Stories} />
+
+# TopBar
+
+A barra do topo de toda tela do app: o nome "Bula Clara" à esquerda, que leva ao início, e o controle de texto (A+) à direita.
+
+<Canvas of={Stories.ComONome} />
+
+## Quando usar
+
+Uma vez por tela, sempre no alto, antes da faixa de emergência.
+
+## Variações
+
+Na ficha do remédio, o "Voltar" fica no lugar do nome.
+
+<Canvas of={Stories.NaFicha} />
+
+Na emergência, o topo tem só o A+. O cartão de emergência é a tela inteira.
+
+<Canvas of={Stories.NaEmergencia} />
+
+## Anatomia
+
+- À esquerda: o nome, em negrito na cor primária, ou o botão "Voltar" (`Button` discreto com a seta).
+- À direita: os controles que o app passar, hoje o `TextSizeButton`.
+- Uma linha de 3px na cor primária embaixo, como no canvas.
+
+## Props
+
+<ArgTypes of={Stories} />
+
+## Acessibilidade
+
+- É o `banner` da página (`<header>`). O `SkipLink` vem antes dele.
+- O nome é um link para o início, com foco visível.
+- Com o texto em 140% e 320px de largura, nada sai da tela.
+
+## Conteúdo
+
+"Bula Clara" e "Voltar", como na página Conteúdo e voz/Textos da interface.

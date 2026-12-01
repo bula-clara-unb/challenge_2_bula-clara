@@ -9,3 +9,4 @@ export * from './grupos/resposta';
 export * from './grupos/seguranca';
 export * from './grupos/entrada';
 export * from './grupos/lista';
+export * from './grupos/moldura';
