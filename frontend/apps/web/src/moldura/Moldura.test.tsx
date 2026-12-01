@@ -1,0 +1,74 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it } from 'vitest';
+import saudeDeExemplo from '../../e2e/cenarios/saude.json';
+import { iniciarPreferencias } from '../estado/preferencias';
+import { renderizar } from '../test/renderizar';
+import { simularApi } from '../test/simularApi';
+
+const deVerdade = { ...saudeDeExemplo, llm: 'ollama:qwen2.5:1.5b', dados_de_exemplo: false };
+
+describe('Moldura', () => {
+  beforeEach(() => {
+    iniciarPreferencias();
+    simularApi({ '/saude': saudeDeExemplo });
+  });
+
+  it('tem o pular conteúdo, o topo, a faixa de emergência e a navegação', async () => {
+    renderizar('/');
+    expect(screen.getByRole('link', { name: 'Pular para o conteúdo' })).toHaveAttribute('href', '#conteudo');
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Emergência? Ligue 192' })).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Principal' })).toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
+  });
+
+  it('o título da aba é fixo por tela', () => {
+    renderizar('/sobre');
+    expect(document.title).toBe('Bula Clara · Sobre');
+  });
+
+  it('mostra a faixa de teste com o LLM mock', async () => {
+    renderizar('/');
+    expect(await screen.findByText('Versão de teste')).toBeInTheDocument();
+  });
+
+  it('esconde a faixa de teste com LLM e bulas de verdade', async () => {
+    simularApi({ '/saude': deVerdade });
+    renderizar('/');
+    await waitFor(() => expect(screen.queryByText('Versão de teste')).not.toBeInTheDocument());
+  });
+
+  it('com o /saude fora do ar, a faixa continua', async () => {
+    const fetch = simularApi({ '/saude': new TypeError('Failed to fetch') });
+    renderizar('/');
+    await waitFor(() => expect(fetch).toHaveBeenCalled());
+    expect(screen.getByText('Versão de teste')).toBeInTheDocument();
+  });
+
+  it('o A+ aumenta o texto e guarda a escolha', async () => {
+    renderizar('/');
+    await userEvent.click(screen.getByRole('button', { name: 'Aumentar o texto, agora em 100%' }));
+    expect(document.documentElement.dataset.escala).toBe('120');
+    expect(localStorage.getItem('bula-clara:escala')).toBe('120');
+  });
+
+  it('ao trocar de tela, o foco vai para o título', async () => {
+    renderizar('/');
+    await userEvent.click(screen.getByRole('link', { name: 'Sobre' }));
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sobre' })).toHaveFocus();
+  });
+
+  it.each([
+    ['/meus-remedios', 'Meus remédios'],
+    ['/sobre', 'Sobre'],
+  ])('%s já existe, só com o título', (caminho, titulo) => {
+    renderizar(caminho);
+    expect(screen.getByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
+  });
+
+  it('rota desconhecida volta ao início', () => {
+    const { roteador } = renderizar('/qualquer-coisa');
+    expect(roteador.state.location.pathname).toBe('/');
+  });
+});
