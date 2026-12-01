@@ -85,6 +85,8 @@ PERGUNTAS_COMUNS = [
     "Para que servem os ácidos da fórmula do ibuprofeno?",
     "Ele bebe muito café, tem problema com losartana?",
     "Ela bebe cerveja, pode tomar paracetamol?",
+    "Eu bebo pouco, posso tomar paracetamol?",
+    "Quem bebe vinho pode tomar metformina?",
     "Posso beber cerveja tomando paracetamol?",
     "Quantos comprimidos tem na caixa?",
 ]
@@ -106,6 +108,10 @@ PERGUNTAS_DE_GRUPO_ESPECIAL = [
     "Só bebê pode tomar esse xarope?",
     "Estou na gestação, posso tomar paracetamol?",
     "Remédio pediátrico de paracetamol serve?",
+    "Bebê muito pequeno pode tomar dipirona?",
+    "Meu bebê já bebe leite, posso dar paracetamol?",
+    "Meu bebê bebe pouco leite, posso dar dipirona?",
+    "Bebê bebe água com o remédio?",
 ]
 
 

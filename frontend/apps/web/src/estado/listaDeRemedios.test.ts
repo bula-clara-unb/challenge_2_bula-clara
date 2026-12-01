@@ -23,6 +23,14 @@ describe('lista de remédios', () => {
     expect(lista.every((nome) => typeof nome === 'string' && nome.length <= 80)).toBe(true);
   });
 
+  it('lista vazia ou inválida no localStorage não esconde a da sessão', () => {
+    sessionStorage.setItem('bula-clara:remedios', JSON.stringify(['Losartana']));
+    localStorage.setItem('bula-clara:remedios', '[]');
+    expect(lerListaDeRemedios()).toEqual(['Losartana']);
+    localStorage.setItem('bula-clara:remedios', JSON.stringify([3, '  ']));
+    expect(lerListaDeRemedios()).toEqual(['Losartana']);
+  });
+
   it('com o localStorage bloqueado, lê do sessionStorage', () => {
     sessionStorage.setItem('bula-clara:remedios', JSON.stringify(['Losartana']));
     vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {

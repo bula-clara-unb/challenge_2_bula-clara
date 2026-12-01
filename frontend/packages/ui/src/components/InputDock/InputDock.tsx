@@ -21,6 +21,8 @@ export interface InputDockProps {
   rotuloCampo?: string;
   /** Exemplo dentro do campo vazio. Nunca faz o papel do rótulo. */
   exemplo?: string;
+  /** Máximo de caracteres da pergunta (o da API). O campo não deixa passar disso, nem colando. */
+  limiteDeCaracteres?: number;
   /** Sem a caixa de pergunta, só a barra de navegação (Meus remédios e Sobre). */
   mostrarCaixa?: boolean;
 }
@@ -49,6 +51,7 @@ export function InputDock({
   enderecos = enderecosPadrao,
   rotuloCampo = 'Sua pergunta',
   exemplo = 'Escreva sua pergunta…',
+  limiteDeCaracteres,
   mostrarCaixa = true,
 }: InputDockProps) {
   const [pergunta, setPergunta] = useState('');
@@ -68,7 +71,7 @@ export function InputDock({
           {onAbrirCamera ? (
             <IconButton variante="primaria" icone={Camera} aria-label="Fotografar a caixa" onPress={onAbrirCamera} />
           ) : null}
-          <AriaTextField value={pergunta} onChange={setPergunta} className="min-w-0 flex-1">
+          <AriaTextField value={pergunta} onChange={setPergunta} maxLength={limiteDeCaracteres} className="min-w-0 flex-1">
             <Label className="sr-only">{rotuloCampo}</Label>
             <Input placeholder={exemplo} enterKeyHint="send" className={classesDaEntrada} />
           </AriaTextField>

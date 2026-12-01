@@ -3,7 +3,8 @@
 // Com "Lembrar neste aparelho" ligado, a lista está no localStorage; senão, no sessionStorage.
 export const CHAVE_DA_LISTA = 'bula-clara:remedios';
 
-/** Lê a lista de uma área. Até pegar a área pode falhar (SecurityError com o armazenamento bloqueado). */
+/** Lê a lista de uma área. Até pegar a área pode falhar (SecurityError com o armazenamento bloqueado).
+ *  Lista vazia conta como "não tem": um `[]` esquecido no localStorage não pode esconder a lista da sessão. */
 function lerDe(area: () => Storage): string[] | null {
   try {
     const bruto = area().getItem(CHAVE_DA_LISTA);
@@ -20,7 +21,7 @@ function lerDe(area: () => Storage): string[] | null {
       vistos.add(chave);
       nomes.push(nome);
     }
-    return nomes;
+    return nomes.length > 0 ? nomes : null;
   } catch {
     return null;
   }

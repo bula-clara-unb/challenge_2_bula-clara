@@ -122,6 +122,9 @@ export type Interacao = z.infer<typeof esquemaInteracao>;
 export type Ficha = z.infer<typeof esquemaFicha>;
 export type RemedioDaBase = z.infer<typeof esquemaRemedioDaBase>;
 
+/** O mesmo max_length da pergunta no contrato da API (bula_clara/contrato.py). */
+export const LIMITE_DA_PERGUNTA = 500;
+
 export interface PerguntaEnviada {
   pergunta: string;
   medicamentos_em_uso: string[];

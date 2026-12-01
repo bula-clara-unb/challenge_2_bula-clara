@@ -255,7 +255,7 @@ def _interacoes(c: Consulta) -> list[InteracaoComFrase | InteracaoSemFrase]:
 
 
 def _passos(c: Consulta, trechos: list[Trecho], bulas: list[BulaUsada]) -> list[str]:
-    passos = [f"Identificamos: {lista_humana(c.medicamentos)}."]
+    passos = [f"Identificamos: {lista_humana([nome_de_exibicao(m) for m in c.medicamentos])}."]
     if trechos:
         secoes = sorted({t.secao for t in trechos})
         qual = "a seção" if len(secoes) == 1 else "as seções"
@@ -290,10 +290,10 @@ def montar_resposta(c: Consulta, debug: bool = False):
                                 aviso_legal=AVISO_LEGAL)
     if "medicamento_nao_identificado" in c.problemas:
         return _sem_resposta("remedio_nao_identificado")
-    if "sem_contexto" in c.problemas or not c.resposta.strip():
+    if not c.resposta.strip():
         return _sem_resposta("sem_informacao")
-    # A LLM não achou a resposta, mas uma bula fala da outra: a interação não pode sumir da tela.
-    if _llm_nao_achou(c.resposta) and not c.interacoes:
+    # Sem trecho ou sem resposta da LLM, mas uma bula fala da outra: a interação não pode sumir da tela.
+    if ("sem_contexto" in c.problemas or _llm_nao_achou(c.resposta)) and not c.interacoes:
         return _sem_resposta("sem_informacao")
 
     frase, explicacao = separar_frase_resposta(c.resposta)

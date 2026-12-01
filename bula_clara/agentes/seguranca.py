@@ -26,10 +26,13 @@ GRUPO_ESPECIAL = [
 # Depois do normalizar(), "bebê" e o verbo "bebe" ficam iguais. Na dúvida, encaminha: só sai do texto
 # antes da checagem o verbo claro, com quem bebe antes ("ele bebe") ou o que se bebe depois ("bebe café").
 # "que" e "só" ficam de fora de propósito: "O que bebê pode tomar?" e "Só bebê pode?" são o substantivo.
-VERBO_BEBER = [
-    r"\b(ele|ela|voce|quem|eu|ja)\s+bebe\b",
-    r"\bbebe\s+(agua|cafe|cerveja|alcool|vinho|cha|leite|refrigerante|suco|muito|pouco|bastante|demais)\b",
-]
+# Advérbio depois não conta ("bebê muito pequeno"), nem "bebe" abrindo a frase ("Bebê bebe água?").
+# Uma passada só, para um verbo removido não emendar o substantivo no padrão seguinte
+# ("meu bebê já bebe leite" vira "meu bebe ja bebe leite": sai "ja bebe", o "bebe" do bebê fica).
+VERBO_BEBER = re.compile(
+    r"\b(?:ele|ela|voce|quem|eu|ja)\s+bebe\b"
+    r"|(?<=\w\s)bebe\s+(?:agua|cafe|cerveja|alcool|vinho|cha|leite|refrigerante|suco)\b"
+)
 
 # Textos aprovados pelo grupo (design system, docs/app-web.md). O app mostra estes textos sem mudar
 # nada; o CLI e a avaliação recebem o texto corrido montado por texto_corrido().
@@ -111,8 +114,7 @@ def _bate(padroes, texto):
 
 
 def _e_grupo_especial(texto: str) -> bool:
-    for p in VERBO_BEBER:
-        texto = re.sub(p, " ", texto)
+    texto = VERBO_BEBER.sub(" ", texto)
     return _bate(GRUPO_ESPECIAL, texto)
 
 

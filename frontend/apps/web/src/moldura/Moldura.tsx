@@ -1,6 +1,7 @@
 import { EmergencyBar, InputDock, SkipLink, TextSizeButton, TopBar, type DestinoPrincipal } from '@bula-clara/ui';
 import { useEffect, type ReactNode } from 'react';
 import { mudarEscala, usePreferencias } from '../estado/preferencias';
+import { LIMITE_DA_PERGUNTA } from '../dados';
 import { FaixaDeTeste } from './FaixaDeTeste';
 
 export interface MolduraProps {
@@ -51,7 +52,7 @@ export function Moldura({
       {rodape ? (
         <div className="sticky bottom-0">
           {rodape.onPerguntar ? (
-            <InputDock destinoAtual={rodape.destino} onPerguntar={rodape.onPerguntar} rotuloCampo={rodape.rotuloCampo} exemplo={rodape.exemplo} />
+            <InputDock destinoAtual={rodape.destino} onPerguntar={rodape.onPerguntar} rotuloCampo={rodape.rotuloCampo} exemplo={rodape.exemplo} limiteDeCaracteres={LIMITE_DA_PERGUNTA} />
           ) : (
             <InputDock destinoAtual={rodape.destino} onPerguntar={() => undefined} mostrarCaixa={false} />
           )}

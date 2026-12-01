@@ -37,6 +37,14 @@ describe('InputDock', () => {
     expect(onPerguntar).toHaveBeenLastCalledWith('Como tomar a losartana?');
   });
 
+  it('com limite, o campo não passa do máximo de caracteres', async () => {
+    const { onPerguntar } = montar({ limiteDeCaracteres: 5 });
+    const campo = screen.getByRole('textbox', { name: 'Sua pergunta' });
+    expect(campo).toHaveAttribute('maxlength', '5');
+    await userEvent.type(campo, 'losartana{Enter}');
+    expect(onPerguntar).toHaveBeenCalledWith('losar');
+  });
+
   it('não pergunta com o campo vazio', async () => {
     const { onPerguntar } = montar();
     await userEvent.type(screen.getByRole('textbox'), '   {Enter}');

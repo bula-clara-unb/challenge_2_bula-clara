@@ -48,7 +48,7 @@ def texto_para_fala(resposta: str) -> str:
     t = resposta.split("Fontes (bula ANVISA):")[0]
     t = re.sub(r"\[\d+\]", "", t)
     t = _EMOJI.sub("", t)
-    t = t.replace("0800-722-6001", "zero oitocentos, sete dois dois, seis zero zero um")
+    t = re.sub(r"0800[ -]?722[ -]?6001", "zero oitocentos, sete dois dois, seis zero zero um", t)
     t = t.replace("192", "cento e noventa e dois").replace("188", "cento e oitenta e oito")
     t = re.sub(r"\s*[()]\s*", ", ", t)
     t = re.sub(r",\s*([,.])", r"\1", t)

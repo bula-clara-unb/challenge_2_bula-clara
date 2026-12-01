@@ -172,7 +172,7 @@ def test_resposta_normal_com_interacao(orq):
     assert len(r.interacoes) == 1 and r.interacoes[0].secao == "precaucoes_interacoes"
     assert [t.numero for t in r.trechos] == list(range(1, len(r.trechos) + 1))
     assert all(b.versao is None for b in r.bulas)
-    assert r.passos[0] == "Identificamos: ibuprofeno e losartana."
+    assert r.passos[0] == "Identificamos: Ibuprofeno e Losartana."
     assert r.passos[-1] == "Conferimos as regras de segurança."
     assert r.aviso_legal == AVISO_LEGAL and r.trace is None
     assert r.avisos == []   # o aviso de interação fica no bloco de interação
@@ -266,8 +266,21 @@ def test_llm_nao_acha_mas_a_interacao_da_bula_aparece(chunks):
     assert r.trechos and r.bulas and r.passos
 
 
+def test_sem_trecho_mas_a_interacao_da_bula_aparece():
+    c = Consulta(pergunta="Posso tomar ibuprofeno com losartana?",
+                 resposta="Não encontrei essa informação na bula dos medicamentos que tenho na base.")
+    c.medicamentos = c.medicamentos_da_pergunta = ["ibuprofeno", "losartana"]
+    c.problemas = ["sem_contexto"]
+    c.interacoes = [{"bula_de": "losartana", "menciona": "ibuprofeno", "secao": "precaucoes_interacoes",
+                     "evidencia": "Anti-inflamatórios podem reduzir o efeito da losartana."}]
+    r = montar_resposta(c)
+    assert r.tipo == "resposta" and len(r.interacoes) == 1
+    c.interacoes = []
+    assert montar_resposta(c).tipo == "sem_resposta"
+
+
 def test_remedio_identificado_com_duvida_vira_aviso_no_app(orq):
     c = orq.consultar("lozartana da tontura?")
     assert c.confianca_identificacao < 0.9   # erro de digitação: a identificação tem dúvida
     r = montar_resposta(c)
-    assert "Entendi que você está falando de: losartana. Se não for isso, me corrija." in r.avisos
+    assert "Entendi que você está falando de: Losartana. Se não for isso, me corrija." in r.avisos

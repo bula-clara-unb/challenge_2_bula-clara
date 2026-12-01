@@ -58,8 +58,11 @@ python -m bula_clara.cli "posso tomar com varfarina?" --foto caixa.jpg
 python -m bula_clara.cli --audio pergunta.ogg --falar              # pergunta falada, resposta em mp3
 python scripts/avaliar_imagens.py                                  # acurácia nas fotos de data/avaliacao/fotos/
 ```
-API da página do remédio: `GET /medicamentos/{nome}` devolve as 9 seções da bula na ordem da RDC 47/2009,
-com a fonte e a data da versão (`data/bulas/metadados.json`, ver `docs/pipeline-ingestao.md`).
+API da página do remédio: `GET /medicamentos/{id}` devolve a ficha do remédio (contrato em `docs/app-web.md`):
+as seções da bula na ordem da RDC 47/2009 e a data da versão da bula no formato `MM/AAAA`
+(`data/bulas/metadados.json`, ver `docs/pipeline-ingestao.md`). O `id` é o nome do remédio na base, em
+minúsculas e sem acento (`losartana`, `drospirenona+etinilestradiol`); fora desse formato a API responde 422.
+A procedência completa (arquivo, origem, data de coleta) fica em `bula_clara.pagina.montar_pagina`.
 Quem já tinha o índice ChromaDB criado antes disso precisa reconstruí-lo (`python -m bula_clara.recuperador`):
 os campos de procedência só entram no índice quando ele é criado, e sem isso `origem` e `data_coleta` vêm
 `null` nos trechos do `/perguntar`.
