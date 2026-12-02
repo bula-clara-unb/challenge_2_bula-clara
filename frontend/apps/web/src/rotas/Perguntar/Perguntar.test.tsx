@@ -24,10 +24,10 @@ describe('Perguntar', () => {
     ]);
   });
 
-  it('sem câmera e microfone até a #24', () => {
+  it('com câmera e microfone na caixa de pergunta (#49)', () => {
     renderizar('/');
-    expect(screen.queryByRole('button', { name: 'Fotografar a caixa' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Perguntar falando' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Fotografar a caixa' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Perguntar falando' })).toBeInTheDocument();
   });
 
   it('o exemplo vai para a API como qualquer pergunta e abre a resposta', async () => {

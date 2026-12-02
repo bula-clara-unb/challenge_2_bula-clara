@@ -22,8 +22,8 @@ describe('Sobre', () => {
     expect(screen.getByText(TEXTOS_DO_SOBRE.oQueE)).toBeInTheDocument();
     expect(screen.getByText(TEXTOS_DO_SOBRE.privacidadeTexto)).toBeInTheDocument();
     expect(screen.getByText('Para aumentar a letra, use o botão A+ no topo. Agora: 100%.')).toBeInTheDocument();
-    // A foto ainda não existe no app (#49): a frase dela fica de fora até lá.
-    expect(screen.queryByText(/foto/i)).not.toBeInTheDocument();
+    // Com a foto no app (#49), a privacidade conta que ela só serve para ler o nome.
+    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('A foto da caixa é usada só para ler o nome.');
   });
 
   it('os contatos de emergência vêm do /saude, na ordem e com o 0800 formatado', async () => {

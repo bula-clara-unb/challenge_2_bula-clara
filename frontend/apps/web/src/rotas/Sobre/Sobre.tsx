@@ -20,7 +20,7 @@ export const TEXTOS_DO_SOBRE = {
   aumentarLetra: (escala: number) => `Para aumentar a letra, use o botão A+ no topo. Agora: ${escala}%.`,
   privacidade: 'Sua privacidade',
   privacidadeTexto:
-    'Não pedimos login. Suas perguntas e respostas não são guardadas. A voz da resposta é gerada no próprio aparelho.',
+    'Não pedimos login. Suas perguntas e respostas não são guardadas. A foto da caixa é usada só para ler o nome. A voz da resposta é gerada no próprio aparelho.',
   emergencia: 'Em caso de emergência',
 } as const;
 

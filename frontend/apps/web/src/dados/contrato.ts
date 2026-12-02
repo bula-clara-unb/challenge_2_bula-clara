@@ -114,6 +114,17 @@ export const esquemaFicha = z.strictObject({
 
 export const esquemaRemedioDaBase = z.strictObject({ id: z.string(), nome: z.string() });
 
+/** POST /ler-caixa (#24): só a leitura da foto. `medicamento` é null quando nada foi reconhecido. */
+export const esquemaLeituraDaCaixa = z.strictObject({
+  medicamento: z.nullable(esquemaRemedioDaBase),
+  candidatos: z.array(esquemaRemedioDaBase),
+  concentracoes: z.array(z.string()),
+  mensagem: z.string(),
+});
+
+/** POST /transcrever (#24): só o texto entendido do áudio. */
+export const esquemaTranscricao = z.strictObject({ texto: z.string(), duracao_s: z.number() });
+
 export type Saude = z.infer<typeof esquemaSaude>;
 export type Resposta = z.infer<typeof esquemaResposta>;
 export type RespostaNormal = z.infer<typeof esquemaNormal>;
@@ -123,6 +134,8 @@ export type RespostaSemResposta = z.infer<typeof esquemaSemResposta>;
 export type Interacao = z.infer<typeof esquemaInteracao>;
 export type Ficha = z.infer<typeof esquemaFicha>;
 export type RemedioDaBase = z.infer<typeof esquemaRemedioDaBase>;
+export type LeituraDaCaixa = z.infer<typeof esquemaLeituraDaCaixa>;
+export type Transcricao = z.infer<typeof esquemaTranscricao>;
 
 /** O mesmo max_length da pergunta no contrato da API (bula_clara/contrato.py). */
 export const LIMITE_DA_PERGUNTA = 500;

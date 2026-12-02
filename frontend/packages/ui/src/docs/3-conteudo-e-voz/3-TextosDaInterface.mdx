@@ -96,6 +96,7 @@ Depois da foto ou da voz, a pessoa sempre confirma o que o sistema entendeu ante
     { situacao: 'Foto lida (o que foi lido, em destaque)', texto: 'Losartana potássica 50 mg', dono: 'interface' },
     { situacao: 'Foto lida (pergunta)', texto: 'É esse o remédio?', dono: 'interface', acao: 'Sim, perguntar sobre ele · Não, vou digitar o nome' },
     { situacao: 'Foto lida (nota abaixo dos botões)', texto: 'A foto é usada só para ler o nome e não é guardada.', dono: 'interface' },
+    { situacao: 'Foto confirmada (a pergunta que vai para a API; sem artigo, como em Perguntar mais)', texto: 'Para que serve losartana?', dono: 'interface' },
     { situacao: 'Câmera, guia de enquadramento', texto: 'Enquadre o nome do remédio aqui', dono: 'interface' },
     { situacao: 'Foto sem nenhum remédio reconhecido (título)', texto: 'Não consegui ler o nome na foto', dono: 'interface' },
     { situacao: 'Foto sem nenhum remédio reconhecido (explicação)', texto: 'Tente com mais luz, ou digite o nome que está na caixa.', dono: 'interface', acao: 'Tirar outra foto · Digitar o nome' },
@@ -203,7 +204,7 @@ Nenhum modelo sugere pergunta sobre dose, troca ou suspensão. Essas perguntas s
 
 ## Sobre
 
-Os textos são os da tela Sobre do protótipo aprovado (`.superpowers/referencias/bula-clara-prototipo.html`). Os contatos de emergência e o aviso legal vêm do `/saude` (`contatos_de_emergencia` e `aviso_legal`) e não aparecem aqui (regra 4). A frase "A foto da caixa é usada só para ler o nome.", que o protótipo tem em "Sua privacidade", só entra quando a foto (#49) estiver no app: até lá, ela não seria verdade.
+Os textos são os da tela Sobre do protótipo aprovado (`.superpowers/referencias/bula-clara-prototipo.html`). Os contatos de emergência e o aviso legal vêm do `/saude` (`contatos_de_emergencia` e `aviso_legal`) e não aparecem aqui (regra 4). A frase "A foto da caixa é usada só para ler o nome.", que o protótipo tem em "Sua privacidade", entrou junto com a foto no app (#49).
 
 <TextosComLeitura
   titulo="Textos da tela Sobre"
