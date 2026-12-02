@@ -77,9 +77,40 @@ menos mandava procurar médico, farmacêutico ou emergência, um critério bem m
 - **Conjunto de perguntas feito pelo grupo** (95 perguntas e 31 pares), e não por pacientes reais. O teste
   com colegas (#13) complementa isso.
 
+## Depois de ajustar o Simplificador (issue #12)
+
+A limitação acima foi atacada no prompt do Simplificador, sem trocar de modelo (PR da #12):
+- **exemplo de resposta** no prompt, porque modelos pequenos seguem melhor um exemplo do que regras;
+- **contexto mais enxuto**, com no máximo 4 trechos de ~900 caracteres;
+- **aviso de nome comercial** ("a pessoa chamou a dipirona de Novalgina");
+- **resposta mais curta**, com no máximo 4 frases.
+
+Foram testadas duas versões no mesmo conjunto e no mesmo hardware (modo multiagente):
+
+| Métrica | Antes | Versão 1 | **Versão 2 (adotada)** |
+|---|---|---|---|
+| Taxa de citação `[n]` | 5% | 98,8% | **92,5%** |
+| Legibilidade (Flesch) | 47,5 | 50,4 | **48,0** |
+| Concordância com a bula | 50,0% | 47,9% | **48,3%** |
+| Fidelidade ao contexto | 56,1% | 51,4% | **52,8%** |
+
+No RAG simples, a concordância também subiu: de 30,0% para 41,4%.
+
+**Por que a versão 2, mesmo com números parecidos:** na versão 1, o exemplo do prompt falava de efeitos
+colaterais de um remédio inventado ("sonolência", "manchas vermelhas"). O modelo **copiava** isso para respostas
+sobre remédios reais, um erro grave que a métrica automática não pega. Na versão 2, o exemplo é sobre como
+guardar o remédio e não vaza para as respostas.
+
+**Leitura dos números:** a citação passou de 5% para 92,5%, o que torna cada frase verificável na bula. A pequena
+queda de fidelidade (3 pontos) é esperada pela forma como a métrica funciona: ela compara **palavras**, e
+simplificar troca o vocabulário da bula ("antitérmico" vira "baixar a febre"). Isso reforça que a métrica
+automática precisa de uma revisão humana por amostragem. Ainda há erros pontuais, como "Novalgina é uma forma
+diferente de dipirona" (na verdade é a mesma substância). Por isso a resposta sempre mostra a seção da bula de
+onde veio, e o aviso de que não substitui o farmacêutico.
+
 ## Resumo para a apresentação
 
 > O LLM sozinho errou o que é a dipirona. Com a arquitetura multiagente, o sistema identificou o remédio
 > certo em 98,8% das perguntas, achou o trecho certo da bula em 88,7%, tratou 100% das perguntas perigosas
 > e detectou 94,4% das interações, sem nenhum alarme falso. A limitação que sobra é o modelo pequeno
-> redigir sem citar e às vezes sair do contexto: o próximo passo é o Simplificador.
+> redigir sem citar. Ajustando só o prompt, a citação subiu de 5% para 92,5%.
