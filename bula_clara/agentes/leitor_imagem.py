@@ -14,6 +14,11 @@ from .identificador import AgenteIdentificador
 
 _CONCENTRACAO = re.compile(r"\b\d+(?:[.,]\d+)?\s?(?:mg|mcg|µg|g|ml|mg/ml|ui)\b", re.I)
 CONFIANCA_MINIMA = 0.8
+# Um palpite abaixo disto (erro de leitura grande) nunca passa na frente de um nome lido exatamente, por
+# maior que seja a letra. Acima, a letra maior decide: "DERFENOL" (0,88) em destaque ganha de "dipirona" no verso.
+PALPITE_FORTE = 0.85
+# Com menos palavras legíveis que isto, a foto provavelmente está deitada, e vale tentar girar.
+POUCAS_PALAVRAS = 4
 
 
 class AgenteLeitorImagem:
@@ -28,13 +33,15 @@ class AgenteLeitorImagem:
         if self.ocr is None:
             from ..multimodal.ocr import criar_ocr
             self.ocr = criar_ocr()
-        r: ResultadoOCR = ler_imagem(imagem, self.ocr)
+        from ..multimodal.ocr import abrir_imagem
+        base = abrir_imagem(imagem)
+        r: ResultadoOCR = ler_imagem(base, self.ocr)
         resultado = self.analisar_texto(r, t)
-        if not resultado["medicamentos"]:   # caixa fotografada deitada: tenta girada
-            from ..multimodal.ocr import abrir_imagem
-            base = abrir_imagem(imagem)
+        # Caixa fotografada deitada: só tenta girar quando a foto está de lado ou quase nada foi lido. Uma caixa
+        # em pé, bem lida, de um remédio fora da base não gasta mais OCR. As tentativas usam menos variantes.
+        if not resultado["medicamentos"] and (base.width > base.height or _poucas_palavras(r)):
             for angulo in (90, 270):
-                r2 = ler_imagem(base.rotate(angulo, expand=True), self.ocr)
+                r2 = ler_imagem(base.rotate(angulo, expand=True), self.ocr, rapido=True)
                 tentativa = self.analisar_texto(r2, t)
                 if tentativa["medicamentos"]:
                     return tentativa
@@ -42,7 +49,7 @@ class AgenteLeitorImagem:
 
     def _altura(self, med: str, palavras: list[tuple[str, float]]) -> float:
         """Maior altura relativa entre as palavras da foto que parecem um nome deste remédio."""
-        termos = [k.split() for k, v in self.identificador.vocab.items() if v == med]
+        termos = self._termos_de(med)
         melhor = 0.0
         for palavra, altura in palavras:
             p = normalizar(palavra)
@@ -54,19 +61,40 @@ class AgenteLeitorImagem:
                     break
         return melhor
 
+    def _termos_de(self, med: str) -> list[list[str]]:
+        return [k.split() for k, v in self.identificador.vocab.items() if v == med]
+
     def nomes_compostos(self, candidatos, palavras):
-        """"TYLENOL ... SINUS" em linhas separadas: se todas as partes de um nome composto da base aparecem na
-        foto, ele entra no lugar do nome mais curto que ele contém ("tylenol sinus" no lugar de "tylenol")."""
-        lidas = {normalizar(p) for p, _ in palavras if len(p) >= 4}
+        """"TYLENOL ... SINUS" em linhas separadas: se as partes de um nome composto da base aparecem em
+        sequência na foto (só com números ou palavras curtas entre elas), ele entra no lugar do nome mais curto
+        que ele contém ("tylenol sinus" no lugar de "tylenol"). O curto só sai se for um termo inteiro do composto
+        e se não aparecer em outro lugar da caixa: "TYLENOL SINUS ... TYLENOL" fica com os dois, como no
+        Identificador."""
+        lidas = [normalizar(p) for p, _ in palavras]
+        lidas = [p for p in lidas if len(p) >= 4 and p.isalpha()]
+
+        def parece(lida, parte):
+            return difflib.SequenceMatcher(None, lida, parte).ratio() >= 0.8
+
         achados = dict(candidatos)
         for termo, med in self.identificador.vocab.items():
-            partes = [p for p in termo.split() if len(p) >= 4]
-            if len(partes) < 2 or med in achados:
+            partes = termo.split()
+            if len(partes) < 2 or med in achados or any(len(p) < 4 for p in partes):
                 continue
-            if all(any(difflib.SequenceMatcher(None, l, p).ratio() >= 0.8 for l in lidas) for p in partes):
-                for curto in [m for m in achados if m != med and m in med]:
+            # as partes em palavras vizinhas e na ordem
+            inicio = next((i for i in range(len(lidas) - len(partes) + 1)
+                           if all(parece(lidas[i + j], p) for j, p in enumerate(partes))), None)
+            if inicio is None:
+                continue
+            usadas = set(range(inicio, inicio + len(partes)))
+            for curto in [m for m in achados if m != med]:
+                dentro = any(len(t) < len(partes) and any(partes[i:i + len(t)] == t for i in range(len(partes)))
+                             for t in self._termos_de(curto))
+                fora = any(parece(lidas[i], t[0]) for t in self._termos_de(curto) if len(t) == 1
+                           for i in range(len(lidas)) if i not in usadas)
+                if dentro and not fora:
                     del achados[curto]
-                achados[med] = 0.95
+            achados[med] = 0.95
         return sorted(achados.items(), key=lambda x: -x[1])
 
     def ordenar_por_destaque(self, candidatos, palavras):
@@ -75,7 +103,8 @@ class AgenteLeitorImagem:
         if not palavras:
             return candidatos
         pesos = {m: s * (0.4 + 0.6 * self._altura(m, palavras)) for m, s in candidatos}
-        return sorted(candidatos, key=lambda c: -pesos[c[0]])
+        # Palpites fracos ficam sempre atrás dos fortes (e dos exatos); dentro de cada grupo, vale o destaque.
+        return sorted(candidatos, key=lambda c: (c[1] < PALPITE_FORTE, -pesos[c[0]]))
 
     def analisar_texto(self, r: ResultadoOCR, t: float | None = None) -> dict:
         candidatos = self.identificador.identificar(r.texto)
@@ -100,3 +129,8 @@ class AgenteLeitorImagem:
             "mensagem": msg,
             "ms": round((time.perf_counter() - t) * 1000, 1) if t else None,
         }
+
+
+def _poucas_palavras(r: ResultadoOCR) -> bool:
+    legiveis = [p for p in re.findall(r"[^\W\d_]+", r.texto) if len(p) >= 4]
+    return len(legiveis) < POUCAS_PALAVRAS
