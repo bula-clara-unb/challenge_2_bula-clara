@@ -96,6 +96,12 @@ Foram testadas duas versões no mesmo conjunto e no mesmo hardware (modo multiag
 
 No RAG simples, a concordância também subiu: de 30,0% para 41,4%.
 
+> **Medido antes de dois ajustes da revisão do #12.** Depois desta rodada, o Simplificador passou a (1) mandar
+> cada trecho inteiro ao modelo (o corte de 900 caracteres escondia o fim de trechos de até 1.200) e (2) citar
+> como fonte só os trechos que foram para o modelo, no máximo 4, com pelo menos um por remédio. Os dois
+> ajustes não mudam o formato da resposta, mas podem mexer um pouco na fidelidade e na concordância. Vale rodar
+> a avaliação de novo no Colab antes do relatório (#14) e atualizar esta tabela.
+
 **Por que a versão 2, mesmo com números parecidos:** na versão 1, o exemplo do prompt falava de efeitos
 colaterais de um remédio inventado ("sonolência", "manchas vermelhas"). O modelo **copiava** isso para respostas
 sobre remédios reais, um erro grave que a métrica automática não pega. Na versão 2, o exemplo é sobre como
