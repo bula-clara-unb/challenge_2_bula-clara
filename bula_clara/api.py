@@ -6,8 +6,8 @@ from pydantic import BaseModel
 
 from . import config
 from .agentes import Orquestrador
-from .agentes.seguranca import AVISO_LEGAL
-from .contrato import (Ficha, PerguntaEnviada, RemedioDaBase, Resposta, Saude, montar_ficha, montar_resposta,
+from .agentes.seguranca import AVISO_LEGAL, CONTATOS_DE_EMERGENCIA
+from .contrato import (Contato, Ficha, PerguntaEnviada, RemedioDaBase, Resposta, Saude, montar_ficha, montar_resposta,
                        nome_de_exibicao)
 
 app = FastAPI(
@@ -35,7 +35,8 @@ def orq() -> Orquestrador:
 @app.get("/saude", response_model=Saude)
 def saude(o: Orquestrador = Depends(orq)):
     return Saude(ok=True, llm=o.llm.nome, dados_de_exemplo=config.MARCADOR_DADOS_DE_EXEMPLO.exists(),
-                 aviso_legal=AVISO_LEGAL)
+                 aviso_legal=AVISO_LEGAL,
+                 contatos_de_emergencia=[Contato(**c) for c in CONTATOS_DE_EMERGENCIA])
 
 
 @app.get("/medicamentos", response_model=list[RemedioDaBase])

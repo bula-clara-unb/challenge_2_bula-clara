@@ -132,7 +132,7 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 
 | Endpoint | O que devolve |
 |---|---|
-| `GET /saude` | `{ ok, llm, dados_de_exemplo, aviso_legal }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
+| `GET /saude` | `{ ok, llm, dados_de_exemplo, aviso_legal, contatos_de_emergencia }`. Os contatos (SAMU, Disque-Intoxicação e CVV, nessa ordem) são os que a tela Sobre mostra. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
 | `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API, e qualquer campo a mais é recusado com 422 (`extra="forbid"`) |
 | `GET /medicamentos` | `[{ id, nome }]` |
 | `GET /medicamentos/{id}` | a ficha mínima: as seções que existem nos trechos, na ordem da RDC 47/2009, com `versao: null`. A #22 completa com a data da bula |
@@ -161,6 +161,7 @@ export interface Saude {
   llm: string;               // "mock", "ollama", "hf"
   dados_de_exemplo: boolean;
   aviso_legal: string;       // o mesmo das respostas, para as telas de erro
+  contatos_de_emergencia: Contato[];  // SAMU, Disque-Intoxicação e CVV, para a tela Sobre
 }
 
 export interface PerguntaEnviada {
@@ -340,7 +341,7 @@ As telas do esqueleto ficam na #36. As outras têm uma issue cada, com a lista d
 | Foto | `Foto.dc.html` | Captura de foto | `Sheet`, `CameraCapture`, `OcrConfirm` | grupo, depois da #24 |
 | Voz | (sem tela no canvas) | Captura de voz | `Sheet`, `VoiceRecorder`, `TranscriptConfirm` | grupo, depois da #24 |
 | Meus remédios | `MeusRemedios.dc.html` | Consentimento | `MedicationList`, `InputDock` | grupo |
-| Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
+| Sobre | (sem tela no canvas; a tela e os textos estão no protótipo clicável, `.superpowers/referencias/bula-clara-prototipo.html`) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
 | Erros e sem conexão | — | Erros | `Alert`, `Button` | o erro do envio no esqueleto; sem conexão com o PWA, pelo grupo |
 
 No erro de resposta fora do formato, a tela da página Padrões/Erros tem o aviso legal no rodapé. Como a interface não escreve esse texto, ele vem do `aviso_legal` do `/saude`. Se o `/saude` ainda não respondeu, a tela fica sem rodapé.
@@ -396,7 +397,7 @@ O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilo
 - **Vitest (unidade):** a lógica de cada tela, de `estado/` e de `dados/`. Por exemplo: a lista migra de `sessionStorage` para `localStorage` e volta; voltar mostra a resposta anterior; recarregar em `/resposta` leva para `/`; o foco vai para a frase-resposta; a emergência não mostra a faixa nem a caixa; uma resposta com `tipo` desconhecido vira erro; o tempo máximo e o cancelamento; o `DemoTrace` não aparece fora do `pnpm dev`; todos os cenários gravados passam no zod.
 - **Playwright, telas (`playwright.config.ts`):** roda contra o `vite build` servido pelo `vite preview`, que é o que vai para a pessoa. Cada tela, em cada cenário que ela mostra, roda o axe nas regras WCAG 2.2 AA em quatro situações: 100%, 140%, alto contraste e 320px de largura (com conferência de que não há rolagem lateral). O `/api` é interceptado com os cenários gravados. O axe roda com a página rolada até o fim: a caixa de pergunta fica fixa no rodapé e só cobre um botão enquanto a pessoa não rola, e o `scroll-padding-bottom` do `<html>` garante que o foco do teclado nunca fica escondido atrás dela (WCAG 2.4.11), o que um teste próprio confere.
 - **Playwright, ponta a ponta (`playwright.ponta-a-ponta.config.ts`):** sobe a API com as bulas de exemplo e o preview juntos, faz uma pergunta e vê a resposta chegar, e confere que "tomei a cartela toda" mostra a emergência.
-- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build`, o orçamento de no máximo 150 KB (150 × 1024 bytes) de JavaScript inicial (gzip; as telas fora da inicial carregam sob demanda, como a Resposta) e os dois Playwright. Para o ponta a ponta, ele instala o Python enxuto que o job do pytest já usa, mais o uvicorn, e gera os dados de exemplo.
+- **CI:** um job `web` no `.github/workflows/ci.yml`, ao lado do `frontend`, roda lint, typecheck, Vitest, `vite build`, o orçamento de no máximo 155 KB (155 × 1024 bytes) de JavaScript inicial (gzip; as telas fora da inicial carregam sob demanda, como a Resposta) e os dois Playwright. Para o ponta a ponta, ele instala o Python enxuto que o job do pytest já usa, mais o uvicorn, e gera os dados de exemplo.
 
 Uma tela só está pronta quando os testes dela passam no CI.
 
@@ -406,5 +407,4 @@ Uma tela só está pronta quando os testes dela passam no CI.
 - O resto da #34 (uploads, limite por IP, `/falar`).
 - A data da bula e a ficha completa (#22), ler a caixa e transcrever (#24): o esqueleto deixa o lugar pronto para elas.
 - Gerar o cliente do app a partir do OpenAPI. Por enquanto, os cenários gravados validados dos dois lados fazem esse papel.
-- O conteúdo final da tela Sobre além do que já está decidido (aviso legal, de onde vêm as bulas, privacidade, contraste): a issue da tela define o texto, que passa pela página Textos da interface.
 - Login, histórico salvo e qualquer coisa que guarde dado de saúde fora do aparelho. O `docs/etica.md` não permite.

@@ -23,9 +23,9 @@ describe('Moldura', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
   });
 
-  it('o título da aba é fixo por tela', () => {
+  it('o título da aba é fixo por tela', async () => {
     renderizar('/sobre');
-    expect(document.title).toBe('Bula Clara · Sobre');
+    await waitFor(() => expect(document.title).toBe('Bula Clara · Sobre'));
   });
 
   it('mostra a faixa de teste com o LLM mock', async () => {
@@ -79,15 +79,15 @@ describe('Moldura', () => {
   it('ao trocar de tela, o foco vai para o título', async () => {
     renderizar('/');
     await userEvent.click(screen.getByRole('link', { name: 'Sobre' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sobre' })).toHaveFocus();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sobre o Bula Clara' })).toHaveFocus();
   });
 
   it.each([
     ['/meus-remedios', 'Meus remédios'],
-    ['/sobre', 'Sobre'],
-  ])('%s já existe, só com o título', (caminho, titulo) => {
+    ['/sobre', 'Sobre o Bula Clara'],
+  ])('%s abre com o título', async (caminho, titulo) => {
     renderizar(caminho);
-    expect(screen.getByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
   });
 
   it('rota desconhecida volta ao início', () => {

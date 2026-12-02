@@ -201,6 +201,24 @@ O artigo concorda com o remédio: "a losartana", mas "o ibuprofeno" e "o omepraz
 
 Nenhum modelo sugere pergunta sobre dose, troca ou suspensão. Essas perguntas são bloqueadas pelo backend, e oferecer uma seria mandar a pessoa direto para um bloqueio.
 
+## Sobre
+
+Os textos são os da tela Sobre do protótipo aprovado (`.superpowers/referencias/bula-clara-prototipo.html`). Os contatos de emergência e o aviso legal vêm do `/saude` (`contatos_de_emergencia` e `aviso_legal`) e não aparecem aqui (regra 4). A frase "A foto da caixa é usada só para ler o nome.", que o protótipo tem em "Sua privacidade", só entra quando a foto (#49) estiver no app: até lá, ela não seria verdade.
+
+<TextosComLeitura
+  titulo="Textos da tela Sobre"
+  textos={[
+    { situacao: 'Título', texto: 'Sobre o Bula Clara', dono: 'interface' },
+    { situacao: 'O que é', texto: 'O Bula Clara lê a bula oficial da ANVISA e explica com palavras simples. Ele não receita, não muda dose e não substitui o médico ou o farmacêutico.', dono: 'interface' },
+    { situacao: 'Interruptor de alto contraste (título e explicação)', texto: 'Alto contraste. Texto preto puro e bordas fortes em tudo.', dono: 'interface' },
+    { situacao: 'Tamanho do texto (com o tamanho atual)', texto: 'Para aumentar a letra, use o botão A+ no topo. Agora: 120%.', dono: 'interface' },
+    { situacao: 'Sua privacidade', texto: 'Não pedimos login. Suas perguntas e respostas não são guardadas. A voz da resposta é gerada no próprio aparelho.', dono: 'interface' },
+    { situacao: 'Em caso de emergência (um contato por linha)', texto: 'SAMU: 192. Disque-Intoxicação: 0800 722 6001. CVV: 188.', dono: 'backend' },
+  ]}
+/>
+
+Os títulos das seções são "Acessibilidade", "Sua privacidade" e "Em caso de emergência".
+
 ## Meus remédios e consentimento
 
 O texto de privacidade precisa ser verdadeiro. A lista vai para a API a cada pergunta (`medicamentos_em_uso`), porque é assim que as interações são checadas. Por isso a interface nunca diz que "nada é enviado". O que ela pode dizer, porque é verdade, é que a lista não fica guardada em servidor nenhum.
@@ -214,6 +232,10 @@ O texto de privacidade precisa ser verdadeiro. A lista vai para a API a cada per
     { situacao: 'Botão (variante perigo)', texto: 'Apagar tudo', dono: 'interface' },
     { situacao: 'Depois de apagar (Toast)', texto: 'Lista apagada deste aparelho.', dono: 'interface' },
     { situacao: 'Botão de remover um remédio (nome acessível)', texto: 'Remover losartana', dono: 'interface' },
+    { situacao: 'Lista no limite da API (20 remédios), acima da busca', texto: 'A lista já tem 20 remédios, o máximo. Tire um para pôr outro.', dono: 'interface' },
+    { situacao: 'Busca sem opção com a lista cheia', texto: 'A lista já tem 20 remédios, o máximo. Tire um para pôr outro.', dono: 'interface' },
+    { situacao: 'Busca enquanto os remédios da base carregam', texto: 'Carregando os remédios…', dono: 'interface' },
+    { situacao: 'Busca com a API fora do ar (o aviso "API fora do ar", com "Tentar de novo", aparece acima)', texto: 'Não consegui carregar os remédios agora.', dono: 'interface' },
   ]}
 />
 
