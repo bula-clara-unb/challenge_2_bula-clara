@@ -1,4 +1,5 @@
 """Prompts usados pelo LLM. O mesmo SISTEMA é usado no fine-tuning, para o modelo aprender este formato."""
+from .ingestao import TAM_MAX
 
 SISTEMA = (
     "Você é o Bula Clara, um assistente que explica bulas de medicamentos em linguagem simples, "
@@ -21,7 +22,9 @@ SISTEMA_SEM_RAG = (
 # Modelos pequenos (1.5B) seguem melhor um EXEMPLO do que uma lista de regras (#12). O exemplo usa um
 # remédio inventado, para o modelo copiar o FORMATO (frases curtas terminadas em [n]) e não o conteúdo.
 MAX_TRECHOS_NO_PROMPT = 4
-MAX_CARACTERES_POR_TRECHO = 900
+# O mesmo tamanho máximo do trecho na ingestão: cortar menos que isso escondia do modelo o fim de
+# trechos que a resposta cita como fonte, e ele dizia "Não encontrei" com a informação no contexto.
+MAX_CARACTERES_POR_TRECHO = TAM_MAX
 INSTRUCAO_FINAL = ("Responda em português, em no máximo 4 frases curtas, com palavras simples. "
                    "Use só o CONTEXTO desta pergunta (o exemplo anterior serve só para mostrar o formato). "
                    "Termine cada frase com o número do trecho usado, como [1]. Use colchetes só com números.")
@@ -46,6 +49,24 @@ def _cortar(texto: str, limite: int = MAX_CARACTERES_POR_TRECHO) -> str:
     return texto[: corte + 1 if corte > limite // 2 else limite] + " (...)"
 
 
+def escolher_trechos(trechos: list[dict], maximo: int = MAX_TRECHOS_NO_PROMPT) -> list[dict]:
+    """Os trechos que vão para o modelo, na ordem original. Primeiro o melhor de cada remédio, depois o
+    resto, até o máximo: com vários remédios na pergunta, nenhum fica sem a sua bula no contexto."""
+    if len(trechos) <= maximo:
+        return list(trechos)
+    escolhidos, vistos = [], set()
+    for i, t in enumerate(trechos):
+        if t["medicamento"] not in vistos and len(escolhidos) < maximo:
+            vistos.add(t["medicamento"])
+            escolhidos.append(i)
+    for i in range(len(trechos)):
+        if len(escolhidos) >= maximo:
+            break
+        if i not in escolhidos:
+            escolhidos.append(i)
+    return [trechos[i] for i in sorted(escolhidos)]
+
+
 def montar_contexto(trechos: list[dict]) -> str:
     linhas = []
     for i, t in enumerate(trechos, 1):
@@ -56,8 +77,9 @@ def montar_contexto(trechos: list[dict]) -> str:
 
 def prompt_rag(pergunta: str, trechos: list[dict], extra: str = "", notas: str = "",
                exemplo: bool = True) -> list[dict]:
-    """Os trechos vão na mesma ordem de c.trechos (só os primeiros), então o [n] do modelo bate com a
-    lista de Fontes montada pelo código. exemplo=False tira o exemplo (few-shot): é o formato do dataset de
+    """Os trechos vão na mesma ordem de c.trechos, então o [n] do modelo bate com a lista de Fontes montada
+    pelo código. Quem chama passa no máximo MAX_TRECHOS_NO_PROMPT (escolher_trechos) e guarda os mesmos
+    em c.trechos, para a lista de Fontes não citar trecho que o modelo não leu. exemplo=False tira o exemplo (few-shot): é o formato do dataset de
     fine-tuning, em que o próprio modelo aprende o formato."""
     conteudo = f"CONTEXTO:\n{montar_contexto(trechos[:MAX_TRECHOS_NO_PROMPT])}\n"
     if notas:
