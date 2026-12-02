@@ -1,7 +1,7 @@
 import { Camera, ChatCircleText, Info, Microphone, PaperPlaneRight, Pill, type Icon } from '@phosphor-icons/react';
 import { useState, type FormEvent } from 'react';
 import { Link as AriaLink, Input, Label, TextField as AriaTextField } from 'react-aria-components';
-import { classesDaEntrada } from '../Campo/partes';
+import { classesDaEntrada } from '../Campo/classes';
 import { IconButton } from '../IconButton';
 
 export type DestinoPrincipal = 'perguntar' | 'remedios' | 'sobre';

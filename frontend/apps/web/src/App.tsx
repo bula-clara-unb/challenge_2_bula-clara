@@ -4,12 +4,14 @@ import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { Navigate, Outlet, useHref, useLocation, useNavigate, type RouteObject } from 'react-router';
 import { cancelarPerguntaEmAndamento } from './estado/respostas';
 import { focarTituloPrincipal, marcarNavegacaoNoApp } from './moldura/foco';
-import { MeusRemedios } from './rotas/MeusRemedios/MeusRemedios';
 import { Perguntar } from './rotas/Perguntar/Perguntar';
 
 // A Resposta usa muitos componentes do design system: carrega só quando precisa, para o JavaScript
 // inicial caber no orçamento (docs/app-web.md). O foco ao chegar fica com a própria tela.
 const Resposta = lazy(() => import('./rotas/Resposta/Resposta').then((m) => ({ default: m.Resposta })));
+// Meus remédios (busca e consentimento) também carrega sob demanda; o foco ao abrir fica com a tela
+// (moldura/focoSobDemanda.ts).
+const MeusRemedios = lazy(() => import('./rotas/MeusRemedios/MeusRemedios'));
 // Sobre também carrega sob demanda (Switch e textos); o foco ao abrir fica com a tela (moldura/focoSobDemanda.ts).
 const Sobre = lazy(() => import('./rotas/Sobre/Sobre'));
 
@@ -64,7 +66,14 @@ export const rotas: RouteObject[] = [
           </Suspense>
         ),
       },
-      { path: 'meus-remedios', element: <MeusRemedios /> },
+      {
+        path: 'meus-remedios',
+        element: (
+          <Suspense fallback={null}>
+            <MeusRemedios />
+          </Suspense>
+        ),
+      },
       {
         path: 'sobre',
         element: (

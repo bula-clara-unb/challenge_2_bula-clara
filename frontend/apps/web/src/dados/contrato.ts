@@ -1,6 +1,6 @@
 // O contrato com a API (docs/app-web.md, seção Contrato). Os mesmos campos de bula_clara/contrato.py.
 // Os cenários gravados em e2e/cenarios passam por aqui e pelo Pydantic: se um lado mudar, o CI quebra.
-// zod/mini: a mesma validação, com bem menos JavaScript (o app tem 150 KB de orçamento inicial).
+// zod/mini: a mesma validação, com bem menos JavaScript (o app tem 155 KB de orçamento inicial).
 import { z } from 'zod/mini';
 
 /** Campo que o backend manda como null quando não tem: vira undefined, como na spec. */
