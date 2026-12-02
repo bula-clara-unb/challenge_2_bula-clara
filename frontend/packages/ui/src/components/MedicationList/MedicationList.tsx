@@ -26,6 +26,9 @@ export interface MedicationListProps {
   onLembrarChange: (ligado: boolean) => void;
   /** Apaga a lista. O componente confirma com o Toast "Lista apagada deste aparelho.". */
   onApagarTudo: () => void;
+  /** O que a busca diz quando não há opção. Padrão: "Não achei esse remédio…". O app troca enquanto a base
+   *  carrega, quando ela não veio ou quando a lista está cheia, para não culpar o nome que a pessoa digitou. */
+  textoSemResultado?: string;
 }
 
 /** Os textos do consentimento, exatamente os das telas aprovadas. */
@@ -48,6 +51,7 @@ export function MedicationList({
   lembrar,
   onLembrarChange,
   onApagarTudo,
+  textoSemResultado = 'Não achei esse remédio. Confira o nome na caixa.',
 }: MedicationListProps) {
   // Trocar a chave remonta a busca vazia e fechada depois de adicionar. Limpar o texto com a busca
   // em foco faria a lista de opções abrir de novo, com a base inteira.
@@ -99,7 +103,7 @@ export function MedicationList({
         rotulo="Adicionar remédio"
         exemplo="ex.: metformina"
         opcoes={disponiveis}
-        textoSemResultado="Não achei esse remédio. Confira o nome na caixa."
+        textoSemResultado={textoSemResultado}
         selectedKey={null}
         onSelectionChange={adicionar}
       />

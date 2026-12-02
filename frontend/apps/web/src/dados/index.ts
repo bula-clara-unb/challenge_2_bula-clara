@@ -1,9 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { z } from 'zod/mini';
 import { pedir, TEMPO_MAXIMO } from './cliente';
 import {
   esquemaFicha,
-  esquemaRemedioDaBase,
   esquemaResposta,
   esquemaSaude,
   type PerguntaEnviada,
@@ -29,9 +27,8 @@ export function buscarFicha(id: string, sinal?: AbortSignal) {
   return pedir(`/medicamentos/${encodeURIComponent(id)}`, esquemaFicha, { sinal });
 }
 
-export function listarRemedios(sinal?: AbortSignal) {
-  return pedir('/medicamentos', z.array(esquemaRemedioDaBase), { sinal });
-}
+// listarRemedios fica em ./remedios e é importado direto de lá: só a tela Meus remédios usa, e ela carrega
+// sob demanda. Reexportar aqui o levaria para o JavaScript inicial.
 
 /** A saúde da API, usada pela faixa de teste e pelo aviso legal das telas de erro. */
 export function useSaude() {

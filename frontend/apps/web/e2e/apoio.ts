@@ -14,9 +14,19 @@ export interface Api {
   saude?: string;
 }
 
+/** Os remédios de `GET /medicamentos` nos testes de tela: os quatro das bulas de exemplo. */
+export const REMEDIOS_DA_BASE = [
+  { id: 'ibuprofeno', nome: 'Ibuprofeno' },
+  { id: 'losartana', nome: 'Losartana' },
+  { id: 'paracetamol', nome: 'Paracetamol' },
+  { id: 'varfarina', nome: 'Varfarina' },
+];
+
 /** Intercepta o /api com os cenários gravados. Nenhum teste de tela fala com a API de verdade. */
 export async function usarApi(page: Page, { perguntar, saude = 'saude' }: Api = {}) {
   await page.route('**/api/saude', (rota) => rota.fulfill({ json: cenario(saude) }));
+  // A lista da base, para a busca de Meus remédios. Só a lista: a ficha (/medicamentos/{id}) não entra aqui.
+  await page.route('**/api/medicamentos', (rota) => rota.fulfill({ json: REMEDIOS_DA_BASE }));
   await page.route('**/api/perguntar', async (rota) => {
     if (typeof perguntar === 'function') return perguntar(rota);
     if (perguntar) return rota.fulfill({ json: cenario(perguntar) });
