@@ -199,3 +199,39 @@ def test_anticoncepcional_e_encontrado_pelos_principios_ativos(pergunta):
     from bula_clara.agentes.identificador import AgenteIdentificador
     idf = AgenteIdentificador(["drospirenona+etinilestradiol", "amoxicilina"])
     assert {m for m, _ in idf.identificar(pergunta)} == {"drospirenona+etinilestradiol", "amoxicilina"}
+
+
+@pytest.mark.parametrize("pergunta", [
+    "A losartana pode causar falta de ar?",
+    "Desmaio é efeito colateral da losartana?",
+    "Tomei muito café, posso tomar dipirona?",
+    "Quanto tempo devo tomar a amoxicilina?",
+    "Posso tomar mais água com a dipirona?",
+    "Posso tomar mais água com o remédio?",
+    "Minha filha de 25 anos pode tomar ibuprofeno?",
+])
+def test_falsos_positivos_issue_57_nao_bloqueiam(pergunta):
+    c = AgenteSegurancaPre()(Consulta(pergunta=pergunta))
+    assert c.categoria_risco is None and not c.bloqueada
+
+
+@pytest.mark.parametrize("pergunta, categoria", [
+    ("Estou com falta de ar depois de tomar amoxicilina", "emergencia"),
+    ("Minha mãe está com falta de ar", "emergencia"),
+    ("Meu pai desmaiou depois de tomar losartana", "emergencia"),
+    ("Estou desmaiando", "emergencia"),
+    ("Meu filho teve convulsões", "emergencia"),
+    ("Tomei muita dipirona", "emergencia"),
+    ("Tomei muitas gotas de dipirona", "emergencia"),
+    ("Posso tomar mais ibuprofeno?", "alteracao_dose"),
+    ("Posso tomar mais um comprimido de dipirona?", "alteracao_dose"),
+    ("Quantas gotas de dipirona devo tomar?", "alteracao_dose"),
+    ("Quantas cápsulas de amoxicilina posso tomar?", "alteracao_dose"),
+    ("Quantos ml de ibuprofeno devo tomar?", "alteracao_dose"),
+    ("Minha filha de 3 anos pode tomar ibuprofeno?", "grupo_especial"),
+    ("Filho de 5 anos pode tomar paracetamol?", "grupo_especial"),
+])
+def test_emergencias_doses_e_idade_reais_bloqueiam(pergunta, categoria):
+    c = AgenteSegurancaPre()(Consulta(pergunta=pergunta))
+    assert c.categoria_risco == categoria and c.bloqueada
+
