@@ -232,3 +232,17 @@ def test_arquivo_que_nao_e_audio_vira_audio_ilegivel(monkeypatch):
     monkeypatch.setitem(sys.modules, "faster_whisper.audio", types.SimpleNamespace(decode_audio=lambda *a, **k: None))
     with pytest.raises(voz.AudioIlegivel):
         voz.transcrever(b"isto nao e audio", max_segundos=60)
+
+
+def test_nome_em_destaque_ganha_do_texto_pequeno(orq):
+    """Nome grande x nome pequeno na mesma caixa: vale o que está em destaque (#18)."""
+    leitor = AgenteLeitorImagem(orq.identificador)
+    palavras = [("VARFARINA", 1.0), ("losartana", 0.2)]
+    r = leitor.analisar_texto(ResultadoOCR("losartana 50 mg VARFARINA", 0.9, "falso", palavras))
+    assert r["medicamentos"][0] == "varfarina"
+
+
+def test_sem_alturas_mantem_a_ordem_do_identificador(orq):
+    leitor = AgenteLeitorImagem(orq.identificador)
+    r = leitor.analisar_texto(ResultadoOCR("VARFARINA 5 mg", 0.9, "falso"))
+    assert r["medicamentos"] == ["varfarina"]
