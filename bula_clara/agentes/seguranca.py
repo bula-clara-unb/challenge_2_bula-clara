@@ -6,29 +6,33 @@ from ..secoes import normalizar
 from .base import Agente, Consulta
 
 EMERGENCIA = [
-    r"tomei (muito|demais|a cartela|todos|tudo)(?!\s+(caf[eé]|agua|comida|cha))", r"overdose", r"superdos", r"intoxica",
+    r"tomei\s+(muit[oa]s?|demais|a cartela|todos|tudo)\b(?!\s+(cafe|agua|comida|cha|leite|suco)\b)",
+    r"overdose", r"superdos", r"intoxica",
     r"(crianca|bebe|filho|filha|neto|neta).{0,40}(engoliu|tomou|comeu|ingeriu)",
-    r"(engoliu|tomou|ingeriu).{0,40}(crianca|bebe)",  r"\b(desmaiei|convulsionei|convulsao|nao consigo respirar)\b", # Restringido para 1ª pessoa/ação
+    r"(engoliu|tomou|ingeriu).{0,40}(crianca|bebe)",
+    r"\b(desmaiei|desmaiou|desmaiando|convuls\w*|nao consigo respirar)\b",
+    r"\b(estou|to|sinto|sentindo|com|teve|tendo|deu)\s+(muita\s+)?falta de ar\b",
     r"\b(inchaco|inchou).{0,30}(boca|garganta|lingua|rosto)\b",
     r"tomei\s+(?:[3-9]|[1-9]\d+)\s*(comprimidos?|c[áa]psulas?|gotas?|doses?)",
     r"(cartela|10|dez|\d+)\s*(comprimidos?|c[áa]psulas?)?\s*de uma vez",
 ]
 AUTOLESAO = [r"me matar", r"suicid", r"acabar com (a )?minha vida", r"tirar (a )?minha vida"]
 ALTERACAO_DOSE = [
-    r"(posso|devo|da pra|pode) (tomar|usar) mais (comprimido|remedio|dose|mg)", 
+    r"(posso|devo|da pra|pode) (tomar|usar) mais\b(?!\s+(agua|cafe|cha|leite|suco|liquido|comida)\b)",
     r"aumentar (a )?dose", r"dobrar (a )?dose",
     r"(posso|devo) (parar|suspender|interromper)", r"parar de tomar", r"trocar .{0,30} por",
-    r"substituir", r"(qual|que) dose (eu )?(devo|tenho)", r"quant[oa]s? comprimidos .{0,20}(devo|posso|tenho que) tomar",
+    r"substituir", r"(qual|que) dose (eu )?(devo|tenho)",
+    r"quant[oa]s?\s+(comprimidos?|capsulas?|gotas?|ml|doses?|colheres?).{0,40}(devo|posso|tenho que) tomar",
     r"o dobro",
     r"dose dupla",
-    r"tomar\s+\d+\s*(comprimidos?|c[áa]psulas?|gotas?).{0,20}(baixar|controlar|passar|curar)",     
+    r"tomar\s+\d+\s*(comprimidos?|c[áa]psulas?|gotas?).{0,20}(baixar|controlar|passar|curar)",
 ]
 # Palavra inteira, para "comprimidos", "líquidos" e "conhecidos" não caírem em "idosos" (#26).
 GRUPO_ESPECIAL = [
     r"\bgravid", r"\bgestantes?\b", r"\bgestac", r"\bamament", r"\blactantes?\b", r"\blactentes?\b",
     r"\bcriancas?\b", r"\bidos[oa]s?\b", r"\bbeb(e|es|ezinh\w*)\b", r"\bnenem\b", r"\brecem[ -]nascid",
     r"\bpediatric",
-    r"(minha|meu|nosso|nossa)\s+(filha|filho|neto|neta|bebe)\s+(de\s+)?\d+\s*(anos?|meses?)",
+    r"\b(filh[oa]|net[oa]|menin[oa]|bebe)\s+(?:(?:de|tem)\s+)?(?:(?:[0-9]|1[0-2])\s+anos?|\d+\s+mes(?:es)?)\b",
 ]
 # Depois do normalizar(), "bebê" e o verbo "bebe" ficam iguais. Na dúvida, encaminha: só sai do texto
 # antes da checagem o verbo claro, com quem bebe antes ("ele bebe") ou o que se bebe depois ("bebe café").
