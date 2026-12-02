@@ -201,6 +201,24 @@ O artigo concorda com o remédio: "a losartana", mas "o ibuprofeno" e "o omepraz
 
 Nenhum modelo sugere pergunta sobre dose, troca ou suspensão. Essas perguntas são bloqueadas pelo backend, e oferecer uma seria mandar a pessoa direto para um bloqueio.
 
+## Sobre
+
+⚠️ **Proposta, em revisão pelo grupo (#48).** Não há tela no canvas para o Sobre, então o texto foi decidido na issue. O aviso legal no fim da tela vem do `/saude` e não aparece aqui (regra 4). A tela não fala de foto nem de voz: esse texto só entra depois que a #24 estiver na `dev`, descrevendo exatamente o que ela faz.
+
+<TextosComLeitura
+  titulo="Textos da tela Sobre"
+  textos={[
+    { situacao: 'O que é o Bula Clara', texto: 'O Bula Clara explica a bula oficial dos remédios com palavras simples. Ele também avisa quando a bula pede cuidado com dois remédios juntos.', dono: 'interface' },
+    { situacao: 'O que ele não faz', texto: 'Ele não substitui o médico nem o farmacêutico. Ele não diz que dose tomar, não troca remédio e não dá diagnóstico. Na dúvida, fale com o farmacêutico.', dono: 'interface' },
+    { situacao: 'De onde vêm as bulas', texto: 'As bulas vêm do Bulário Eletrônico da ANVISA. São as bulas para o paciente. Cada resposta mostra de qual bula veio e a data dela.', dono: 'interface' },
+    { situacao: 'Privacidade (1)', texto: 'Suas perguntas não ficam guardadas. Nem as respostas.', dono: 'interface' },
+    { situacao: 'Privacidade (2)', texto: 'A lista de remédios vai junto com cada pergunta, mas não fica em nenhum servidor. Ela só fica salva neste aparelho se você ligar "Lembrar neste aparelho".', dono: 'interface' },
+    { situacao: 'Interruptor de alto contraste (título e explicação)', texto: 'Alto contraste. Cores mais fortes, para ler melhor.', dono: 'interface' },
+  ]}
+/>
+
+Os títulos das seções são "O que é o Bula Clara", "O que ele não faz", "De onde vêm as bulas", "Privacidade" e "Leitura".
+
 ## Meus remédios e consentimento
 
 O texto de privacidade precisa ser verdadeiro. A lista vai para a API a cada pergunta (`medicamentos_em_uso`), porque é assim que as interações são checadas. Por isso a interface nunca diz que "nada é enviado". O que ela pode dizer, porque é verdade, é que a lista não fica guardada em servidor nenhum.
