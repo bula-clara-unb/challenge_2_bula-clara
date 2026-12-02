@@ -46,3 +46,8 @@ modelos/
 resultados/*.json
 *.wav
 *.mp3
+
+# Fotos de caixas usadas na avaliação do leitor de imagem (#18): ficam só no computador de quem avalia,
+# porque mostram remédios de uso pessoal/familiar (docs/etica.md)
+data/avaliacao/fotos/*
+!data/avaliacao/fotos/.gitkeep

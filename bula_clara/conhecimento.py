@@ -163,3 +163,6 @@ TERMOS_FRACOS = {"analgésico", "antitérmic", "antagonista", "anti-hipertensiv"
                  "corticoide", "corticosteroide", "corticosteróide", "glicocorticoide", "antidepressiv", "anti-histamínic", "sedativ",
                  "fitoterápic", "contraceptiv", "estrogênio", "vitamina b", "broncodilatador", "anticolinérgic",
                  "opioide", "opióide"}
+
+# Nomes comerciais vistos nas fotos reais de caixas (#18)
+APELIDOS.update({"ibuvix": "ibuprofeno", "cimelide": "nimesulida", "carbolitium": "litio"})
