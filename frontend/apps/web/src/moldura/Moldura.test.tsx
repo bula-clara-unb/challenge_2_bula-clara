@@ -79,12 +79,12 @@ describe('Moldura', () => {
   it('ao trocar de tela, o foco vai para o título', async () => {
     renderizar('/');
     await userEvent.click(screen.getByRole('link', { name: 'Sobre' }));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Sobre' })).toHaveFocus();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Sobre o Bula Clara' })).toHaveFocus();
   });
 
   it.each([
     ['/meus-remedios', 'Meus remédios'],
-    ['/sobre', 'Sobre'],
+    ['/sobre', 'Sobre o Bula Clara'],
   ])('%s abre com o título', async (caminho, titulo) => {
     renderizar(caminho);
     expect(await screen.findByRole('heading', { level: 1, name: titulo })).toBeInTheDocument();
