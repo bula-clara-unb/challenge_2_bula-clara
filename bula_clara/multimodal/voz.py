@@ -22,6 +22,19 @@ def _whisper():
     return WhisperModel(os.getenv("BULA_WHISPER", "small"), device="auto", compute_type="int8")
 
 
+def prompt_inicial() -> str:
+    """Dica de vocabulário para o Whisper: os nomes dos remédios da base. Sem ela, nomes como "paracetamol"
+    viram "parece até mal" (#19). O Whisper só guarda o FIM do prompt (~220 tokens), então os 15 do MVP vão por
+    último. BULA_WHISPER_VOCAB=0 desliga (para comparar)."""
+    base = "Pergunta sobre remédio e bula."
+    if os.getenv("BULA_WHISPER_VOCAB", "1") == "0":
+        return base
+    from .. import config
+    mvp = list(config.MEDICAMENTOS_MVP)
+    outros = sorted({p.stem.replace("_", " ") for p in config.PASTA_PDFS.glob("*.pdf")} - set(mvp))
+    return f"{base} Remédios: {', '.join(outros + mvp)}."
+
+
 class AudioLongoDemais(ValueError):
     """O áudio passa do limite de duração (a API devolve 413)."""
 
@@ -75,7 +88,7 @@ def transcrever(audio, max_segundos: float | None = None) -> dict:
         if max_segundos is not None:
             entrada = _decodificar(entrada, max_segundos)
         segmentos, info = _whisper().transcribe(entrada, language="pt", vad_filter=True,
-                                                initial_prompt="Pergunta sobre remédio e bula.")
+                                                initial_prompt=prompt_inicial())
         segs = list(segmentos)
         texto = " ".join(s.text.strip() for s in segs).strip()
         conf = sum(s.avg_logprob for s in segs) / len(segs) if segs else None
