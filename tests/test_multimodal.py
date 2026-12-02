@@ -115,3 +115,134 @@ def test_fala_le_o_disque_intoxicacao_dos_textos_de_seguranca(regra):
 
 def test_fala_le_o_disque_intoxicacao_com_hifen():
     assert "0800" not in texto_para_fala("Ligue 0800-722-6001.")
+
+
+def test_preprocessar_nunca_amplia_alem_do_limite_de_pixels():
+    from bula_clara.multimodal.ocr import MAX_PIXELS_NO_OCR, preprocessar
+    from PIL import Image
+    estreita = Image.new("RGB", (5000, 5), (255, 255, 255))
+    saida = preprocessar(estreita)
+    assert saida.width * saida.height <= MAX_PIXELS_NO_OCR
+
+
+def test_ocr_criado_uma_vez_so_com_duas_fotos_ao_mesmo_tempo(monkeypatch):
+    import threading
+    import time
+    from bula_clara.agentes.identificador import AgenteIdentificador
+    from bula_clara.agentes.leitor_imagem import AgenteLeitorImagem
+    import bula_clara.multimodal.ocr as ocr
+
+    criados = []
+
+    class Falso:
+        nome = "falso"
+
+        def ler(self, img):
+            return ocr.ResultadoOCR("LOSARTANA", 0.9, "falso")
+
+    def criar():
+        criados.append(1)
+        time.sleep(0.05)
+        return Falso()
+
+    monkeypatch.setattr(ocr, "criar_ocr", criar)
+    leitor = AgenteLeitorImagem(AgenteIdentificador(["losartana"]))
+    from PIL import Image
+    img = Image.new("RGB", (50, 50))
+    ts = [threading.Thread(target=leitor.ler, args=(img,)) for _ in range(2)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert len(criados) == 1
+
+
+def test_falar_com_pyttsx3_um_de_cada_vez(monkeypatch, tmp_path):
+    """O pyttsx3 tem um motor só por processo: duas falas ao mesmo tempo não podem rodar juntas."""
+    import sys
+    import threading
+    import time
+    import types
+    monkeypatch.delenv("BULA_TTS", raising=False)
+    ativos, maximo = [0], [0]
+
+    class Motor:
+        def getProperty(self, _):
+            return []
+
+        def setProperty(self, *_):
+            pass
+
+        def save_to_file(self, texto, caminho):
+            self.caminho = caminho
+
+        def runAndWait(self):
+            ativos[0] += 1
+            maximo[0] = max(maximo[0], ativos[0])
+            time.sleep(0.05)
+            ativos[0] -= 1
+
+    monkeypatch.setitem(sys.modules, "pyttsx3", types.SimpleNamespace(init=lambda: Motor()))
+    from bula_clara.multimodal.voz import falar
+    ts = [threading.Thread(target=falar, args=("oi", tmp_path / f"{i}.wav")) for i in range(3)]
+    [t.start() for t in ts]; [t.join() for t in ts]
+    assert maximo[0] == 1
+
+
+def _av_falso(duracao_us, erro_ao_abrir=False):
+    import types
+
+    class FFmpegError(Exception):
+        pass
+
+    class Arquivo:
+        duration = duracao_us
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def abrir(_):
+        if erro_ao_abrir:
+            raise FFmpegError("Invalid data found when processing input")
+        return Arquivo()
+
+    return types.SimpleNamespace(open=abrir, time_base=1_000_000, error=types.SimpleNamespace(FFmpegError=FFmpegError))
+
+
+def test_audio_longo_e_recusado_pelo_cabecalho_sem_decodificar(monkeypatch):
+    import sys
+    import types
+    from bula_clara.multimodal import voz
+    decodificou = []
+    monkeypatch.setitem(sys.modules, "av", _av_falso(45 * 60 * 1_000_000))
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.ModuleType("faster_whisper"))
+    monkeypatch.setitem(sys.modules, "faster_whisper.audio",
+                        types.SimpleNamespace(decode_audio=lambda *a, **k: decodificou.append(1)))
+    with pytest.raises(voz.AudioLongoDemais):
+        voz.transcrever(b"OggS", max_segundos=60)
+    assert decodificou == []
+
+
+def test_arquivo_que_nao_e_audio_vira_audio_ilegivel(monkeypatch):
+    import sys
+    import types
+    from bula_clara.multimodal import voz
+    monkeypatch.setitem(sys.modules, "av", _av_falso(None, erro_ao_abrir=True))
+    monkeypatch.setitem(sys.modules, "faster_whisper", types.ModuleType("faster_whisper"))
+    monkeypatch.setitem(sys.modules, "faster_whisper.audio", types.SimpleNamespace(decode_audio=lambda *a, **k: None))
+    with pytest.raises(voz.AudioIlegivel):
+        voz.transcrever(b"isto nao e audio", max_segundos=60)
+
+
+def test_nome_em_destaque_ganha_do_texto_pequeno(orq):
+    """Nome grande x nome pequeno na mesma caixa: vale o que está em destaque (#18)."""
+    leitor = AgenteLeitorImagem(orq.identificador)
+    palavras = [("VARFARINA", 1.0), ("losartana", 0.2)]
+    r = leitor.analisar_texto(ResultadoOCR("losartana 50 mg VARFARINA", 0.9, "falso", palavras))
+    assert r["medicamentos"][0] == "varfarina"
+
+
+def test_sem_alturas_mantem_a_ordem_do_identificador(orq):
+    leitor = AgenteLeitorImagem(orq.identificador)
+    r = leitor.analisar_texto(ResultadoOCR("VARFARINA 5 mg", 0.9, "falso"))
+    assert r["medicamentos"] == ["varfarina"]

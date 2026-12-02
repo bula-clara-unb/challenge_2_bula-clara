@@ -17,13 +17,14 @@ class AssistenteMultimodal:
         self.leitor = AgenteLeitorImagem(self.orq.identificador, ocr=ocr)
 
     def responder(self, pergunta: str | None = None, imagem=None, audio=None,
-                  medicamentos_em_uso: list[str] | None = None, falar: bool = False) -> dict:
+                  medicamentos_em_uso: list[str] | None = None, falar: bool = False,
+                  max_segundos_audio: float | None = None) -> dict:
         em_uso = list(medicamentos_em_uso or [])
         extra: dict = {}
 
         if audio is not None:
-            from .multimodal.voz import transcrever
-            extra["voz"] = transcrever(audio)
+            from .multimodal import voz
+            extra["voz"] = voz.transcrever(audio, max_segundos=max_segundos_audio)
             pergunta = extra["voz"]["texto"] or pergunta
 
         if imagem is not None:

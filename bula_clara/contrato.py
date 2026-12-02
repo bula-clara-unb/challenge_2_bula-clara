@@ -339,3 +339,26 @@ def montar_ficha(remedio_id: str, chunks: list[dict]) -> Ficha | None:
               for s in pagina["secoes"]]
     return Ficha(medicamento=nome_de_exibicao(pagina["medicamento"]),
                  versao=formatar_versao(pagina["procedencia"]["versao_bula"]), secoes=secoes)
+
+
+# ---------------- foto da caixa e voz: só a leitura, para a pessoa confirmar (#24) ----------------
+
+class LeituraDaCaixa(Modelo):
+    """O que o sistema leu na foto. O app pergunta "É esse o remédio?" antes de mandar a pergunta:
+    nada é respondido aqui (defesa contra o risco R3, identificar o remédio errado)."""
+    medicamento: RemedioDaBase | None          # o mais provável; None se não deu para ler
+    candidatos: list[RemedioDaBase]            # outros nomes encontrados na foto, se houver
+    concentracoes: list[str]                   # ex.: ["50mg"], para a pessoa conferir com a caixa
+    mensagem: str
+
+
+class Transcricao(Modelo):
+    """O que o sistema entendeu do áudio. O app mostra "Entendi: ... Está certo?" antes de perguntar."""
+    texto: str
+    duracao_s: float
+
+
+def montar_leitura(r: dict) -> LeituraDaCaixa:
+    remedios = [RemedioDaBase(id=m.replace(" ", "_"), nome=nome_de_exibicao(m)) for m in r["medicamentos"]]
+    return LeituraDaCaixa(medicamento=remedios[0] if remedios else None, candidatos=remedios[1:],
+                          concentracoes=r["concentracoes"], mensagem=r["mensagem"])
