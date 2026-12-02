@@ -6,6 +6,7 @@ que é mostrada ao usuário para ele conferir com a caixa.
 """
 import difflib
 import re
+import threading
 import time
 
 from ..multimodal.ocr import ResultadoOCR, ler_imagem
@@ -27,12 +28,16 @@ class AgenteLeitorImagem:
     def __init__(self, identificador: AgenteIdentificador, ocr=None):
         self.identificador = identificador
         self.ocr = ocr   # None = cria o OCR na primeira foto (evita carregar sem necessidade)
+        # Duas primeiras fotos ao mesmo tempo não podem carregar o OCR duas vezes (o EasyOCR pesa centenas de MB).
+        self._trava = threading.Lock()
 
     def ler(self, imagem) -> dict:
         t = time.perf_counter()
         if self.ocr is None:
-            from ..multimodal.ocr import criar_ocr
-            self.ocr = criar_ocr()
+            with self._trava:
+                if self.ocr is None:
+                    from ..multimodal import ocr as modulo_ocr
+                    self.ocr = modulo_ocr.criar_ocr()
         from ..multimodal.ocr import abrir_imagem
         base = abrir_imagem(imagem)
         r: ResultadoOCR = ler_imagem(base, self.ocr)

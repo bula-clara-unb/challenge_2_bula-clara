@@ -46,3 +46,9 @@ DEBUG = os.getenv("BULA_DEBUG") == "1"
 # (scripts/dados_de_exemplo.py). O app mostra a faixa de teste.
 NOME_MARCADOR_DADOS_DE_EXEMPLO = "DADOS_DE_EXEMPLO"
 MARCADOR_DADOS_DE_EXEMPLO = DADOS / NOME_MARCADOR_DADOS_DE_EXEMPLO
+
+# Limites dos uploads (#24 e #34): foto da caixa e áudio da pergunta
+FOTO_MAX_BYTES = 5 * 1024 * 1024
+FOTO_MAX_PIXELS = 25_000_000          # acima disso a imagem é recusada (proteção contra "bomba de descompressão")
+AUDIO_MAX_BYTES = 2 * 1024 * 1024
+AUDIO_MAX_SEGUNDOS = 60
