@@ -23,9 +23,9 @@ describe('Moldura', () => {
     expect(screen.getByRole('main')).toHaveAttribute('id', 'conteudo');
   });
 
-  it('o título da aba é fixo por tela', () => {
+  it('o título da aba é fixo por tela', async () => {
     renderizar('/sobre');
-    expect(document.title).toBe('Bula Clara · Sobre');
+    await waitFor(() => expect(document.title).toBe('Bula Clara · Sobre'));
   });
 
   it('mostra a faixa de teste com o LLM mock', async () => {
