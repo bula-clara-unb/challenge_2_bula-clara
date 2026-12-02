@@ -16,7 +16,7 @@ from bula_clara.agentes import Orquestrador  # noqa: E402
 from bula_clara.agentes.leitor_imagem import AgenteLeitorImagem  # noqa: E402
 from bula_clara.llm import LLMMock  # noqa: E402
 from bula_clara.multimodal.ocr import ResultadoOCR  # noqa: E402
-from bula_clara.multimodal.voz import AudioLongoDemais  # noqa: E402
+from bula_clara.multimodal.voz import AudioIlegivel, AudioLongoDemais  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -126,10 +126,25 @@ def test_transcrever_audio_longo_413(cliente):
 
 def test_transcrever_audio_ilegivel_422(cliente):
     def quebrado(dados, max_segundos=None):
-        raise RuntimeError("formato desconhecido")
+        raise AudioIlegivel("formato desconhecido")
 
     api.app.dependency_overrides[api.transcritor] = lambda: quebrado
     assert cliente.post("/transcrever", files={"audio": ("p.ogg", b"x", "audio/ogg")}).status_code == 422
+
+
+def test_transcrever_falha_do_servidor_nao_culpa_o_audio(orq):
+    """Modelo que não baixa, memória, ffmpeg faltando: é erro do servidor (500), não "Não consegui ler o áudio"."""
+    def sem_modelo(dados, max_segundos=None):
+        raise RuntimeError("não consegui baixar o modelo do Whisper")
+
+    api.app.dependency_overrides[api.orq] = lambda: orq
+    api.app.dependency_overrides[api.transcritor] = lambda: sem_modelo
+    try:
+        r = TestClient(api.app, raise_server_exceptions=False).post(
+            "/transcrever", files={"audio": ("p.ogg", b"x", "audio/ogg")})
+    finally:
+        api.app.dependency_overrides.clear()
+    assert r.status_code == 500
 
 
 def test_transcrever_recusa_arquivo_grande(cliente, monkeypatch):
@@ -164,3 +179,59 @@ def test_falar_padrao_e_offline_e_apaga_o_arquivo(cliente, monkeypatch):
     r = cliente.post("/falar", json={"texto": "Tome 50 mg por dia."})
     assert r.status_code == 200 and r.headers["content-type"] == "audio/wav"
     assert gerados and not gerados[0].exists()
+
+
+# ---------------- revisão do #45 ----------------
+
+def test_ler_caixa_recusa_imagem_estreita_que_viraria_bomba_no_ocr(cliente, orq):
+    """5000x5 tem 25 mil pixels e passa no limite, mas o OCR ampliaria o lado menor até 1000 px (1 gigapixel)."""
+    usar_ocr(orq, "LOSARTANA")
+    r = cliente.post("/ler-caixa", files={"imagem": ("c.png", png((5000, 5)), "image/png")})
+    assert r.status_code == 422
+
+
+def test_abrir_imagem_segura_nao_mexe_no_limite_global_do_pillow():
+    from bula_clara.uploads import abrir_imagem_segura
+    antes = Image.MAX_IMAGE_PIXELS
+    abrir_imagem_segura(png(), 5000 * 5000)
+    with pytest.raises(Exception):
+        abrir_imagem_segura(png((400, 400)), 5000)
+    assert Image.MAX_IMAGE_PIXELS == antes
+
+
+def test_mensagem_de_413_abaixo_de_1_mb(cliente, monkeypatch):
+    monkeypatch.setattr(config, "FOTO_MAX_BYTES", 1000)
+    r = cliente.post("/ler-caixa", files={"imagem": ("c.png", png((800, 800)), "image/png")})
+    assert r.status_code == 413 and "0 MB" not in r.json()["detail"] and "KB" in r.json()["detail"]
+
+
+def test_pedido_grande_demais_e_recusado_pelo_content_length(cliente, monkeypatch):
+    """O servidor recusa pelo Content-Length, antes de o multipart ser lido e guardado."""
+    monkeypatch.setattr(config, "FOTO_MAX_BYTES", 1000)
+    lido = []
+    monkeypatch.setattr(api, "ler_com_limite", lambda *a, **k: lido.append(1))
+    r = cliente.post("/ler-caixa", files={"imagem": ("c.png", b"x" * 200_000, "image/png")})
+    assert r.status_code == 413 and lido == []
+    assert r.headers["Cache-Control"] == "no-store"
+
+
+def test_perguntar_multimodal_passa_pelas_mesmas_checagens(cliente, orq, monkeypatch):
+    usar_ocr(orq, "LOSARTANA")
+    monkeypatch.setattr(config, "FOTO_MAX_PIXELS", 5000)
+    r = cliente.post("/perguntar-multimodal", files={"imagem": ("c.png", png((400, 400)), "image/png")})
+    assert r.status_code == 413
+
+
+def test_perguntar_multimodal_limita_a_duracao_do_audio(cliente, orq, monkeypatch):
+    from bula_clara.assistente import AssistenteMultimodal
+    monkeypatch.setattr(api, "assistente", lambda: AssistenteMultimodal(orq))
+    recebido = {}
+
+    def falso(audio, max_segundos=None):
+        recebido["max_segundos"] = max_segundos
+        raise AudioLongoDemais("áudio com 90 s (máximo 60 s)")
+
+    import bula_clara.multimodal.voz as voz
+    monkeypatch.setattr(voz, "transcrever", falso)
+    r = cliente.post("/perguntar-multimodal", files={"audio": ("p.ogg", b"OggS", "audio/ogg")})
+    assert r.status_code == 413 and recebido["max_segundos"] == config.AUDIO_MAX_SEGUNDOS

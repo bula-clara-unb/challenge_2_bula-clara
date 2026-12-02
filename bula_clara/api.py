@@ -2,6 +2,7 @@
 from functools import lru_cache
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from . import config
@@ -25,6 +26,38 @@ async def sem_cache(request: Request, chamar):
     resposta = await chamar(request)
     resposta.headers["Cache-Control"] = "no-store"
     return resposta
+
+
+# Folga para os campos do formulário e os cabeçalhos do multipart, além do arquivo em si.
+_FOLGA_DO_MULTIPART = 64 * 1024
+
+
+def _limite_do_corpo(caminho: str) -> int | None:
+    """O maior corpo aceito em cada rota de upload. Lido do config a cada pedido (os testes mudam o limite)."""
+    return {
+        "/ler-caixa": config.FOTO_MAX_BYTES,
+        "/transcrever": config.AUDIO_MAX_BYTES,
+        "/perguntar-multimodal": config.FOTO_MAX_BYTES + config.AUDIO_MAX_BYTES,
+    }.get(caminho)
+
+
+def _numero(texto: str | None) -> int | None:
+    try:
+        return int(texto) if texto else None
+    except ValueError:
+        return None
+
+
+@app.middleware("http")
+async def limite_do_corpo(request: Request, chamar):
+    """Recusa pelo Content-Length, antes de o Starlette ler o multipart e guardar o arquivo (#34). Sem
+    Content-Length (envio em partes), o ler_com_limite da rota ainda recusa, mas só depois de receber tudo: em
+    produção, o proxy também precisa de um limite de corpo (client_max_body_size)."""
+    limite = _limite_do_corpo(request.url.path)
+    declarado = _numero(request.headers.get("content-length"))
+    if limite is not None and declarado is not None and declarado > limite + _FOLGA_DO_MULTIPART:
+        return JSONResponse({"detail": "Arquivo grande demais"}, status_code=413, headers={"Cache-Control": "no-store"})
+    return await chamar(request)
 
 
 @lru_cache
@@ -84,14 +117,23 @@ def assistente() -> AssistenteMultimodal:
 async def perguntar_multimodal(pergunta: str = Form(""), medicamentos_em_uso: str = Form(""),
                                imagem: UploadFile | None = File(None), audio: UploadFile | None = File(None)):
     """Foto e/ou áudio e já RESPONDE, sem confirmação. Fica para a CLI e a demo; o app usa /ler-caixa e
-    /transcrever, confirma com a pessoa e só então chama o /perguntar (#24)."""
+    /transcrever, confirma com a pessoa e só então chama o /perguntar (#24). Passa pelas mesmas checagens
+    das duas rotas: foto aberta com segurança e áudio com duração máxima."""
+    from .multimodal.voz import AudioIlegivel, AudioLongoDemais
     em_uso = [m.strip() for m in medicamentos_em_uso.split(",") if m.strip()]
-    return assistente().responder(
-        pergunta=pergunta or None,
-        imagem=await ler_com_limite(imagem, config.FOTO_MAX_BYTES) if imagem else None,
-        audio=await ler_com_limite(audio, config.AUDIO_MAX_BYTES) if audio else None,
-        medicamentos_em_uso=em_uso,
-    )
+    img = None
+    if imagem:
+        dados = await ler_com_limite(imagem, config.FOTO_MAX_BYTES)
+        img = await run_in_threadpool(abrir_imagem_segura, dados, config.FOTO_MAX_PIXELS)
+    som = await ler_com_limite(audio, config.AUDIO_MAX_BYTES) if audio else None
+    try:
+        return await run_in_threadpool(
+            assistente().responder, pergunta=pergunta or None, imagem=img, audio=som,
+            medicamentos_em_uso=em_uso, max_segundos_audio=config.AUDIO_MAX_SEGUNDOS)
+    except AudioLongoDemais as e:
+        raise HTTPException(status_code=413, detail=str(e)) from None
+    except AudioIlegivel:
+        raise HTTPException(status_code=422, detail="Não consegui ler o áudio") from None
 
 
 class Texto(BaseModel):
@@ -130,7 +172,8 @@ async def ler_caixa(imagem: UploadFile = File(...), leitor: AgenteLeitorImagem =
     "É esse o remédio?" e, depois da confirmação, chama o /perguntar (risco R3 do definicoes.md).
     Foto de até 5 MB."""
     dados = await ler_com_limite(imagem, config.FOTO_MAX_BYTES)
-    img = abrir_imagem_segura(dados, config.FOTO_MAX_PIXELS)
+    # Decodificar a foto e o OCR são pesados: fora do laço de eventos, para não travar as outras rotas.
+    img = await run_in_threadpool(abrir_imagem_segura, dados, config.FOTO_MAX_PIXELS)
     r = await run_in_threadpool(leitor.ler, img)
     return montar_leitura(r)
 
@@ -139,12 +182,14 @@ async def ler_caixa(imagem: UploadFile = File(...), leitor: AgenteLeitorImagem =
 async def transcrever_audio(audio: UploadFile = File(...), transcrever=Depends(transcritor)):
     """Só transcreve a pergunta falada (Whisper, local). NÃO responde: o app mostra "Entendi: ... Está certo?"
     e, depois da confirmação, chama o /perguntar. Áudio de até 60 s e 2 MB."""
-    from .multimodal.voz import AudioLongoDemais
+    from .multimodal.voz import AudioIlegivel, AudioLongoDemais
     dados = await ler_com_limite(audio, config.AUDIO_MAX_BYTES)
     try:
         r = await run_in_threadpool(transcrever, dados, max_segundos=config.AUDIO_MAX_SEGUNDOS)
     except AudioLongoDemais as e:
         raise HTTPException(status_code=413, detail=str(e)) from None
-    except Exception:  # noqa: BLE001  (formato que o decodificador não entende)
+    except AudioIlegivel:
+        # Só o formato que o decodificador não entende é culpa do áudio. O resto (modelo que não baixa,
+        # memória, ffmpeg faltando) sobe como 500 e aparece no log do servidor.
         raise HTTPException(status_code=422, detail="Não consegui ler o áudio") from None
     return Transcricao(texto=r["texto"], duracao_s=r["duracao_s"])
