@@ -1,7 +1,9 @@
 import { ToastRegion } from '@bula-clara/ui';
+import { useQueryClient } from '@tanstack/react-query';
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { Navigate, Outlet, useHref, useLocation, useNavigate, type RouteObject } from 'react-router';
+import { tentarReconectar, useSemConexao } from './estado/conexao';
 import { cancelarPerguntaEmAndamento } from './estado/respostas';
 import { focarTituloPrincipal, marcarNavegacaoNoApp } from './moldura/foco';
 import { Perguntar } from './rotas/Perguntar/Perguntar';
@@ -14,6 +16,9 @@ const Resposta = lazy(() => import('./rotas/Resposta/Resposta').then((m) => ({ d
 const MeusRemedios = lazy(() => import('./rotas/MeusRemedios/MeusRemedios'));
 // Sobre também carrega sob demanda (Switch e textos); o foco ao abrir fica com a tela (moldura/focoSobDemanda.ts).
 const Sobre = lazy(() => import('./rotas/Sobre/Sobre'));
+// Sem conexão também carrega sob demanda (o service worker guarda no cache do shell), para não
+// levar o ícone ArrowClockwise ao JavaScript inicial.
+const SemConexao = lazy(() => import('./moldura/SemConexao'));
 
 /**
  * Ao trocar de tela, o foco vai para o título (regra 6). Na primeira tela, o navegador decide.
@@ -43,11 +48,23 @@ function useCancelarAoSairDaResposta() {
 
 function RaizDoApp() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const semConexao = useSemConexao();
   useFocoAoNavegar();
   useCancelarAoSairDaResposta();
   return (
     <AriaRouterProvider navigate={navigate} useHref={useHref}>
-      <Outlet />
+      {semConexao ? (
+        <Suspense fallback={null}>
+          <SemConexao
+            onTentarDeNovo={() => {
+              if (tentarReconectar()) void queryClient.refetchQueries();
+            }}
+          />
+        </Suspense>
+      ) : (
+        <Outlet />
+      )}
       <ToastRegion />
     </AriaRouterProvider>
   );
