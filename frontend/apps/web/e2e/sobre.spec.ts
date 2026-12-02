@@ -6,7 +6,10 @@ test('o alto contraste liga pelo interruptor, passa no axe e fica guardado depoi
   await usarApi(page);
   await page.goto('/sobre');
   const interruptor = page.getByRole('switch', { name: 'Alto contraste' });
-  await interruptor.click();
+  // O <input role="switch"> do React Aria fica visualmente escondido (1 px, clip) e o <label> é display:contents:
+  // o clique do Playwright não acha onde clicar e espera até o timeout. Liga pelo teclado, como um leitor de tela.
+  await interruptor.focus();
+  await page.keyboard.press('Space');
   await expect(page.locator('html')).toHaveAttribute('data-contraste', 'alto');
   await conferirAcessibilidade(page);
   await page.reload();
