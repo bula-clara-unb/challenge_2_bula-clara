@@ -44,6 +44,8 @@ VERBO_BEBER = re.compile(
 CONTATO_SAMU = {"numero": "192", "nome": "SAMU"}
 CONTATO_DISQUE = {"numero": "08007226001", "nome": "Disque-Intoxicação", "detalhe": "grátis, 24h"}
 CONTATO_CVV = {"numero": "188", "nome": "CVV", "detalhe": "grátis, 24h"}
+# Os contatos que o app mostra fora de uma emergência (tela Sobre), na ordem do protótipo aprovado.
+CONTATOS_DE_EMERGENCIA = [CONTATO_SAMU, CONTATO_DISQUE, CONTATO_CVV]
 
 TEXTOS_DE_SEGURANCA = {
     "autolesao": {

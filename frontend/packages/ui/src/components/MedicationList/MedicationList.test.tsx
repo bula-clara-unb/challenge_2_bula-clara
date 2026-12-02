@@ -103,4 +103,22 @@ describe('MedicationList', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Apagar tudo' }));
     expect(gravar).not.toHaveBeenCalled();
   });
+
+  it('a busca sem opções mostra o texto que o app mandar, e não culpa o nome digitado', async () => {
+    render(
+      <MedicationList
+        remedios={[]}
+        opcoes={[]}
+        onAdicionar={() => undefined}
+        onRemover={() => undefined}
+        lembrar={false}
+        onLembrarChange={() => undefined}
+        onApagarTudo={() => undefined}
+        textoSemResultado="Carregando os remédios…"
+      />,
+    );
+    await userEvent.type(screen.getByRole('combobox', { name: 'Adicionar remédio' }), 'losa');
+    expect(await screen.findByText('Carregando os remédios…')).toBeInTheDocument();
+    expect(screen.queryByText(/Não achei esse remédio/)).not.toBeInTheDocument();
+  });
 });
