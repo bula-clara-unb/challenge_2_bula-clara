@@ -51,3 +51,7 @@ resultados/*.json
 # porque mostram remédios de uso pessoal/familiar (docs/etica.md)
 data/avaliacao/fotos/*
 !data/avaliacao/fotos/.gitkeep
+
+# Áudios da avaliação da voz (#19): é a voz dos integrantes, fica só no computador de quem avalia
+data/avaliacao/audios/*
+!data/avaliacao/audios/.gitkeep

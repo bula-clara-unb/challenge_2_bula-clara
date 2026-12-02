@@ -3,7 +3,7 @@ pillow>=10
 pytesseract>=0.3.10      # + instalar o programa Tesseract com o idioma Português (ver bula_clara/multimodal/ocr.py)
 python-multipart>=0.0.9  # upload de arquivos na API
 faster-whisper>=1.0      # fala -> texto
-gTTS>=2.5                # texto -> fala (online)
+pyttsx3>=2.90            # texto -> fala OFFLINE (padrão desde o #45; no Windows usa as vozes do sistema)
 # opcionais:
 # easyocr>=1.7           # OCR alternativo, mais robusto em foto ruim (mais pesado)
-# pyttsx3>=2.90          # texto -> fala offline
+# gTTS>=2.5              # texto -> fala online (manda o texto ao Google): só com BULA_TTS=gtts, na CLI local
