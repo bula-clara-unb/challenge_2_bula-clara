@@ -33,13 +33,19 @@ def abrir_imagem(imagem) -> Image.Image:
     return img.convert("RGB")
 
 
+# A ampliação nunca passa disto: uma imagem estreita (5000x5) teria o lado menor levado a 1000 px e viraria
+# 1 gigapixel na memória (revisão do #45).
+MAX_PIXELS_NO_OCR = 25_000_000
+
+
 def preprocessar(img: Image.Image) -> Image.Image:
     """Cinza + contraste + ampliação: melhora bastante o OCR em fotos de celular."""
     cinza = ImageOps.autocontrast(ImageOps.grayscale(img), cutoff=2)
     menor = min(cinza.size)
-    if menor < 1000:   # texto pequeno da caixa: amplia
-        f = 1000 / menor
-        cinza = cinza.resize((int(cinza.width * f), int(cinza.height * f)), Image.LANCZOS)
+    if menor < 1000:   # texto pequeno da caixa: amplia, sem passar de MAX_PIXELS_NO_OCR
+        f = min(1000 / menor, (MAX_PIXELS_NO_OCR / (cinza.width * cinza.height)) ** 0.5)
+        if f > 1:
+            cinza = cinza.resize((max(1, int(cinza.width * f)), max(1, int(cinza.height * f))), Image.LANCZOS)
     return cinza.filter(ImageFilter.SHARPEN)
 
 
