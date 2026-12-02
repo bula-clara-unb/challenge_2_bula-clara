@@ -11,17 +11,19 @@ function opcional<T extends z.ZodMiniType>(esquema: T) {
   );
 }
 
+const esquemaContato = z.strictObject({
+  numero: z.string(),
+  nome: z.string(),
+  detalhe: opcional(z.string()),
+});
+
 export const esquemaSaude = z.strictObject({
   ok: z.boolean(),
   llm: z.string(),
   dados_de_exemplo: z.boolean(),
   aviso_legal: z.string(),
-});
-
-const esquemaContato = z.strictObject({
-  numero: z.string(),
-  nome: z.string(),
-  detalhe: opcional(z.string()),
+  // Os contatos da tela Sobre, na ordem certa. A interface não escreve texto de segurança (regra 4).
+  contatos_de_emergencia: z.array(esquemaContato),
 });
 
 const esquemaTrecho = z.strictObject({

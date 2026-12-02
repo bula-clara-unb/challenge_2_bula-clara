@@ -26,7 +26,12 @@ def cliente(tmp_path_factory):
 
 def test_saude(cliente, tmp_path, monkeypatch):
     r = cliente.get("/saude").json()
-    assert r == {"ok": True, "llm": "mock", "dados_de_exemplo": False, "aviso_legal": AVISO_LEGAL}
+    assert r == {"ok": True, "llm": "mock", "dados_de_exemplo": False, "aviso_legal": AVISO_LEGAL,
+                 "contatos_de_emergencia": [
+                     {"numero": "192", "nome": "SAMU", "detalhe": None},
+                     {"numero": "08007226001", "nome": "Disque-Intoxicação", "detalhe": "grátis, 24h"},
+                     {"numero": "188", "nome": "CVV", "detalhe": "grátis, 24h"},
+                 ]}
     marcador = tmp_path / "DADOS_DE_EXEMPLO"
     marcador.write_text("x")
     monkeypatch.setattr(config, "MARCADOR_DADOS_DE_EXEMPLO", marcador)

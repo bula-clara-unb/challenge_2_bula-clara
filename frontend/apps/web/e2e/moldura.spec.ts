@@ -4,7 +4,7 @@ import { conferirAcessibilidade, SITUACOES, usarApi } from './apoio';
 const TELAS = [
   { caminho: '/', titulo: 'Tire sua dúvida sobre um remédio' },
   { caminho: '/meus-remedios', titulo: 'Meus remédios' },
-  { caminho: '/sobre', titulo: 'Sobre' },
+  { caminho: '/sobre', titulo: 'Sobre o Bula Clara' },
 ];
 
 for (const tela of TELAS) {
@@ -22,7 +22,7 @@ for (const tela of TELAS) {
 
 test('a faixa de teste some com LLM e bulas de verdade', async ({ page }) => {
   await page.route('**/api/saude', (rota) =>
-    rota.fulfill({ json: { ok: true, llm: 'ollama:qwen2.5:1.5b', dados_de_exemplo: false, aviso_legal: 'x' } }),
+    rota.fulfill({ json: { ok: true, llm: 'ollama:qwen2.5:1.5b', dados_de_exemplo: false, aviso_legal: 'x', contatos_de_emergencia: [] } }),
   );
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();

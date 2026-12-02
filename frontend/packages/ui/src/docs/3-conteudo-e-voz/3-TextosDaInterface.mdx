@@ -203,21 +203,21 @@ Nenhum modelo sugere pergunta sobre dose, troca ou suspensão. Essas perguntas s
 
 ## Sobre
 
-⚠️ **Proposta, em revisão pelo grupo (#48).** Não há tela no canvas para o Sobre, então o texto foi decidido na issue. O aviso legal no fim da tela vem do `/saude` e não aparece aqui (regra 4). Por isso "O que ele não faz" não repete que o Bula Clara não substitui o médico: o aviso legal já diz isso logo abaixo. A tela não fala de foto nem de voz: esse texto só entra depois que a #24 estiver na `dev`, descrevendo exatamente o que ela faz.
+Os textos são os da tela Sobre do protótipo aprovado (`.superpowers/referencias/bula-clara-prototipo.html`). Os contatos de emergência e o aviso legal vêm do `/saude` (`contatos_de_emergencia` e `aviso_legal`) e não aparecem aqui (regra 4). A frase "A foto da caixa é usada só para ler o nome.", que o protótipo tem em "Sua privacidade", só entra quando a foto (#49) estiver no app: até lá, ela não seria verdade.
 
 <TextosComLeitura
   titulo="Textos da tela Sobre"
   textos={[
-    { situacao: 'O que é o Bula Clara', texto: 'O Bula Clara explica a bula oficial dos remédios com palavras simples. Ele também avisa quando a bula pede cuidado com dois remédios juntos.', dono: 'interface' },
-    { situacao: 'O que ele não faz', texto: 'Ele não diz que dose tomar, não troca remédio e não dá diagnóstico. Na dúvida, fale com o farmacêutico.', dono: 'interface' },
-    { situacao: 'De onde vêm as bulas', texto: 'As bulas vêm do Bulário Eletrônico da ANVISA. São as bulas para o paciente. Cada resposta mostra de qual bula veio e a data dela.', dono: 'interface' },
-    { situacao: 'Privacidade (1)', texto: 'Suas perguntas não ficam guardadas. Nem as respostas.', dono: 'interface' },
-    { situacao: 'Privacidade (2)', texto: 'A lista de remédios vai junto com cada pergunta, mas não fica em nenhum servidor. Ela só fica salva neste aparelho se você ligar "Lembrar neste aparelho".', dono: 'interface' },
-    { situacao: 'Interruptor de alto contraste (título e explicação)', texto: 'Alto contraste. Cores mais fortes, para ler melhor.', dono: 'interface' },
+    { situacao: 'Título', texto: 'Sobre o Bula Clara', dono: 'interface' },
+    { situacao: 'O que é', texto: 'O Bula Clara lê a bula oficial da ANVISA e explica com palavras simples. Ele não receita, não muda dose e não substitui o médico ou o farmacêutico.', dono: 'interface' },
+    { situacao: 'Interruptor de alto contraste (título e explicação)', texto: 'Alto contraste. Texto preto puro e bordas fortes em tudo.', dono: 'interface' },
+    { situacao: 'Tamanho do texto (com o tamanho atual)', texto: 'Para aumentar a letra, use o botão A+ no topo. Agora: 120%.', dono: 'interface' },
+    { situacao: 'Sua privacidade', texto: 'Não pedimos login. Suas perguntas e respostas não são guardadas. A voz da resposta é gerada no próprio aparelho.', dono: 'interface' },
+    { situacao: 'Em caso de emergência (um contato por linha)', texto: 'SAMU: 192. Disque-Intoxicação: 0800 722 6001. CVV: 188.', dono: 'backend' },
   ]}
 />
 
-Os títulos das seções são "O que é o Bula Clara", "O que ele não faz", "De onde vêm as bulas", "Privacidade" e "Leitura".
+Os títulos das seções são "Acessibilidade", "Sua privacidade" e "Em caso de emergência".
 
 ## Meus remédios e consentimento
 

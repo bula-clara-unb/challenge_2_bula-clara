@@ -132,7 +132,7 @@ O conteúdo de cada tela vai num `<main id="conteudo">`, e o `SkipLink` leva at�
 
 | Endpoint | O que devolve |
 |---|---|
-| `GET /saude` | `{ ok, llm, dados_de_exemplo, aviso_legal }`. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
+| `GET /saude` | `{ ok, llm, dados_de_exemplo, aviso_legal, contatos_de_emergencia }`. Os contatos (SAMU, Disque-Intoxicação e CVV, nessa ordem) são os que a tela Sobre mostra. O `dados_de_exemplo` é `true` quando a pasta de dados tem o marcador que o `dados_de_exemplo.py` cria |
 | `POST /perguntar` | o contrato (`response_model`). Recebe só `pergunta` (até 500 caracteres) e `medicamentos_em_uso` (até 20 nomes de até 80 caracteres). O campo `modo` deixa de existir na API, e qualquer campo a mais é recusado com 422 (`extra="forbid"`) |
 | `GET /medicamentos` | `[{ id, nome }]` |
 | `GET /medicamentos/{id}` | a ficha mínima: as seções que existem nos trechos, na ordem da RDC 47/2009, com `versao: null`. A #22 completa com a data da bula |
@@ -161,6 +161,7 @@ export interface Saude {
   llm: string;               // "mock", "ollama", "hf"
   dados_de_exemplo: boolean;
   aviso_legal: string;       // o mesmo das respostas, para as telas de erro
+  contatos_de_emergencia: Contato[];  // SAMU, Disque-Intoxicação e CVV, para a tela Sobre
 }
 
 export interface PerguntaEnviada {
@@ -340,7 +341,7 @@ As telas do esqueleto ficam na #36. As outras têm uma issue cada, com a lista d
 | Foto | `Foto.dc.html` | Captura de foto | `Sheet`, `CameraCapture`, `OcrConfirm` | grupo, depois da #24 |
 | Voz | (sem tela no canvas) | Captura de voz | `Sheet`, `VoiceRecorder`, `TranscriptConfirm` | grupo, depois da #24 |
 | Meus remédios | `MeusRemedios.dc.html` | Consentimento | `MedicationList`, `InputDock` | grupo |
-| Sobre | (sem tela no canvas) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
+| Sobre | (sem tela no canvas; a tela e os textos estão no protótipo clicável, `.superpowers/referencias/bula-clara-prototipo.html`) | — | `Heading`, `Prose`, `Switch`, `DisclaimerFooter` | grupo |
 | Erros e sem conexão | — | Erros | `Alert`, `Button` | o erro do envio no esqueleto; sem conexão com o PWA, pelo grupo |
 
 No erro de resposta fora do formato, a tela da página Padrões/Erros tem o aviso legal no rodapé. Como a interface não escreve esse texto, ele vem do `aviso_legal` do `/saude`. Se o `/saude` ainda não respondeu, a tela fica sem rodapé.
@@ -406,5 +407,4 @@ Uma tela só está pronta quando os testes dela passam no CI.
 - O resto da #34 (uploads, limite por IP, `/falar`).
 - A data da bula e a ficha completa (#22), ler a caixa e transcrever (#24): o esqueleto deixa o lugar pronto para elas.
 - Gerar o cliente do app a partir do OpenAPI. Por enquanto, os cenários gravados validados dos dois lados fazem esse papel.
-- O conteúdo final da tela Sobre além do que já está decidido (aviso legal, de onde vêm as bulas, privacidade, contraste): a issue da tela define o texto, que passa pela página Textos da interface.
 - Login, histórico salvo e qualquer coisa que guarde dado de saúde fora do aparelho. O `docs/etica.md` não permite.
