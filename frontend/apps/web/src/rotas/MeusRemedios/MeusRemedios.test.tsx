@@ -71,6 +71,20 @@ describe('Meus remédios', () => {
     expect(await screen.findByText(/A lista já tem 20 remédios, o máximo/)).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox', { name: 'Adicionar remédio' }), 'los');
     expect(screen.queryByRole('option', { name: 'Losartana' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Não achei esse remédio/)).not.toBeInTheDocument();
+  });
+
+  it('com a API fora do ar, a busca não culpa o nome digitado e dá para tentar de novo', async () => {
+    const fetch = simularApi({ '/saude': saude, '/medicamentos': new TypeError('Failed to fetch') });
+    renderizar('/meus-remedios');
+    expect(await screen.findByText('Não consegui falar com o Bula Clara agora')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('combobox', { name: 'Adicionar remédio' }), 'los');
+    expect(await screen.findByText('Não consegui carregar os remédios agora.')).toBeInTheDocument();
+    expect(screen.queryByText(/Não achei esse remédio/)).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    fetch.mockClear();
+    await userEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/medicamentos', expect.anything()));
   });
 
   it('um remédio adicionado entra em medicamentos_em_uso da próxima pergunta', async () => {

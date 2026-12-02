@@ -9,12 +9,15 @@ export const CHAVE_DO_CONSENTIMENTO = 'bula-clara:lembrar-remedios';
 export const LIMITE_DE_REMEDIOS = 20;
 export const LIMITE_DO_NOME = 80;
 
-function escrever(area: () => Storage, nomes: string[]) {
+/** Grava a lista e diz se deu certo. Quem chama só apaga a outra cópia quando esta foi gravada. */
+function escrever(area: () => Storage, nomes: string[]): boolean {
   try {
     if (nomes.length === 0) area().removeItem(CHAVE_DA_LISTA);
     else area().setItem(CHAVE_DA_LISTA, JSON.stringify(nomes));
+    return true;
   } catch {
-    // Armazenamento bloqueado: a lista vale só enquanto a tela estiver aberta.
+    // Armazenamento bloqueado ou cheio: a lista vale só enquanto a tela estiver aberta.
+    return false;
   }
 }
 
@@ -31,7 +34,8 @@ export function limparLista(nomes: readonly string[]): string[] {
   const vistos = new Set<string>();
   const limpos: string[] = [];
   for (const bruto of nomes) {
-    const nome = bruto.trim();
+    // Espaços repetidos no meio contam como um só: "Acido  acetilsalicilico" é o mesmo remédio.
+    const nome = bruto.trim().replace(/\s+/g, ' ');
     const chave = nome.toLocaleLowerCase('pt-BR');
     if (nome.length === 0 || nome.length > LIMITE_DO_NOME || vistos.has(chave)) continue;
     vistos.add(chave);
@@ -54,8 +58,10 @@ export function lembrarNesteAparelho(): boolean {
 export function salvarListaDeRemedios(nomes: readonly string[]): string[] {
   const lista = limparLista(nomes);
   if (lembrarNesteAparelho()) {
-    escrever(() => localStorage, lista);
-    apagar(() => sessionStorage, CHAVE_DA_LISTA);
+    // Se o localStorage não aceitar (cheio, por exemplo), a cópia da sessão fica: a lista nunca some
+    // sem a pessoa pedir, porque sem ela as interações com os remédios de uso não são checadas.
+    if (escrever(() => localStorage, lista)) apagar(() => sessionStorage, CHAVE_DA_LISTA);
+    else escrever(() => sessionStorage, lista);
   } else {
     escrever(() => sessionStorage, lista);
   }
@@ -73,8 +79,12 @@ export function mudarLembrarNesteAparelho(ligado: boolean) {
       // Sem localStorage, o consentimento não tem onde ficar: a lista continua só na sessão.
       return;
     }
-    escrever(() => localStorage, atual);
-    apagar(() => sessionStorage, CHAVE_DA_LISTA);
+    if (escrever(() => localStorage, atual)) {
+      apagar(() => sessionStorage, CHAVE_DA_LISTA);
+    } else {
+      // A lista não coube no localStorage: o consentimento volta atrás e a lista continua na sessão.
+      apagar(() => localStorage, CHAVE_DO_CONSENTIMENTO);
+    }
   } else {
     apagar(() => localStorage, CHAVE_DA_LISTA);
     apagar(() => localStorage, CHAVE_DO_CONSENTIMENTO);

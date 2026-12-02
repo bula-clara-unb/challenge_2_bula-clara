@@ -120,4 +120,33 @@ describe('escrita da lista (Meus remédios)', () => {
     expect(lembrarNesteAparelho()).toBe(false);
     expect(lerListaDeRemedios()).toEqual(['Losartana']);
   });
+
+  it('com o localStorage cheio, ligar não apaga a cópia da sessão e o consentimento volta atrás', () => {
+    salvarListaDeRemedios(['Losartana']);
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, chave: string, valor: string) {
+      if (this === localStorage && chave === CHAVE_DA_LISTA) throw new DOMException('cheio', 'QuotaExceededError');
+      setItem.call(this, chave, valor);
+    });
+    mudarLembrarNesteAparelho(true);
+    expect(lembrarNesteAparelho()).toBe(false);
+    expect(sessionStorage.getItem(CHAVE_DA_LISTA)).toBe('["Losartana"]');
+    expect(lerListaDeRemedios()).toEqual(['Losartana']);
+  });
+
+  it('com o consentimento ligado e o localStorage cheio, salvar mantém a lista na sessão', () => {
+    localStorage.setItem(CHAVE_DO_CONSENTIMENTO, 'sim');
+    const setItem = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, chave: string, valor: string) {
+      if (this === localStorage && chave === CHAVE_DA_LISTA) throw new DOMException('cheio', 'QuotaExceededError');
+      setItem.call(this, chave, valor);
+    });
+    salvarListaDeRemedios(['Losartana', 'Metformina']);
+    expect(lerListaDeRemedios()).toEqual(['Losartana', 'Metformina']);
+  });
+
+  it('nomes que só diferem nos espaços do meio contam como um só', () => {
+    expect(salvarListaDeRemedios(['Acido acetilsalicilico', 'Acido  acetilsalicilico'])).toEqual(['Acido acetilsalicilico']);
+  });
 });
+

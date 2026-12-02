@@ -1,6 +1,6 @@
 // A lista "Meus remédios": a leitura, que cada pergunta usa (medicamentos_em_uso). A escrita, da tela Meus
 // remédios (consentimento e "Apagar tudo"), fica ao lado, em escritaDaLista.ts: separada só para não entrar
-// no JavaScript inicial, que já está no limite de 150 KB, já que só a tela carregada sob demanda a usa.
+// no JavaScript inicial, que tem orçamento de 155 KB, já que só a tela carregada sob demanda a usa.
 // Com "Lembrar neste aparelho" ligado, a lista está no localStorage; senão, no sessionStorage.
 export const CHAVE_DA_LISTA = 'bula-clara:remedios';
 
