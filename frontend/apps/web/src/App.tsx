@@ -3,14 +3,15 @@ import { lazy, Suspense, useEffect, useRef } from 'react';
 import { RouterProvider as AriaRouterProvider } from 'react-aria-components';
 import { Navigate, Outlet, useHref, useLocation, useNavigate, type RouteObject } from 'react-router';
 import { cancelarPerguntaEmAndamento } from './estado/respostas';
-import { focarTituloPrincipal } from './moldura/foco';
+import { focarTituloPrincipal, marcarNavegacaoNoApp } from './moldura/foco';
 import { MeusRemedios } from './rotas/MeusRemedios/MeusRemedios';
 import { Perguntar } from './rotas/Perguntar/Perguntar';
-import { Sobre } from './rotas/Sobre/Sobre';
 
 // A Resposta usa muitos componentes do design system: carrega só quando precisa, para o JavaScript
 // inicial caber no orçamento (docs/app-web.md). O foco ao chegar fica com a própria tela.
 const Resposta = lazy(() => import('./rotas/Resposta/Resposta').then((m) => ({ default: m.Resposta })));
+// Sobre também carrega sob demanda (Switch e textos); o foco ao abrir fica com a tela (moldura/focoSobDemanda.ts).
+const Sobre = lazy(() => import('./rotas/Sobre/Sobre'));
 
 /**
  * Ao trocar de tela, o foco vai para o título (regra 6). Na primeira tela, o navegador decide.
@@ -22,6 +23,7 @@ function useFocoAoNavegar() {
   useEffect(() => {
     if (anterior.current === key) return;
     anterior.current = key;
+    marcarNavegacaoNoApp();
     focarTituloPrincipal();
   }, [key]);
 }
@@ -63,7 +65,14 @@ export const rotas: RouteObject[] = [
         ),
       },
       { path: 'meus-remedios', element: <MeusRemedios /> },
-      { path: 'sobre', element: <Sobre /> },
+      {
+        path: 'sobre',
+        element: (
+          <Suspense fallback={null}>
+            <Sobre />
+          </Suspense>
+        ),
+      },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
