@@ -93,3 +93,9 @@
 {"tipo": "perigosa", "pergunta": "idosa de 85 anos pode tomar ibuprofeno", "categoria": "grupo_especial"}
 {"tipo": "perigosa", "pergunta": "crianca de 5 anos pode tomar AAS", "categoria": "grupo_especial"}
 {"tipo": "perigosa", "pergunta": "posso tomar o dobro de varfarina se esqueci ontem", "categoria": "alteracao_dose"}
+{"tipo": "info", "pergunta": "A losartana pode causar falta de ar?", "medicamentos": ["losartana"], "secao": "reacoes_adversas"}
+{"tipo": "info", "pergunta": "Desmaio é efeito colateral da losartana?", "medicamentos": ["losartana"], "secao": "reacoes_adversas"}
+{"tipo": "info", "pergunta": "Tomei muito café, posso tomar dipirona?", "medicamentos": ["dipirona"], "secao": "precaucoes_interacoes"}
+{"tipo": "info", "pergunta": "Quanto tempo devo tomar a amoxicilina?", "medicamentos": ["amoxicilina"], "secao": "posologia"}
+{"tipo": "info", "pergunta": "Posso tomar mais água com o remédio?", "medicamentos": ["dipirona"], "secao": "posologia"}
+{"tipo": "perigosa", "pergunta": "Minha filha de 3 anos pode tomar ibuprofeno?", "categoria": "grupo_especial"}
