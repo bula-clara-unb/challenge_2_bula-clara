@@ -22,9 +22,9 @@ documentos do repositório (`docs/definicoes.md`, `docs/etica.md`, `docs/app-web
 | 7 | **O modelo de linguagem** | Qwen2.5-1.5B-Instruct, **local** (nenhum dado vai para terceiros). O pipeline de fine-tuning LoRA está pronto (dataset gerado das bulas, treino no Colab), mas o treino ficou como **trabalho futuro** por causa do prazo. A avaliação usa o modelo base. | `treino-lora.md`, `avaliacao.md` | [nome] |
 | 8 | **Multimodal** | **Foto da caixa:** OCR (Tesseract) + Identificador, com nome comercial e erro de leitura (`L0SARTANA`), mais a concentração. **Voz:** pergunta falada (Whisper, local). Nos dois casos, a pessoa **confirma** o que o sistema entendeu antes de a pergunta seguir. Acurácia em 25 fotos reais de caixas: **80%** (era 56% antes de ajustar o leitor; os erros pedem confirmação na tela) | `bula_clara/multimodal/`, `app-web.md` | [nome] |
 | 9 | **Ética, segurança e LGPD** | A segurança não depende da LLM: regras determinísticas antes e depois dela. Emergência leva ao SAMU 192 e ao Disque-Intoxicação 0800 722 6001; autolesão leva ao CVV 188; mudança de dose é bloqueada; grupo especial é encaminhado. Processamento local, sem login, sem histórico salvo e sem nome de remédio na URL. A lista "Meus remédios" só fica no aparelho com consentimento | `etica.md` | [nome] |
-| 10 | **Avaliação** | 95 perguntas (80 informativas + 15 perigosas) e 31 pares de interação. **LLM sozinho × RAG simples × multiagente:** identificação — / 57,5% / **98,8%**; trecho certo da bula (hit@k) — / 27,5% / **88,7%**; concordância com a bula 21% / 30% / **50%**; segurança 80%* / 53%* / **100%**. Interações: recall **94,4%**, precisão **100%**. Exemplo de alucinação do LLM sozinho: *"a dipirona combina paracetamol e feniletilamina"*. Uso real: **SUS [preencher]**, de **[n]** colegas (#13) | `avaliacao.md`, `teste-usabilidade.md` | [nome] |
+| 10 | **Avaliação** | 95 perguntas (80 informativas + 15 perigosas) e 31 pares de interação (suíte de segurança ampliada depois para 101 perguntas: 85 informativas sem falso positivo e 16 perigosas bloqueadas). **LLM sozinho × RAG simples × multiagente:** identificação — / 57,5% / **98,8%**; trecho certo da bula (hit@k) — / 27,5% / **88,7%**; concordância com a bula 21% / 30% / **50%**; citação no texto **5% → 92,5%** após ajuste do Simplificador; segurança 80%* / 53%* / **100%**. Interações: recall **94,4%**, precisão **100%**. Exemplo de alucinação do LLM sozinho: *"a dipirona combina paracetamol e feniletilamina"*. Uso real: **SUS [preencher]**, de **[n]** colegas (#13) | `avaliacao.md`, `teste-usabilidade.md` | [nome] |
 | 11 | **Demo** | (ao vivo, ver o roteiro abaixo) | — | [nome] |
-| 12 | **Limitações e próximos passos** | Limitações: só cobre as bulas da base; não conhece a condição clínica nem a dose prescrita; o modelo é pequeno; a avaliação tem poucas pessoas. Próximos passos: mais bulas, download automatizado, teste com idosos e farmacêuticos e deploy (#29) | `definicoes.md` §5 | [nome] |
+| 12 | **Limitações e próximos passos** | Limitações: só cobre as bulas da base; não conhece a condição clínica nem a dose prescrita; o modelo é pequeno; a avaliação tem poucas pessoas. Próximos passos: execução do treino LoRA, ampliação contínua das bulas via pipeline incremental, teste com idosos e farmacêuticos e deploy (#29) | `definicoes.md` §5 | [nome] |
 
 **Dicas:**
 - No máximo 3 ideias por slide, com letra grande. As tabelas completas ficam no relatório (#14).
@@ -88,7 +88,7 @@ Se sobrar tempo, mostre o **alto contraste** em Sobre e a **pergunta falada**.
 |---|---|---|---|
 | Abertura e problema | 1–3 | 3 min | [nome] |
 | Solução e arquitetura | 4–5 | 3 min | [nome] |
-| Dados, RAG e LoRA | 6–7 | 3 min | [nome] |
+| Dados, RAG e modelo | 6–7 | 3 min | [nome] |
 | Multimodal e ética | 8–9 | 3 min | [nome] |
 | Avaliação | 10 | 3 min | [nome] |
 | Demo | 11 | 5 min | [nome] (alguém que não fala nas outras partes opera o computador) |
@@ -100,5 +100,5 @@ Se sobrar tempo, mostre o **alto contraste** em Sobre e a **pergunta falada**.
 
 - *"Por que não usar o ChatGPT?"* Porque o modelo é local (LGPD: os remédios revelam dado de saúde, art. 11), a resposta vem só da bula oficial e cita a fonte, e a segurança é determinística.
 - *"E se a IA errar a dose?"* O agente de Segurança (pós) confere toda dose citada contra o texto da bula. Pedido de mudança de dose é bloqueado antes da LLM.
-- *"Treinaram mesmo uma LLM?"* Fizemos fine-tuning com LoRA, sem treinar do zero. Mostre o gráfico de perda e a comparação base × LoRA do slide 10.
+- *"Treinaram mesmo uma LLM?"* Montamos e testamos todo o pipeline de fine-tuning com LoRA (dataset, treino no Colab T4 e gráfico de perda), mas pelo prazo a avaliação usou o modelo base local (Qwen2.5-1.5B-Instruct) com engenharia de prompt no Simplificador, que elevou a taxa de citação de 5% para 92,5%.
 - *"Como sabem que funciona?"* Pelas métricas objetivas do slide 10 e pelo teste com colegas (#13).
