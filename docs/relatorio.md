@@ -28,13 +28,13 @@ O **Bula Clara** é um assistente multiagente que:
 5. Aplica regras de segurança: não prescreve, não altera dose e encaminha para farmacêutico, médico, SAMU (192) ou Disque-Intoxicação (0800-722-6001).
 
 **Arquitetura:**
-Usuário ──► Orquestrador
-├─► 1. Agente de Segurança (pré) → emergência? pedido de prescrição?
-├─► 2. Agente Identificador → quais medicamentos? (nome; foto na semana 4)
-├─► 3. Agente Recuperador (RAG) → trechos da bula ANVISA por seção
-├─► 4. Agente de Interações → cruza a seção 4 das bulas
-├─► 5. Agente Simplificador (LLM) → resposta simples + citação
-└─► 6. Agente de Segurança (pós) → valida a resposta e adiciona avisos
+O sistema é orquestrado em etapas sequenciais, onde cada agente tem uma responsabilidade única:
+1. **Agente de Segurança (pré):** Verifica emergências ou pedidos de prescrição.
+2. **Agente Identificador:** Identifica os medicamentos (por nome ou foto).
+3. **Agente Recuperador (RAG):** Busca os trechos da bula da ANVISA por seção.
+4. **Agente de Interações:** Cruza a seção 4 das bulas para achar interações.
+5. **Agente Simplificador (LLM):** Gera a resposta simples com citação.
+6. **Agente de Segurança (pós):** Valida a resposta e adiciona avisos.
 
 ## 4. Decisões Técnicas
 
