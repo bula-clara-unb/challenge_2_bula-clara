@@ -5,3 +5,16 @@ export function focarTituloPrincipal() {
   if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
   alvo.focus();
 }
+
+// Já houve navegação dentro do app nesta carga da página? Fica só na memória: recarregar zera, e a
+// primeira tela da visita volta a ser do navegador. O history.state não serve, porque sobrevive ao F5.
+let navegouNoApp = false;
+
+/** Chamado pela raiz do app a cada troca de tela. */
+export function marcarNavegacaoNoApp() {
+  navegouNoApp = true;
+}
+
+export function houveNavegacaoNoApp() {
+  return navegouNoApp;
+}

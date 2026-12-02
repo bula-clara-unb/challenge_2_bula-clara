@@ -19,13 +19,6 @@ class Modelo(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Saude(Modelo):
-    ok: bool
-    llm: str
-    dados_de_exemplo: bool
-    aviso_legal: str
-
-
 class PerguntaEnviada(Modelo):
     pergunta: str = Field(min_length=1, max_length=500)
     medicamentos_em_uso: list[Annotated[str, Field(min_length=1, max_length=80)]] = Field(
@@ -36,6 +29,15 @@ class Contato(Modelo):
     numero: str
     nome: str
     detalhe: str | None = None
+
+
+class Saude(Modelo):
+    ok: bool
+    llm: str
+    dados_de_exemplo: bool
+    aviso_legal: str
+    # Os contatos da tela Sobre. Vêm daqui, e não da interface, como todo texto de segurança.
+    contatos_de_emergencia: list[Contato]
 
 
 class Trecho(Modelo):
