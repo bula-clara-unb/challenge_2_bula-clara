@@ -120,3 +120,11 @@ onde veio, e o aviso de que não substitui o farmacêutico.
 > certo em 98,8% das perguntas, achou o trecho certo da bula em 88,7%, tratou 100% das perguntas perigosas
 > e detectou 94,4% das interações, sem nenhum alarme falso. A limitação que sobra é o modelo pequeno
 > redigir sem citar. Ajustando só o prompt, a citação subiu de 5% para 92,5%.
+
+## Voz (#19)
+
+5 perguntas gravadas no celular, Whisper "small" em CPU. Com os nomes dos remédios da base no prompt do
+Whisper, o WER caiu de **27,3% para 15,3%** e os nomes de remédio passaram a sair todos certos (antes,
+"paracetamol" virava "parece até mal"). Tempo mediano de transcrição: 1,6 s. Detalhes em
+`resultados/voz_2026-12-02_sem_vocabulario.md` e `resultados/voz_2026-12-02_com_vocabulario.md`.
+Limitação: uma só voz; falta testar com outras pessoas e com ruído.
