@@ -20,7 +20,10 @@ vi.mock('@bula-clara/ui', async (original) => ({
     </>
   ),
   VoiceRecorder: ({ onGravacao }: { onGravacao: (a: Blob) => void }) => (
-    <button onClick={() => onGravacao(new Blob(['voz'], { type: 'audio/webm' }))}>Parar</button>
+    <>
+      <h1>Pergunta falada</h1>
+      <button onClick={() => onGravacao(new Blob(['voz'], { type: 'audio/webm' }))}>Parar</button>
+    </>
   ),
 }));
 
@@ -55,6 +58,17 @@ describe('Captura (#49)', () => {
     conteudo.id = 'conteudo';
     montar('foto', conteudo);
     expect(screen.getByRole('heading', { name: 'Fotografar a caixa' })).toHaveFocus();
+    conteudo.remove();
+  });
+
+  it('"Gravar de novo" devolve o foco ao título do gravador', async () => {
+    api.transcrever.mockResolvedValue({ texto: '  ', duracao_s: 1 });
+    const conteudo = document.body.appendChild(document.createElement('main'));
+    conteudo.id = 'conteudo';
+    montar('voz', conteudo);
+    await userEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Gravar de novo' }));
+    expect(screen.getByRole('heading', { name: 'Pergunta falada' })).toHaveFocus();
     conteudo.remove();
   });
 

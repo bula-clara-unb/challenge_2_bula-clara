@@ -46,6 +46,12 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
     focarTituloPrincipal();
   }, []);
 
+  // "Tirar outra foto", "Gravar de novo" ou Esc na folha: a folha some e a câmera ou o gravador recomeçam.
+  // O foco volta para o título deles, em vez de se perder no começo da página (regra 6).
+  useEffect(() => {
+    if (rodada > 0) focarTituloPrincipal();
+  }, [rodada]);
+
   // Saiu da captura (fechou, confirmou ou trocou de tela) com uma leitura em andamento: cancela.
   useEffect(() => () => controle.current?.abort(), []);
 
