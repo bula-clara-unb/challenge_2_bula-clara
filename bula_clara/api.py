@@ -1,4 +1,7 @@
 """API HTTP.  Rodar:  uvicorn bula_clara.api:app --reload   (com BULA_DEBUG=1, o /docs abre)"""
+import logging
+import math
+import time
 from functools import lru_cache
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Request
@@ -10,6 +13,37 @@ from .agentes import Orquestrador
 from .agentes.seguranca import AVISO_LEGAL, CONTATOS_DE_EMERGENCIA
 from .contrato import (Contato, Ficha, PerguntaEnviada, RemedioDaBase, Resposta, Saude, montar_ficha, montar_resposta,
                        nome_de_exibicao)
+from .protecao import Fila, LimitePorIP, Ocupado
+
+# Fila das rotas pesadas e limite por IP (docs/docker.md). Os limites leem o config a cada pedido (os testes mudam).
+FILA = Fila(config.FILA_EXECUTANDO, config.FILA_ESPERANDO)
+_ROTAS_PESADAS = {"/perguntar", "/perguntar-multimodal", "/ler-caixa", "/transcrever"}
+_LIMITES = {
+    "pesado": LimitePorIP(lambda: config.LIMITE_PESADO_POR_MINUTO),
+    "leve": LimitePorIP(lambda: config.LIMITE_LEVE_POR_MINUTO),
+}
+
+
+def zerar_limites() -> None:
+    for limite in _LIMITES.values():
+        limite.zerar()
+
+
+def na_fila(fn, *args, **kwargs):
+    """Roda uma etapa pesada (LLM, OCR, Whisper) na fila. Chamar de dentro de uma thread, nunca no laço de eventos."""
+    return FILA.executar(fn, *args, **kwargs)
+
+
+# Uma linha por pedido, sem conteúdo: método, rota GENÉRICA (/medicamentos/{remedio_id}), status e tempo.
+# O log de acesso do uvicorn fica desligado em produção (--no-access-log), porque a URL da ficha leva o nome do
+# remédio (docs/docker.md, "Logs sem conteúdo").
+log_de_acesso = logging.getLogger("bula_clara.acesso")
+if not log_de_acesso.handlers:
+    _saida = logging.StreamHandler()
+    _saida.setFormatter(logging.Formatter("%(asctime)s %(message)s"))
+    log_de_acesso.addHandler(_saida)
+    log_de_acesso.setLevel(logging.INFO)
+    log_de_acesso.propagate = False
 
 app = FastAPI(
     title="Bula Clara",
@@ -60,6 +94,40 @@ async def limite_do_corpo(request: Request, chamar):
     return await chamar(request)
 
 
+@app.middleware("http")
+async def limite_por_ip(request: Request, chamar):
+    """Limite por IP (#34): folgado, só contra um cliente descontrolado. O IP vem do X-Forwarded-For só porque o
+    uvicorn confia apenas no Caddy (--forwarded-allow-ips). O preflight do CORS não conta."""
+    if config.LIMITE_POR_IP and request.method != "OPTIONS":
+        tipo = "pesado" if request.url.path in _ROTAS_PESADAS else "leve"
+        ip = request.client.host if request.client else "desconhecido"
+        espera = _LIMITES[tipo].permitir(ip)
+        if espera is not None:
+            return JSONResponse({"detail": "Muitos pedidos seguidos. Espere um pouco e tente de novo."},
+                                status_code=429,
+                                headers={"Retry-After": str(max(1, math.ceil(espera))), "Cache-Control": "no-store"})
+    return await chamar(request)
+
+
+@app.middleware("http")
+async def registrar_acesso(request: Request, chamar):
+    inicio = time.perf_counter()
+    status = 500
+    try:
+        resposta = await chamar(request)
+        status = resposta.status_code
+        return resposta
+    finally:
+        rota = getattr(request.scope.get("route"), "path", "-")
+        log_de_acesso.info("%s %s %s %dms", request.method, rota, status, (time.perf_counter() - inicio) * 1000)
+
+
+@app.exception_handler(Ocupado)
+async def fila_cheia(request: Request, exc: Ocupado):
+    return JSONResponse({"detail": "Muita gente perguntando agora. Tente de novo em instantes."}, status_code=503,
+                        headers={"Retry-After": "10", "Cache-Control": "no-store"})
+
+
 @lru_cache
 def orq() -> Orquestrador:
     return Orquestrador()
@@ -92,7 +160,7 @@ def ficha(remedio_id: str = Path(pattern=r"^[a-z0-9_+]{1,60}$"), o: Orquestrador
 def perguntar(p: PerguntaEnviada, o: Orquestrador = Depends(orq)):
     """Sempre o pipeline multiagente completo, com as travas de segurança. Não existe `modo` aqui:
     a comparação dos modos é feita pelo scripts/avaliar.py, direto no Orquestrador."""
-    return montar_resposta(o.consultar(p.pergunta, p.medicamentos_em_uso), debug=config.DEBUG)
+    return montar_resposta(na_fila(o.consultar, p.pergunta, p.medicamentos_em_uso), debug=config.DEBUG)
 
 
 # ---------------- Semana 4: multimodal ----------------
@@ -128,7 +196,7 @@ async def perguntar_multimodal(pergunta: str = Form(""), medicamentos_em_uso: st
     som = await ler_com_limite(audio, config.AUDIO_MAX_BYTES) if audio else None
     try:
         return await run_in_threadpool(
-            assistente().responder, pergunta=pergunta or None, imagem=img, audio=som,
+            na_fila, assistente().responder, pergunta=pergunta or None, imagem=img, audio=som,
             medicamentos_em_uso=em_uso, max_segundos_audio=config.AUDIO_MAX_SEGUNDOS)
     except AudioLongoDemais as e:
         raise HTTPException(status_code=413, detail=str(e)) from None
@@ -174,7 +242,7 @@ async def ler_caixa(imagem: UploadFile = File(...), leitor: AgenteLeitorImagem =
     dados = await ler_com_limite(imagem, config.FOTO_MAX_BYTES)
     # Decodificar a foto e o OCR são pesados: fora do laço de eventos, para não travar as outras rotas.
     img = await run_in_threadpool(abrir_imagem_segura, dados, config.FOTO_MAX_PIXELS)
-    r = await run_in_threadpool(leitor.ler, img)
+    r = await run_in_threadpool(na_fila, leitor.ler, img)
     return montar_leitura(r)
 
 
@@ -185,7 +253,7 @@ async def transcrever_audio(audio: UploadFile = File(...), transcrever=Depends(t
     from .multimodal.voz import AudioIlegivel, AudioLongoDemais
     dados = await ler_com_limite(audio, config.AUDIO_MAX_BYTES)
     try:
-        r = await run_in_threadpool(transcrever, dados, max_segundos=config.AUDIO_MAX_SEGUNDOS)
+        r = await run_in_threadpool(na_fila, transcrever, dados, max_segundos=config.AUDIO_MAX_SEGUNDOS)
     except AudioLongoDemais as e:
         raise HTTPException(status_code=413, detail=str(e)) from None
     except AudioIlegivel:
