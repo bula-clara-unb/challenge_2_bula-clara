@@ -1,6 +1,7 @@
 import { LoadingStatus } from '@bula-clara/ui';
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { guardarFonte } from '../../estado/fontes';
 import { tentarDeNovo, usePergunta } from '../../estado/respostas';
 import { focarTituloPrincipal } from '../../moldura/foco';
 import { Moldura, type MolduraProps } from '../../moldura/Moldura';
@@ -71,7 +72,15 @@ export function Resposta() {
       conteudo = <SemResposta pergunta={estado.pergunta} resposta={resposta} />;
     } else {
       moldura = { rodape: caixa };
-      conteudo = <BlocoDaResposta pergunta={estado.pergunta} resposta={resposta} onPerguntar={perguntarAgora} />;
+      conteudo = (
+        <BlocoDaResposta
+          pergunta={estado.pergunta}
+          resposta={resposta}
+          onPerguntar={perguntarAgora}
+          // O trecho fica na memória da página; o router leva só o id (regra 5, docs/app-web.md, "Ficha").
+          onAbrirFonte={(fonte) => navigate('/remedio', { state: { id: guardarFonte(fonte) } })}
+        />
+      );
     }
   }
 

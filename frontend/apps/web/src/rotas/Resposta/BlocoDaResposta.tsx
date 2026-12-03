@@ -8,16 +8,21 @@ import {
   Prose,
   ProvenanceSeal,
   ReasoningSteps,
+  SourceChip,
   SuggestionChip,
   sugestoesDePerguntarMais,
   Text,
 } from '@bula-clara/ui';
 import type { RespostaNormal } from '../../dados';
+import type { FonteCitada } from '../../estado/fontes';
+import { fraseDaCitacao } from './citacoes';
 
 export interface BlocoDaRespostaProps {
   pergunta: string;
   resposta: RespostaNormal;
   onPerguntar: (pergunta: string) => void;
+  /** Toque num SourceChip: abre a Ficha na seção citada, com a frase que a citação acompanha. */
+  onAbrirFonte: (fonte: FonteCitada) => void;
 }
 
 function semCitacoes(texto: string) {
@@ -31,9 +36,9 @@ export function textoParaOuvir(resposta: RespostaNormal) {
 
 /**
  * A resposta normal, nas camadas da página Padrões/Bloco de resposta. Todo texto vem da API e entra
- * como texto do React (regra 8). Os chips de seção (SourceChip) entram com a tela da Ficha.
+ * como texto do React (regra 8). Cada trecho citado vira um SourceChip, que abre a Ficha na seção citada.
  */
-export function BlocoDaResposta({ pergunta, resposta, onPerguntar }: BlocoDaRespostaProps) {
+export function BlocoDaResposta({ pergunta, resposta, onPerguntar, onAbrirFonte }: BlocoDaRespostaProps) {
   const principal = resposta.medicamentos[0];
   const sugestoes = principal
     ? sugestoesDePerguntarMais({ remedio: { nome: principal }, outros: resposta.considerados_da_lista, pergunta })
@@ -72,6 +77,25 @@ export function BlocoDaResposta({ pergunta, resposta, onPerguntar }: BlocoDaResp
         <Prose>
           <p>{resposta.explicacao}</p>
         </Prose>
+      ) : null}
+      {resposta.trechos.length > 0 ? (
+        <div className="flex flex-wrap gap-2">
+          {resposta.trechos.map((trecho) => (
+            <SourceChip
+              key={trecho.numero}
+              numero={trecho.numero}
+              remedio={trecho.medicamento}
+              secao={trecho.secao}
+              onPress={() =>
+                onAbrirFonte({
+                  medicamento: trecho.medicamento,
+                  secao: trecho.secao,
+                  frase: fraseDaCitacao(resposta.explicacao, trecho.numero),
+                })
+              }
+            />
+          ))}
+        </div>
       ) : null}
       {resposta.bulas.length > 0 ? (
         <ProvenanceSeal bulas={resposta.bulas.map((bula) => ({ remedio: bula.medicamento, versao: bula.versao }))} />
