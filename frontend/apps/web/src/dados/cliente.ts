@@ -13,11 +13,13 @@ export class ErroDoCliente extends Error {
   }
 }
 
-/** Uma LLM na CPU pode levar dezenas de segundos: a pergunta espera até 90 s, o resto até 15 s. */
-export const TEMPO_MAXIMO = { perguntar: 90_000, padrao: 15_000 } as const;
+/** Uma LLM na CPU pode levar dezenas de segundos: a pergunta espera até 90 s, o resto até 15 s. O OCR e o
+ *  Whisper, também na CPU, esperam até 60 s. */
+export const TEMPO_MAXIMO = { perguntar: 90_000, captura: 60_000, padrao: 15_000 } as const;
 
 interface Pedido {
   metodo?: 'GET' | 'POST';
+  /** JSON, ou FormData para enviar arquivo (a foto e o áudio): aí o navegador monta o multipart. */
   corpo?: unknown;
   tempoMaximoMs?: number;
   /** Para quem chamou poder cancelar (a pessoa saiu da tela ou mandou outra pergunta). */
@@ -58,8 +60,8 @@ export async function pedir<T>(
   try {
     const resposta = await fetch(`/api${caminho}`, {
       method: metodo,
-      headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      headers: corpo === undefined || corpo instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
+      body: corpo === undefined ? undefined : corpo instanceof FormData ? corpo : JSON.stringify(corpo),
       signal: controle.signal,
       cache: 'no-store',
     });
