@@ -62,6 +62,8 @@ subir() {
 }
 
 cp -f "$novo/compose.prod.yml" "$novo/Caddyfile" .
+# O Caddy roda sem capacidades (nem a de ler arquivo alheio): o Caddyfile tem que ser legível por todos.
+chmod 0644 compose.prod.yml Caddyfile
 escrever_env "$REGISTRO/bula-clara-api:sha-$sha" "$REGISTRO/bula-clara-ollama:sha-$sha"
 if subir; then
   docker image prune -af >/dev/null
