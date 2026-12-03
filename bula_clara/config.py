@@ -6,7 +6,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 DADOS = Path(os.getenv("BULA_DADOS", RAIZ / "data"))
 PASTA_PDFS = DADOS / "bulas"            # PDFs baixados da ANVISA
 ARQ_CHUNKS = DADOS / "chunks.jsonl"     # saída da ingestão
-PASTA_INDICE = DADOS / "indice"         # ChromaDB persistente
+PASTA_INDICE = Path(os.getenv("BULA_INDICE", DADOS / "indice"))   # ChromaDB persistente (em produção, no /tmp)
 ARQ_MANIFESTO = DADOS / "manifesto.json"
 PASTA_RELATORIOS = DADOS / "relatorios"
 VERSAO_PARSER = "1.0"
@@ -52,3 +52,19 @@ FOTO_MAX_BYTES = 5 * 1024 * 1024
 FOTO_MAX_PIXELS = 25_000_000          # acima disso a imagem é recusada (proteção contra "bomba de descompressão")
 AUDIO_MAX_BYTES = 2 * 1024 * 1024
 AUDIO_MAX_SEGUNDOS = 60
+
+# ---------------- Produção (#29, docs/docker.md) ----------------
+# Origem do app na Vercel, separadas por vírgula. Vazio: sem CORS (o dev usa o proxy do Vite, mesma origem).
+ORIGENS_PERMITIDAS = [o.strip() for o in os.getenv("BULA_ORIGENS_PERMITIDAS", "").split(",") if o.strip()]
+# Limite por IP: só contra um cliente descontrolado. Folgado de propósito, porque uma turma inteira no Wi-Fi da
+# UnB sai por um IP só. Quem segura a VM numa rajada é a fila da LLM, logo abaixo.
+LIMITE_POR_IP = os.getenv("BULA_LIMITE_POR_IP", "1") == "1"
+LIMITE_PESADO_POR_MINUTO = int(os.getenv("BULA_LIMITE_PESADO_POR_MINUTO", "60"))
+LIMITE_LEVE_POR_MINUTO = int(os.getenv("BULA_LIMITE_LEVE_POR_MINUTO", "300"))
+# Fila das rotas pesadas (LLM, OCR, Whisper): uma por vez, até 3 esperando; depois disso, 503.
+FILA_EXECUTANDO = 1
+FILA_ESPERANDO = int(os.getenv("BULA_FILA_ESPERANDO", "3"))
+# O /falar (pyttsx3) fica desligado na imagem de produção: o app fala pela voz do aparelho.
+FALAR = os.getenv("BULA_FALAR", "1") == "1"
+# Carregar o índice, a LLM e o Whisper antes de aceitar pedidos (ligado só na imagem de produção).
+AQUECER = os.getenv("BULA_AQUECER") == "1"
