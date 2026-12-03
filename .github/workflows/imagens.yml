@@ -111,3 +111,36 @@ jobs:
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
+
+  deploy:
+    name: Deploy na VM
+    needs: imagens
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: producao
+    concurrency:
+      group: deploy-producao
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Deploy
+        id: deploy
+        env:
+          CHAVE: ${{ secrets.DEPLOY_SSH_KEY }}
+          HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$CHAVE" ] || [ -z "$HOSTS" ]; then
+            echo "::warning::Deploy desligado: faltam os secrets do environment producao (docs/docker.md)."
+            echo "feito=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$HOSTS" > ~/.ssh/known_hosts
+          # A chave só roda o deploy.sh: não manda comando nem arquivo nenhum.
+          ssh -i ~/.ssh/deploy -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            deploy@bula-clara.spaincentral.cloudapp.azure.com
+          echo "feito=true" >> "$GITHUB_OUTPUT"
+      - name: Smoke test
+        if: steps.deploy.outputs.feito == 'true'
+        run: scripts/smoke_producao.sh
