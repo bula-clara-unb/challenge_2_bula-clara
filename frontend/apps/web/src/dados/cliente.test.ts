@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod/mini';
-import { ErroDoCliente, foiCancelada, pedir } from './cliente';
+import { ErroDoCliente, foiCancelada, pedir, urlDaApi } from './cliente';
 
 const esquema = z.strictObject({ ok: z.boolean() });
 
@@ -141,5 +141,18 @@ describe('pedir', () => {
     const erro = await pedido.catch((e: unknown) => e);
     expect(foiCancelada(erro)).toBe(true);
     expect(erro).not.toBeInstanceOf(ErroDoCliente);
+  });
+});
+
+describe('urlDaApi', () => {
+  it('sem base (dev), usa o /api do proxy do Vite', () => {
+    expect(urlDaApi('/saude', '')).toBe('/api/saude');
+    expect(urlDaApi('/saude', undefined)).toBe('/api/saude');
+  });
+
+  it('com a base da produção, chama a VM direto, sem barra dobrada', () => {
+    expect(urlDaApi('/perguntar', 'https://bula-clara.spaincentral.cloudapp.azure.com/')).toBe(
+      'https://bula-clara.spaincentral.cloudapp.azure.com/api/perguntar',
+    );
   });
 });

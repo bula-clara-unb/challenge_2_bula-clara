@@ -43,6 +43,12 @@ function tipoDoStatus(status: number): TipoDeErro {
   return status >= 500 || status === 408 || status === 429 ? 'rede' : 'formato';
 }
 
+/** Em produção, a API fica em outra origem (docs/docker.md): `VITE_API_URL` é a base dela. Em dev fica vazia e o
+ *  proxy do Vite atende o /api. Os caminhos são os mesmos nos dois casos, porque o Caddy também tira o /api. */
+export function urlDaApi(caminho: string, base: string | undefined = import.meta.env.VITE_API_URL): string {
+  return `${(base ?? '').replace(/\/+$/, '')}/api${caminho}`;
+}
+
 /** Chama a API em /api, com tempo máximo, cancelamento e validação pelo contrato. */
 export async function pedir<T>(
   caminho: string,
@@ -58,7 +64,7 @@ export async function pedir<T>(
   // O tempo máximo e o cancelamento valem do pedido até o fim da leitura do corpo.
   let etapa: 'pedido' | 'corpo' = 'pedido';
   try {
-    const resposta = await fetch(`/api${caminho}`, {
+    const resposta = await fetch(urlDaApi(caminho), {
       method: metodo,
       headers: corpo === undefined || corpo instanceof FormData ? undefined : { 'Content-Type': 'application/json' },
       body: corpo === undefined ? undefined : corpo instanceof FormData ? corpo : JSON.stringify(corpo),
