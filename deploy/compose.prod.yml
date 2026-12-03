@@ -40,7 +40,8 @@ services:
     environment:
       BULA_ORIGENS_PERMITIDAS: ${ORIGEM_DO_APP}
     tmpfs: ["/tmp:size=256m"]
-    mem_limit: 1600m
+    # Embeddings, Whisper e o índice no /tmp (tmpfs conta como memória): uns 1,5 GB parada (medido no Mac).
+    mem_limit: 2000m
     networks: [interna]
     depends_on:
       ollama:
