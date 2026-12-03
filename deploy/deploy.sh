@@ -54,7 +54,11 @@ esperar_saude() {
 }
 
 subir() {
-  dc pull && dc up -d --remove-orphans && dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile && esperar_saude
+  # O Caddyfile é montado como arquivo: o up não percebe quando ele muda, por isso o reload. Na primeira vez o Caddy
+  # pode ainda estar subindo e o reload falhar; aí ele é reiniciado e lê o arquivo novo do mesmo jeito.
+  dc pull && dc up -d --remove-orphans \
+    && { dc exec -T caddy caddy reload --config /etc/caddy/Caddyfile || dc restart caddy; } \
+    && esperar_saude
 }
 
 cp -f "$novo/compose.prod.yml" "$novo/Caddyfile" .
