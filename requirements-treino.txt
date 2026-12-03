@@ -1,0 +1,4 @@
+# Fine-tuning LoRA (Colab, scripts/treinar_lora.py e scripts/exportar_gguf.sh). Instalar além do requirements.txt.
+-r requirements.txt
+peft>=0.12
+accelerate>=0.33

@@ -1,0 +1,44 @@
+name: Produção no ar
+
+# Confere a API de produção a cada 30 minutos (docs/docker.md, "Operação"). Se falhar duas vezes seguidas,
+# abre uma issue com o rótulo producao-fora-do-ar. Quando volta, fecha. Não guarda nada da resposta.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Conferir /api/saude
+        id: saude
+        run: |
+          for tentativa in 1 2; do
+            if curl -fsS --max-time 20 https://bula-clara.spaincentral.cloudapp.azure.com/api/saude >/dev/null; then
+              echo "ok=true" >> "$GITHUB_OUTPUT"; exit 0
+            fi
+            [ "$tentativa" = 1 ] && sleep 60
+          done
+          echo "ok=false" >> "$GITHUB_OUTPUT"
+      - name: Abrir ou fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OK: ${{ steps.saude.outputs.ok }}
+        run: |
+          gh label create producao-fora-do-ar --color B60205 \
+            --description "A API de produção não respondeu (saude.yml)" -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          aberta=$(gh issue list -R "$GITHUB_REPOSITORY" --label producao-fora-do-ar --state open --json number -q '.[0].number')
+          agora=$(date -u '+%d/%m/%Y %H:%M UTC')
+          if [ "$OK" = "true" ]; then
+            if [ -n "$aberta" ]; then
+              gh issue close "$aberta" -R "$GITHUB_REPOSITORY" -c "Voltou a responder em $agora."
+            fi
+          elif [ -z "$aberta" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --label producao-fora-do-ar -t "Produção fora do ar" \
+              -b "O /api/saude não respondeu duas vezes seguidas em $agora. Se a VM foi parada de propósito para economizar crédito, pode fechar. Senão, ver a seção Operação do docs/docker.md."
+          fi

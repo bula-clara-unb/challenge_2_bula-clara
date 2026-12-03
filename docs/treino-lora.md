@@ -29,3 +29,19 @@ Isso gera o arquivo `data/chunks.jsonl` (com os 15 medicamentos do MVP).
 - Os diretórios `modelos/` e `resultados/*.json` ficam fora do Git (`.gitignore`).
 - Ao final do notebook, baixe `lora_e_resultados.zip` (ou salve direto no Google Drive) e publique o adaptador no Drive do grupo ou em uma **GitHub Release**.
 - O relatório (`resultados/relatorio_treino_lora.md`) e o gráfico (`resultados/grafico_perda_lora.png` / `.svg`) podem ser anexados na issue #2 ou no relatório final (#14).
+
+## 4. Levar o LoRA para a produção (Ollama)
+
+A produção roda a LLM no Ollama (`docs/docker.md`), que lê modelos em GGUF. Depois do treino, no Colab:
+
+```bash
+pip install -r requirements-treino.txt
+bash scripts/exportar_gguf.sh modelos/bula-clara-lora modelos/gguf
+gh release create modelo-lora-v1 modelos/gguf/bula-clara-q4_K_M.gguf --title "LoRA do Bula Clara (GGUF q4_K_M)"
+```
+
+Depois, no `.github/workflows/imagens.yml`, trocar `MODELO: base` por `MODELO: lora`, com a URL do arquivo na
+Release em `GGUF_URL` e o SHA-256 que o script imprimiu em `GGUF_SHA256`.
+
+O modelo quantizado pode responder um pouco diferente do que roda no `transformers`. Os números da avaliação
+(#7) que vão para o relatório têm que ser medidos de novo com `BULA_LLM=ollama` e esse modelo.

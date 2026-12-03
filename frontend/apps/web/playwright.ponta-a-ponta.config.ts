@@ -14,7 +14,7 @@ export default defineConfig({
     {
       command:
         `cd ${raiz} && ${python} scripts/dados_de_exemplo.py data/exemplo-e2e && ` +
-        `BULA_DADOS=data/exemplo-e2e BULA_LLM=mock BULA_RECUPERADOR=tfidf ` +
+        `BULA_DADOS=data/exemplo-e2e BULA_LLM=mock BULA_RECUPERADOR=tfidf BULA_LIMITE_POR_IP=0 ` +
         `${python} -m uvicorn bula_clara.api:app --host 127.0.0.1 --port 8000`,
       url: 'http://127.0.0.1:8000/saude',
       reuseExistingServer: !process.env.CI,
