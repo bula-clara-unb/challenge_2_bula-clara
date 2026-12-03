@@ -88,7 +88,7 @@ Cada fase vira um PR para a `dev`, nesta ordem. A conversão do LoRA corre em pa
 - Job de deploy no `imagens.yml`, environment `producao` e chave de deploy.
 - `frontend/vercel.json` com os cabeçalhos, e o projeto na Vercel apontando para a `main`.
 - Workflow de disponibilidade (`saude.yml`).
-- Texto da página Sobre dizendo onde a pergunta é processada (Espanha, sem guardar, sem terceiros), igual ao `docs/etica.md`.
+- Texto de privacidade novo na página Sobre (o mesmo do `docs/etica.md`).
 - Medir RAM e tempo de resposta na VM e registrar aqui.
 
 **Pronto quando:** o app na Vercel responde perguntas pela VM com HTTPS, o smoke test do deploy passa, a medição está registrada, e as condições de "Antes de abrir ao público" estão cumpridas.
@@ -253,9 +253,8 @@ O Caddy fica como root porque um usuário comum com `no-new-privileges` não con
 
 - Nada é guardado: sem banco, sem log com conteúdo, sem cache de resposta (`no-store` na API e nenhum `runtimeCaching` no service worker).
 - Nada sai para terceiros: a LLM, os embeddings, o OCR e o Whisper rodam na VM, e a Vercel entrega só arquivos estáticos.
-- O que precisa ficar escrito na página Sobre e no `docs/etica.md`:
-  - a pergunta é processada num servidor na Espanha (União Europeia), operado pela Microsoft Azure, e não é guardada;
-  - a Vercel vê o endereço IP de quem abre o app, como qualquer site, mas não vê as perguntas.
+- O `docs/etica.md` registra os detalhes: a pergunta é processada num servidor na Espanha (União Europeia), operado pela Microsoft Azure, e não é guardada; a Vercel vê o endereço IP de quem abre o app, como qualquer site, mas não vê as perguntas.
+- A página Sobre resume em uma frase: processado num servidor seguro da Microsoft, sem guardar e sem repassar.
 
 ### O que continua sendo risco
 
@@ -325,7 +324,7 @@ O item 1 do `etica.md` foi reescrito junto com esta spec para descrever o que ac
 
 Continua valendo o que já valia: nenhum terceiro recebe a pergunta, não há login e nada é guardado.
 
-A página Sobre do app tem que dizer o mesmo em palavras simples. Isso entra na fase 3 e é condição para abrir ao público.
+A página Sobre resume isso numa frase (o texto está no `docs/etica.md`). Ela entra na fase 3 e é condição para abrir ao público.
 
 ## Antes de abrir ao público
 
@@ -333,7 +332,7 @@ O app só é divulgado fora do grupo quando:
 
 - a **#37** está fechada (as checagens do `seguranca_pos` rodam em toda resposta, e não só quando há dose inventada);
 - o limite por IP e a fila da LLM estão no ar (o que faltava da #34);
-- a página Sobre diz onde a pergunta é processada, como o `docs/etica.md` (seção anterior);
+- a página Sobre tem o texto de privacidade novo, o mesmo do `docs/etica.md`;
 - o smoke test passa, e a medição da VM está registrada aqui.
 
 Os falsos positivos da #57 deixam a experiência pior, mas não deixam passar resposta perigosa, então não travam a abertura.

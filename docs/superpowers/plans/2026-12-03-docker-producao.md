@@ -1315,15 +1315,15 @@ git commit -m "feat: app chama a API pela VITE_API_URL em produção (#29)"
 - Modify: `frontend/apps/web/src/rotas/Sobre/Sobre.tsx`, `frontend/apps/web/src/rotas/Sobre/Sobre.test.tsx`, `frontend/packages/ui/src/docs/3-conteudo-e-voz/3-TextosDaInterface.mdx`
 
 O texto novo segue o `docs/etica.md` corrigido. Ele muda um texto do protótipo, e o motivo vai no PR.
-**Antes de escrever, mostrar a frase ao usuário e esperar o OK** ([[ethics-hard-constraint]]). Ela é uma promessa pública de privacidade. A frase abaixo é a proposta.
+A frase foi escrita pelo usuário e aprovada (03/12/2026). O `docs/etica.md` cita a mesma frase.
 
 - [ ] **Passo 1: teste que falha (`Sobre.test.tsx`)**
 
-Depois da linha `expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('A foto da caixa é usada só para ler o nome.');`:
+Trocar a linha `expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('A foto da caixa é usada só para ler o nome.');` (a frase mudou) por:
 ```tsx
+    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('As fotos são usadas apenas para ler o nome do medicamento.');
     // Onde a pergunta é processada (docs/etica.md, #29): tem que estar escrito para quem usa.
-    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('na Espanha');
-    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('A Vercel, que entrega as telas, vê só o endereço de internet');
+    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('servidor seguro da Microsoft');
 ```
 
 - [ ] **Passo 2: rodar e ver falhar**
@@ -1336,13 +1336,13 @@ cd frontend && pnpm --filter @bula-clara/web test -- src/rotas/Sobre; cd ..
 
 ```tsx
   privacidadeTexto:
-    'Não pedimos login. Suas perguntas, fotos e áudios são processados num servidor do projeto, alugado da Microsoft na Espanha, e não são guardados nem repassados a ninguém. A Vercel, que entrega as telas, vê só o endereço de internet de quem abre o app, nunca as perguntas. A foto da caixa é usada só para ler o nome. A voz da resposta é gerada no próprio aparelho.',
+    'Não pedimos login. Suas perguntas, fotos e áudios são processados num servidor seguro da Microsoft e não são guardados nem repassados. As fotos são usadas apenas para ler o nome do medicamento. A voz da resposta é gerada no próprio aparelho.',
 ```
 
 - [ ] **Passo 4: mesma frase na página Textos da interface (linha ~216 do `.mdx`)**
 
 ```mdx
-    { situacao: 'Sua privacidade', texto: 'Não pedimos login. Suas perguntas, fotos e áudios são processados num servidor do projeto, alugado da Microsoft na Espanha, e não são guardados nem repassados a ninguém. A Vercel, que entrega as telas, vê só o endereço de internet de quem abre o app, nunca as perguntas. A foto da caixa é usada só para ler o nome. A voz da resposta é gerada no próprio aparelho.', dono: 'interface' },
+    { situacao: 'Sua privacidade', texto: 'Não pedimos login. Suas perguntas, fotos e áudios são processados num servidor seguro da Microsoft e não são guardados nem repassados. As fotos são usadas apenas para ler o nome do medicamento. A voz da resposta é gerada no próprio aparelho.', dono: 'interface' },
 ```
 
 - [ ] **Passo 5: rodar e commit**
