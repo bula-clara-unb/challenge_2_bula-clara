@@ -45,10 +45,8 @@ export function Moldura({
   const onPerguntar = rodape?.onPerguntar;
 
   useEffect(() => {
-    if (captura) {
-      focarTituloPrincipal(); // o título da câmera ou do gravador (regra 6)
-      return;
-    }
+    // Ao abrir, quem foca o título é a própria Captura: ela é lazy, e na 1ª vez o h1 dela ainda não existe aqui.
+    if (captura) return;
     const destino = focoAoVoltar.current;
     focoAoVoltar.current = null;
     if (destino === 'caixa') rodapeRef.current?.querySelector<HTMLElement>('input, textarea')?.focus();

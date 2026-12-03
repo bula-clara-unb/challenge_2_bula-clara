@@ -31,7 +31,7 @@ const LEITURA = {
   mensagem: 'Identifiquei na foto: losartana (50mg).',
 };
 
-function montar(tipo: 'foto' | 'voz') {
+function montar(tipo: 'foto' | 'voz', container?: HTMLElement) {
   const props = { tipo, onPerguntar: vi.fn(), onFechar: vi.fn(), onDigitar: vi.fn() };
   // O erro de rede usa o aviso legal do /saude (react-query): sem rede no teste, ele só não aparece.
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
@@ -39,6 +39,7 @@ function montar(tipo: 'foto' | 'voz') {
     <QueryClientProvider client={cliente}>
       <Captura {...props} />
     </QueryClientProvider>,
+    container ? { container } : undefined,
   );
   return props;
 }
@@ -47,6 +48,14 @@ describe('Captura (#49)', () => {
   beforeEach(() => {
     api.lerCaixa.mockReset().mockResolvedValue(LEITURA);
     api.transcrever.mockReset().mockResolvedValue({ texto: ' Posso tomar ibuprofeno com losartana? ', duracao_s: 3 });
+  });
+
+  it('ao montar, põe o foco no título (a tela é lazy: a Moldura não acharia o h1 a tempo)', () => {
+    const conteudo = document.body.appendChild(document.createElement('main'));
+    conteudo.id = 'conteudo';
+    montar('foto', conteudo);
+    expect(screen.getByRole('heading', { name: 'Fotografar a caixa' })).toHaveFocus();
+    conteudo.remove();
   });
 
   it('foto: "sim" manda a pergunta sobre o remédio lido, e só ele', async () => {

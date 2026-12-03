@@ -2,6 +2,7 @@ import { CameraCapture, OcrConfirm, TranscriptConfirm, VoiceRecorder } from '@bu
 import { useEffect, useRef, useState } from 'react';
 import { ErroDoCliente, foiCancelada, type TipoDeErro } from '../dados/cliente';
 import { lerCaixa, transcrever } from '../dados/captura';
+import { focarTituloPrincipal } from './foco';
 import { ErroDaPergunta } from '../rotas/Resposta/ErroDaPergunta';
 
 export type TipoDeCaptura = 'foto' | 'voz';
@@ -38,6 +39,12 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
   // Muda a cada "tentar de novo": a câmera ou o gravador começam do zero.
   const [rodada, setRodada] = useState(0);
   const controle = useRef<AbortController | null>(null);
+
+  // Foco no título da câmera ou do gravador (regra 6). Fica aqui, e não na Moldura, porque esta tela é lazy:
+  // só quando ela monta o h1 existe, mesmo numa conexão lenta.
+  useEffect(() => {
+    focarTituloPrincipal();
+  }, []);
 
   // Saiu da captura (fechou, confirmou ou trocou de tela) com uma leitura em andamento: cancela.
   useEffect(() => () => controle.current?.abort(), []);
