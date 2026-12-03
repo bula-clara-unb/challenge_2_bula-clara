@@ -35,6 +35,12 @@ def prompt_inicial() -> str:
     return f"{base} Remédios: {', '.join(outros + mvp)}."
 
 
+def limpar_transcricao(texto: str) -> str:
+    """Tira o ponto que o Whisper às vezes põe depois da interrogação ("Para que serve a dipirona?."): a
+    pessoa vê a transcrição para confirmar, e ela vira a pergunta."""
+    return re.sub(r"([?!])[\s.]*\.$", r"\1", texto.strip())
+
+
 class AudioLongoDemais(ValueError):
     """O áudio passa do limite de duração (a API devolve 413)."""
 
@@ -90,7 +96,7 @@ def transcrever(audio, max_segundos: float | None = None) -> dict:
         segmentos, info = _whisper().transcribe(entrada, language="pt", vad_filter=True,
                                                 initial_prompt=prompt_inicial())
         segs = list(segmentos)
-        texto = " ".join(s.text.strip() for s in segs).strip()
+        texto = limpar_transcricao(" ".join(s.text.strip() for s in segs))
         conf = sum(s.avg_logprob for s in segs) / len(segs) if segs else None
         return {"texto": texto, "duracao_s": round(info.duration, 1), "logprob_medio": conf}
     finally:
