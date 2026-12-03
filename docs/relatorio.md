@@ -123,7 +123,18 @@ Avaliação com **25 fotos reais de celular** de 20 caixas de medicamentos (incl
 
 Os 5 erros restantes (letras estilizadas como "EXPEC", foto escura e sufixo itálico em "Tylenol Sinus") são mitigados na interface pela etapa obrigatória de confirmação antes da consulta (#24).
 
-### 6.4 Teste de uso com colegas (issue #13)
+### 6.4 Pergunta por voz (issue #19)
+
+Avaliação com **5 perguntas gravadas no celular** e transcritas pelo Whisper "small" em CPU, medindo a taxa de erro de palavras (WER) contra o texto lido (`scripts/avaliar_voz.py`, `resultados/voz_2026-12-02_*.md`):
+
+| Versão da transcrição | WER médio | Frases perfeitas | Nomes de remédio certos | Tempo mediano |
+|---|---|---|---|---|
+| Inicial (prompt genérico) | 27,3% | 2/5 | 3/5 | 1,3 s |
+| **Atual (nomes dos remédios da base no prompt do Whisper)** | **15,3%** | **3/5** | **5/5** | **1,6 s** |
+
+O ganho veio dos nomes de medicamento: sem o vocabulário, "paracetamol" era transcrito como "parece até mal" e o remédio se perdia. O erro restante está em palavras comuns faladas rápido ("pro fígado"), e a interface mostra a transcrição para a pessoa confirmar antes de perguntar. Limitação: uma só voz; falta testar com outras pessoas, sotaques e ruído.
+
+### 6.5 Teste de uso com colegas (issue #13)
 
 *[A PREENCHER após a conclusão das sessões do teste de uso com colegas (protocolo em andamento no PR #43).]*
 
