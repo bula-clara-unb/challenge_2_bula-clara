@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import aviso from '../../../e2e/cenarios/aviso-de-dose.json';
 import comData from '../../../e2e/cenarios/com-data.json';
@@ -14,7 +15,7 @@ function normal(cenario: unknown): RespostaNormal {
 }
 
 function montar(resposta: RespostaNormal) {
-  render(<BlocoDaResposta pergunta="Posso tomar ibuprofeno com losartana?" resposta={resposta} onPerguntar={vi.fn()} />);
+  render(<BlocoDaResposta pergunta="Posso tomar ibuprofeno com losartana?" resposta={resposta} onPerguntar={vi.fn()} onAbrirFonte={vi.fn()} />);
 }
 
 describe('BlocoDaResposta', () => {
@@ -26,6 +27,7 @@ describe('BlocoDaResposta', () => {
       screen.getByText('Sua pergunta'),
       screen.getByRole('heading', { level: 1 }),
       screen.getAllByRole('heading', { level: 2 })[0],
+      screen.getByRole('button', { name: /\[1\] Na bula: Losartana · seção 4/ }),
       screen.getByText(/Bula oficial ANVISA/),
       screen.getByText('Perguntar mais'),
       screen.getByText(interacao.aviso_legal),
@@ -34,6 +36,18 @@ describe('BlocoDaResposta', () => {
       const antes = ordem[i - 1] as Node;
       expect(antes.compareDocumentPosition(ordem[i] as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
+  });
+
+  it('um chip por trecho citado, que manda remédio, seção e a frase da citação', async () => {
+    const onAbrirFonte = vi.fn();
+    render(<BlocoDaResposta pergunta="?" resposta={normal(interacao)} onPerguntar={vi.fn()} onAbrirFonte={onAbrirFonte} />);
+    expect(screen.getAllByRole('button', { name: /Na bula:/ })).toHaveLength(interacao.trechos.length);
+    await userEvent.click(screen.getByRole('button', { name: /\[2\] Na bula: Ibuprofeno · seção 4/ }));
+    expect(onAbrirFonte).toHaveBeenCalledWith({
+      medicamento: 'Ibuprofeno',
+      secao: 4,
+      frase: 'O uso com anti-hipertensivos pode reduzir o efeito desses medicamentos de teste.',
+    });
   });
 
   it('a interação usa o título do nível certo, com a frase da bula', () => {

@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent } from 'storybook/test';
 import { sugestoesDePerguntarMais } from './perguntarMais';
-import { SourceChip, SuggestionChip } from './SourceChip';
+import { SourceChip } from './SourceChip';
+import { SuggestionChip } from './SuggestionChip';
 
 const meta = {
   title: 'Componentes/Domínio/SourceChip',

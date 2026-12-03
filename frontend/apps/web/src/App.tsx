@@ -11,6 +11,9 @@ import { Perguntar } from './rotas/Perguntar/Perguntar';
 // A Resposta usa muitos componentes do design system: carrega só quando precisa, para o JavaScript
 // inicial caber no orçamento (docs/app-web.md). O foco ao chegar fica com a própria tela.
 const Resposta = lazy(() => import('./rotas/Resposta/Resposta').then((m) => ({ default: m.Resposta })));
+// A Ficha do remédio (#46) também carrega sob demanda: só se chega a ela por um chip da Resposta. O foco
+// ao abrir fica com a tela (moldura/focoSobDemanda.ts).
+const Remedio = lazy(() => import('./rotas/Remedio/Remedio'));
 // Meus remédios (busca e consentimento) também carrega sob demanda; o foco ao abrir fica com a tela
 // (moldura/focoSobDemanda.ts).
 const MeusRemedios = lazy(() => import('./rotas/MeusRemedios/MeusRemedios'));
@@ -80,6 +83,14 @@ export const rotas: RouteObject[] = [
         element: (
           <Suspense fallback={null}>
             <Resposta />
+          </Suspense>
+        ),
+      },
+      {
+        path: 'remedio',
+        element: (
+          <Suspense fallback={null}>
+            <Remedio />
           </Suspense>
         ),
       },

@@ -1,12 +1,6 @@
 import { FileText } from '@phosphor-icons/react';
 import { Button as AriaButton } from 'react-aria-components';
-
-/** Visual do chip (texto azul-escuro sobre azul-claro, 11:1), igual ao da Tag. */
-const classesDoChip =
-  'inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-controle border border-transparent bg-chip-fundo ' +
-  'px-3 py-2 text-start text-apoio text-chip-texto transition-colors duration-rapida ease-out ' +
-  'data-hovered:border-chip-texto data-pressed:border-chip-texto outline-none data-focus-visible:foco-visivel ' +
-  'alto-contraste:border-(length:--bc-borda-controle) alto-contraste:border-text-default';
+import { classesDoChip } from './classes';
 
 export interface SourceChipProps {
   /** O número da citação na explicação ([1], [2]…). */
@@ -33,22 +27,6 @@ export function SourceChip({ numero, remedio, secao, onPress }: SourceChipProps)
           {remedio} · seção {secao}
         </b>
       </span>
-    </AriaButton>
-  );
-}
-
-export interface SuggestionChipProps {
-  /** A pergunta sugerida, saída de um modelo fixo ("Como tomar a losartana?"). */
-  children: string;
-  /** Faz a pergunta. */
-  onPress: () => void;
-}
-
-/** Sugestão de "Perguntar mais" e exemplo da primeira visita: o mesmo visual do SourceChip, sem ícone. */
-export function SuggestionChip({ children, onPress }: SuggestionChipProps) {
-  return (
-    <AriaButton onPress={onPress} className={classesDoChip}>
-      {children}
     </AriaButton>
   );
 }

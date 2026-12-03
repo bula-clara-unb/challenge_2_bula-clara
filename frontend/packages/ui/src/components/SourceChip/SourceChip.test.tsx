@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { sugestoesDePerguntarMais } from './perguntarMais';
 import { SECOES_DA_BULA } from './secoes';
-import { SourceChip, SuggestionChip } from './SourceChip';
+import { SourceChip } from './SourceChip';
+import { SuggestionChip } from './SuggestionChip';
 
 describe('SourceChip', () => {
   it('liga a citação à seção da bula e abre a ficha pelo botão', async () => {
