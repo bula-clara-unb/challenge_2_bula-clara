@@ -46,6 +46,20 @@ pytest -q                               # testes (não precisam de modelo)
 
 Variáveis úteis: `BULA_LLM=hf|ollama|mock`, `BULA_RECUPERADOR=chroma|tfidf`, `BULA_LORA=caminho/do/adaptador`.
 
+## Rodar com Docker
+
+Sem instalar Python, Tesseract nem torch (detalhes em [`docs/docker.md`](docs/docker.md)):
+
+```bash
+docker compose run --rm api preparar        # primeira vez: ingestão das bulas e índice
+docker compose up                            # API em http://127.0.0.1:8000, com o Ollama
+docker compose run --rm --no-deps -e BULA_RECUPERADOR=tfidf api pytest -q
+BULA_LLM=mock docker compose up --no-deps api   # sem o Ollama, para máquinas com pouca memória
+```
+
+No Mac com chip Apple, ligue "Use Rosetta for x86_64/amd64 emulation" no Docker Desktop: a imagem é a
+mesma da produção (Linux x86_64). O app continua com `pnpm dev` em `frontend/` e fala com a API pela porta 8000.
+
 > ⚠️ Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800-722-6001.
 
 ## Semana 4 — Multimodal (foto e voz)
