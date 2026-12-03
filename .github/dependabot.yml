@@ -1,0 +1,19 @@
+# Atualizações semanais, sempre para a dev (a main só recebe da dev: docs/docker.md e estratégia de branches).
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: "/"
+    target-branch: dev
+    schedule: { interval: weekly }
+  - package-ecosystem: npm
+    directory: "/frontend"
+    target-branch: dev
+    schedule: { interval: weekly }
+  - package-ecosystem: docker
+    directory: "/docker"
+    target-branch: dev
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: "/"
+    target-branch: dev
+    schedule: { interval: weekly }
