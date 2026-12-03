@@ -34,7 +34,7 @@ pergunta ─► Segurança (pré) ─► Identificador ─► Recuperador (RAG) 
 
 ```bash
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt   # o -dev é só para o pytest
 python scripts/baixar_bulas.py          # ou baixe os PDFs à mão para data/bulas/ (ver docs/base-bulas.md)
 python scripts/validar_bulas.py         # confere se os 15 do MVP têm ≥ 8/9 seções
 python -m bula_clara.ingestao
