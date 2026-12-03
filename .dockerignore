@@ -1,0 +1,8 @@
+# Só o que as imagens usam (docs/docker.md). O dev monta o código pelo volume.
+*
+!bula_clara/
+!data/bulas/
+!docker/
+!requirements*.txt
+**/__pycache__
+**/*.pyc
