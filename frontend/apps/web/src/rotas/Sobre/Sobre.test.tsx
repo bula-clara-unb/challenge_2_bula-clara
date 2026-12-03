@@ -23,7 +23,9 @@ describe('Sobre', () => {
     expect(screen.getByText(TEXTOS_DO_SOBRE.privacidadeTexto)).toBeInTheDocument();
     expect(screen.getByText('Para aumentar a letra, use o botão A+ no topo. Agora: 100%.')).toBeInTheDocument();
     // Com a foto no app (#49), a privacidade conta que ela só serve para ler o nome.
-    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('A foto da caixa é usada só para ler o nome.');
+    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('As fotos são usadas apenas para ler o nome do medicamento.');
+    // Onde a pergunta é processada (docs/etica.md, #29): tem que estar escrito para quem usa.
+    expect(TEXTOS_DO_SOBRE.privacidadeTexto).toContain('servidor seguro da Microsoft');
   });
 
   it('os contatos de emergência vêm do /saude, na ordem e com o 0800 formatado', async () => {

@@ -7,8 +7,8 @@ import { Moldura } from '../../moldura/Moldura';
 
 /**
  * Os textos da tela, os do protótipo aprovado (.superpowers/referencias/bula-clara-prototipo.html), que
- * também estão na página Conteúdo e voz/Textos da interface (regra 3). A frase da foto ("A foto da caixa é
- * usada só para ler o nome.") entra com a foto (#49): até lá, o app não tem câmera e o texto não seria verdade.
+ * também estão na página Conteúdo e voz/Textos da interface (regra 3). A frase da privacidade mudou em
+ * relação ao protótipo: diz onde a pergunta é processada, como o docs/etica.md (#29).
  */
 export const TEXTOS_DO_SOBRE = {
   titulo: 'Sobre o Bula Clara',
@@ -20,7 +20,7 @@ export const TEXTOS_DO_SOBRE = {
   aumentarLetra: (escala: number) => `Para aumentar a letra, use o botão A+ no topo. Agora: ${escala}%.`,
   privacidade: 'Sua privacidade',
   privacidadeTexto:
-    'Não pedimos login. Suas perguntas e respostas não são guardadas. A foto da caixa é usada só para ler o nome. A voz da resposta é gerada no próprio aparelho.',
+    'Não pedimos login. Suas perguntas, fotos e áudios são processados num servidor seguro da Microsoft e não são guardados nem repassados. As fotos são usadas apenas para ler o nome do medicamento. A voz da resposta é gerada no próprio aparelho.',
   emergencia: 'Em caso de emergência',
 } as const;
 
