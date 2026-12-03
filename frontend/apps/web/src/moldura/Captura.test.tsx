@@ -130,6 +130,26 @@ describe('Captura (#49)', () => {
     expect(p.onPerguntar).not.toHaveBeenCalled();
   });
 
+  it('foto que a API recusa (4xx): oferece outra foto, sem o erro da pergunta e sem perguntar', async () => {
+    api.lerCaixa.mockRejectedValue(new ErroDoCliente('formato', 'A API respondeu 422'));
+    const p = montar('foto');
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar foto' }));
+    expect(await screen.findByRole('dialog', { name: 'Não consegui ler o nome na foto' })).toBeInTheDocument();
+    expect(screen.queryByText('Não consegui montar a resposta com segurança')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar outra foto' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(p.onPerguntar).not.toHaveBeenCalled();
+  });
+
+  it('áudio que a API não consegue ler (4xx): oferece gravar de novo, sem perguntar', async () => {
+    api.transcrever.mockRejectedValue(new ErroDoCliente('formato', 'A API respondeu 422'));
+    const p = montar('voz');
+    await userEvent.click(screen.getByRole('button', { name: 'Parar' }));
+    expect(await screen.findByRole('dialog', { name: 'Não consegui entender a gravação' })).toBeInTheDocument();
+    expect(screen.queryByText('Não consegui montar a resposta com segurança')).not.toBeInTheDocument();
+    expect(p.onPerguntar).not.toHaveBeenCalled();
+  });
+
   it('a pergunta da foto sai sem artigo', () => {
     expect(perguntaDaFoto('Tylenol Sinus')).toBe('Para que serve tylenol sinus?');
   });

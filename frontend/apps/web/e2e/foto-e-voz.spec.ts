@@ -127,6 +127,21 @@ test('a foto e o áudio vão só para a API: nada fica no armazenamento nem na U
   expect(page.url()).not.toMatch(/losartana|ibuprofeno/i);
 });
 
+test('áudio que a API não consegue ler (422): oferece gravar de novo, sem perguntar', async ({ page }) => {
+  await simularMidia(page);
+  await page.route('**/api/transcrever', (rota) => rota.fulfill({ status: 422, json: { detail: 'Não consegui ler o áudio' } }));
+  const perguntas = await contarPerguntas(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Perguntar falando' }).click();
+  await page.getByRole('button', { name: 'Parar de gravar' }).click();
+  const folha = page.getByRole('dialog', { name: 'Não consegui entender a gravação' });
+  await expect(folha).toBeVisible();
+  await expect(page.getByText('Não consegui montar a resposta com segurança')).toHaveCount(0);
+  await folha.getByRole('button', { name: 'Gravar de novo' }).click();
+  await expect(page.getByRole('button', { name: 'Parar de gravar' })).toBeVisible();
+  expect(perguntas).toEqual([]);
+});
+
 for (const [nome, botao, aviso] of [
   ['câmera', 'Fotografar a caixa', 'A câmera está bloqueada para o Bula Clara'],
   ['microfone', 'Perguntar falando', 'O microfone está bloqueado para o Bula Clara'],

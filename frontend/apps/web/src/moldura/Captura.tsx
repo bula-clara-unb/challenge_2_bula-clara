@@ -1,6 +1,6 @@
 import { CameraCapture, OcrConfirm, TranscriptConfirm, VoiceRecorder } from '@bula-clara/ui';
 import { useEffect, useRef, useState } from 'react';
-import { ErroDoCliente, foiCancelada, type TipoDeErro } from '../dados/cliente';
+import { ErroDoCliente, foiCancelada } from '../dados/cliente';
 import { lerCaixa, transcrever } from '../dados/captura';
 import { focarTituloPrincipal } from './foco';
 import { ErroDaPergunta } from '../rotas/Resposta/ErroDaPergunta';
@@ -21,7 +21,7 @@ type Etapa =
   | { nome: 'capturando' }
   | { nome: 'lendo' }
   | { nome: 'confirmar'; lido: string | null; pergunta: string | null }
-  | { nome: 'erro'; erro: TipoDeErro };
+  | { nome: 'erro' };
 
 /** A pergunta que a foto confirmada manda. Sem artigo enquanto o app não souber o gênero do nome
  *  (Textos da interface, Perguntar mais): "Para que serve losartana?" soa seca, mas nunca sai errada. */
@@ -75,7 +75,14 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
       }
     } catch (erro) {
       if (foiCancelada(erro)) return;
-      setEtapa({ nome: 'erro', erro: erro instanceof ErroDoCliente ? erro.tipo : 'rede' });
+      // A API recusou o arquivo (foto ou áudio que não dá para ler, grande demais) ou respondeu fora do
+      // contrato: para a pessoa, é o mesmo "não consegui ler", com a folha oferecendo outra foto ou gravação.
+      // O erro da pergunta ("montar a resposta com segurança") não cabe aqui: a captura não responde nada.
+      if (erro instanceof ErroDoCliente && erro.tipo === 'formato') {
+        setEtapa({ nome: 'confirmar', lido: null, pergunta: null });
+        return;
+      }
+      setEtapa({ nome: 'erro' });
     }
   }
 
@@ -92,7 +99,7 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
   const confirmando = etapa.nome === 'confirmar';
   return (
     <>
-      {etapa.nome === 'erro' ? <ErroDaPergunta erro={etapa.erro} onTentarDeNovo={recomecar} /> : null}
+      {etapa.nome === 'erro' ? <ErroDaPergunta erro="rede" onTentarDeNovo={recomecar} /> : null}
       {tipo === 'foto' ? (
         <>
           <CameraCapture key={rodada} onFoto={(foto) => void enviar(foto)} onFechar={onFechar} onDigitar={onDigitar} />
