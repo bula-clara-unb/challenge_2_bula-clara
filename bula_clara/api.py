@@ -48,6 +48,7 @@ if not log_de_acesso.handlers:
     log_de_acesso.setLevel(logging.INFO)
     log_de_acesso.propagate = False
 
+
 def aquecer() -> None:
     """Carrega o índice e os embeddings, faz uma geração curta na LLM e carrega o Whisper, antes do primeiro
     pedido (docs/docker.md). Só com BULA_AQUECER=1, que a imagem de produção define."""
