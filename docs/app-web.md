@@ -376,18 +376,18 @@ O app não tem login, conta nem banco, então as rotas não protegem nada: são 
 - Nenhuma chave, token ou segredo no código do app. Tudo que vai no build é público.
 - O app não chama nenhum serviço de terceiros: as fontes já vêm empacotadas (`@fontsource`), sem Google Fonts, sem analytics e sem CDN.
 
-**No deploy (junto com a #29):** o build é servido com estes cabeçalhos. Vale conferir com o Playwright contra o build:
+**No deploy (#29, detalhes em `docs/docker.md`):** o app fica na Vercel e a API numa VM, em outra origem. O build é servido pela Vercel com estes cabeçalhos (no `frontend/vercel.json`). Vale conferir com o Playwright contra o build:
 
 | Cabeçalho | Valor |
 |---|---|
-| `Content-Security-Policy` | `default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'` |
+| `Content-Security-Policy` | `default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' https://bula-clara.spaincentral.cloudapp.azure.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'` |
 | `Strict-Transport-Security` | `max-age=31536000` (só em HTTPS) |
 | `X-Content-Type-Options` | `nosniff` |
 | `Referrer-Policy` | `no-referrer` |
 | `Permissions-Policy` | `camera=(self), microphone=(self), geolocation=(), payment=()` |
 | `Cache-Control` | `no-store` em toda resposta da `/api`; o shell pode ter cache |
 
-O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilos inline nos componentes. Se a #29 escolher hospedar o app e a API em origens diferentes, o `connect-src` passa a listar a origem da API, e o CORS da API libera só a origem do app.
+O `'unsafe-inline'` em `style-src` existe porque o React Aria põe alguns estilos inline nos componentes. Como o app e a API ficam em origens diferentes, o `connect-src` lista a origem da API, e o CORS da API libera só a origem do app em produção (`docs/docker.md`).
 
 **Na API:** os problemas encontrados na revisão estão na #34. O PR do esqueleto resolve a parte que o app usa (o campo `modo` que pulava o agente de segurança, os limites do `/perguntar`, o `no-store` e o `/docs`). Os uploads, o limite por IP e o áudio do `/falar` continuam abertos lá, e o app só vai ao ar depois deles.
 
