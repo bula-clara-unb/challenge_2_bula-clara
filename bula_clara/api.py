@@ -2,9 +2,12 @@
 import logging
 import math
 import time
+from contextlib import asynccontextmanager
 from functools import lru_cache
 
 from fastapi import Depends, FastAPI, HTTPException, Path, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -45,7 +48,24 @@ if not log_de_acesso.handlers:
     log_de_acesso.setLevel(logging.INFO)
     log_de_acesso.propagate = False
 
+def aquecer() -> None:
+    """Carrega o índice e os embeddings, faz uma geração curta na LLM e carrega o Whisper, antes do primeiro
+    pedido (docs/docker.md). Só com BULA_AQUECER=1, que a imagem de produção define."""
+    o = orq()
+    o.llm.gerar([{"role": "user", "content": "Oi"}], max_tokens=1)
+    from .multimodal.voz import _whisper
+    _whisper()
+
+
+@asynccontextmanager
+async def _ciclo_de_vida(app: FastAPI):
+    if config.AQUECER:
+        await run_in_threadpool(aquecer)
+    yield
+
+
 app = FastAPI(
+    lifespan=_ciclo_de_vida,
     title="Bula Clara",
     description="Assistente multiagente que explica bulas da ANVISA",
     docs_url="/docs" if config.DEBUG else None,
@@ -165,7 +185,6 @@ def perguntar(p: PerguntaEnviada, o: Orquestrador = Depends(orq)):
 
 # ---------------- Semana 4: multimodal ----------------
 from fastapi import File, Form, UploadFile  # noqa: E402
-from fastapi.concurrency import run_in_threadpool  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from pydantic import Field  # noqa: E402
 from starlette.background import BackgroundTask  # noqa: E402
@@ -213,6 +232,8 @@ def falar(t: Texto):
     """Converte uma resposta em áudio para ser tocado ao usuário. Usa a voz OFFLINE do sistema (pyttsx3):
     nada é enviado a terceiros (docs/etica.md). O arquivo gerado é apagado logo depois de enviado (#34).
     O app web não usa esta rota: fala com as vozes do próprio aparelho."""
+    if not config.FALAR:
+        raise HTTPException(status_code=404, detail="Not Found")
     from .multimodal.voz import falar as gerar_audio
     caminho = gerar_audio(t.texto)
     tipo = "audio/mpeg" if caminho.suffix == ".mp3" else "audio/wav"
@@ -261,3 +282,15 @@ async def transcrever_audio(audio: UploadFile = File(...), transcrever=Depends(t
         # memória, ffmpeg faltando) sobe como 500 e aparece no log do servidor.
         raise HTTPException(status_code=422, detail="Não consegui ler o áudio") from None
     return Transcricao(texto=r["texto"], duracao_s=r["duracao_s"])
+
+
+# ---------------- CORS (#29) ----------------
+def configurar_cors(app: FastAPI, origens: list[str]) -> None:
+    """Libera só a origem do app na Vercel (docs/docker.md). Sem origens (dev), não liga nada: o proxy do Vite
+    é da mesma origem. Fica por último, para ser o middleware de fora: até o 429 e o 503 saem com o cabeçalho."""
+    if origens:
+        app.add_middleware(CORSMiddleware, allow_origins=list(origens), allow_methods=["GET", "POST"],
+                           allow_headers=["Content-Type"], allow_credentials=False, max_age=86400)
+
+
+configurar_cors(app, config.ORIGENS_PERMITIDAS)

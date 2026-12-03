@@ -129,6 +129,13 @@ def texto_para_fala(resposta: str) -> str:
 _TRAVA_DA_VOZ = threading.Lock()
 
 
+def _arquivo_temporario(sufixo: str) -> Path:
+    """Cria o arquivo de verdade (o mktemp só inventa um nome, e outro processo pode criá-lo antes: #34).
+    Quem chama apaga depois de usar."""
+    with tempfile.NamedTemporaryFile(suffix=sufixo, delete=False) as f:
+        return Path(f.name)
+
+
 def falar(resposta: str, saida: str | Path | None = None) -> Path:
     """Gera o áudio (wav com pyttsx3, o padrão; mp3 com gTTS só com BULA_TTS=gtts) e devolve o caminho.
     Quem chama é responsável por apagar o arquivo depois de usar."""
@@ -136,7 +143,7 @@ def falar(resposta: str, saida: str | Path | None = None) -> Path:
     backend = os.getenv("BULA_TTS", "pyttsx3")
     if backend == "pyttsx3":
         import pyttsx3
-        saida = Path(saida or tempfile.mktemp(suffix=".wav"))
+        saida = Path(saida) if saida else _arquivo_temporario(".wav")
         with _TRAVA_DA_VOZ:
             motor = pyttsx3.init()
             for v in motor.getProperty("voices"):
@@ -147,6 +154,6 @@ def falar(resposta: str, saida: str | Path | None = None) -> Path:
             motor.save_to_file(texto, str(saida)); motor.runAndWait()
         return saida
     from gtts import gTTS
-    saida = Path(saida or tempfile.mktemp(suffix=".mp3"))
+    saida = Path(saida) if saida else _arquivo_temporario(".mp3")
     gTTS(texto, lang="pt", tld="com.br", slow=False).save(str(saida))
     return saida

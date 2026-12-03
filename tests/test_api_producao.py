@@ -112,3 +112,84 @@ def test_log_de_acesso_sem_pergunta_nem_remedio(cliente, caplog):
     assert "get /medicamentos/{remedio_id} 404" in texto
     for proibido in ("ibuprofeno", "losartana", "varfarina", "posso tomar", "remedio_que_nao_existe"):
         assert proibido not in texto
+
+
+# ---------------- CORS ----------------
+def _app_minima():
+    app = FastAPI()
+
+    @app.get("/saude")
+    def saude():
+        return {"ok": True}
+
+    return app
+
+
+def test_cors_libera_so_a_origem_do_app():
+    app = _app_minima()
+    api.configurar_cors(app, ["https://app.exemplo"])
+    c = TestClient(app)
+    ok = c.options("/saude", headers={"Origin": "https://app.exemplo", "Access-Control-Request-Method": "GET"})
+    assert ok.headers["access-control-allow-origin"] == "https://app.exemplo"
+    assert ok.headers["access-control-max-age"] == "86400"
+    assert "access-control-allow-credentials" not in ok.headers
+    ruim = c.options("/saude", headers={"Origin": "https://intruso.exemplo", "Access-Control-Request-Method": "GET"})
+    assert "access-control-allow-origin" not in ruim.headers
+    simples = c.get("/saude", headers={"Origin": "https://app.exemplo"})
+    assert simples.headers["access-control-allow-origin"] == "https://app.exemplo"
+
+
+def test_sem_origens_nao_liga_o_cors():
+    app = _app_minima()
+    api.configurar_cors(app, [])
+    assert app.user_middleware == []
+
+
+# ---------------- /falar ----------------
+def test_falar_desligado_responde_404(cliente, monkeypatch):
+    monkeypatch.setattr(config, "FALAR", False)
+    assert cliente.post("/falar", json={"texto": "Oi"}).status_code == 404
+
+
+def test_audio_temporario_sem_mktemp(monkeypatch):
+    import tempfile
+
+    from bula_clara.multimodal import voz
+    monkeypatch.setattr(tempfile, "mktemp", lambda *a, **k: pytest.fail("mktemp é inseguro (#34)"))
+    caminho = voz._arquivo_temporario(".wav")
+    try:
+        assert caminho.exists() and caminho.suffix == ".wav"
+    finally:
+        caminho.unlink()
+
+
+# ---------------- aquecimento ----------------
+def test_aquecer_carrega_a_llm_e_o_whisper(monkeypatch):
+    chamadas = []
+
+    class LLM:
+        def gerar(self, mensagens, max_tokens=None):
+            chamadas.append(("llm", max_tokens))
+            return ""
+
+    class Orq:
+        llm = LLM()
+
+    from bula_clara.multimodal import voz
+    monkeypatch.setattr(api, "orq", lambda: Orq())
+    monkeypatch.setattr(voz, "_whisper", lambda: chamadas.append(("whisper",)))
+    api.aquecer()
+    assert chamadas == [("llm", 1), ("whisper",)]
+
+
+def test_so_aquece_com_a_variavel(monkeypatch):
+    chamadas = []
+    monkeypatch.setattr(api, "aquecer", lambda: chamadas.append(1))
+    monkeypatch.setattr(config, "AQUECER", False)
+    with TestClient(api.app):
+        pass
+    assert chamadas == []
+    monkeypatch.setattr(config, "AQUECER", True)
+    with TestClient(api.app):
+        pass
+    assert chamadas == [1]
