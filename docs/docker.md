@@ -339,16 +339,20 @@ Os falsos positivos da #57 deixam a experiência pior, mas não deixam passar re
 
 ## Medição na VM
 
-A preencher na fase 3, com o modelo que estiver no ar:
+Medido em 03/12/2026, com o modelo base (`qwen2.5:1.5b`) e as imagens construídas no Mac:
 
 | Medida | Valor |
 |---|---|
-| RAM em repouso (api / ollama / caddy) | |
-| RAM no pico de uma pergunta | |
-| Tempo de resposta do `/perguntar` (mediana e p90 de 20 perguntas do `data/avaliacao`) | |
-| Tempo do `/ler-caixa` e do `/transcrever` | |
-| Tempo até o `/saude` ficar pronto depois do `up` | |
-| Créditos de CPU da série B depois de 20 perguntas seguidas, e o tempo da 20ª | |
+| RAM em repouso (api / ollama / caddy) | 1,5 GB / 1,1 GB / 14 MB |
+| RAM depois de 20 perguntas | api 0,7 GB, ollama 1,56 GB (de 1,76), caddy 14 MB; 0,9 GB da VM em swap |
+| Tempo de resposta do `/perguntar` (20 perguntas do `data/avaliacao`, uma de cada vez) | mediana 25,6 s, p90 42 s, máximo 64,5 s |
+| Onde vai o tempo | ler o contexto (uns 700 a 1.600 tokens) a ~41 tokens/s e gerar a ~8 tokens/s, na CPU |
+| Tempo do `/ler-caixa` e do `/transcrever` | falta medir, com uma foto e um áudio de teste |
+| Créditos de CPU da série B depois de 20 perguntas seguidas | falta ver no portal (Monitorização → Métricas) |
+
+A VM tem 1 núcleo físico com 2 threads, e o Ollama usava só 1. Com `num_thread 2` (no `docker/Modelfile.parametros`),
+um pedido de 1.300 tokens caiu de ~40 s para ~35 s. O que mais pesa é o tamanho do contexto (`BULA_TOP_K=4` trechos):
+diminuir isso muda a qualidade das respostas e tem que passar pela avaliação da #7 antes.
 
 Se a RAM não couber, o caminho é redimensionar a VM pelo portal, sem mudar código.
 
