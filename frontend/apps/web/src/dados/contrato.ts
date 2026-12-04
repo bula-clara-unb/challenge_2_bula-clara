@@ -119,6 +119,7 @@ export const esquemaLeituraDaCaixa = z.strictObject({
   medicamento: z.nullable(esquemaRemedioDaBase),
   candidatos: z.array(esquemaRemedioDaBase),
   concentracoes: z.array(z.string()),
+  fora_da_base: z.boolean(),
   mensagem: z.string(),
 });
 

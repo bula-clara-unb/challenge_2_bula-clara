@@ -32,4 +32,16 @@ describe('OcrConfirm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Tirar outra foto' }));
     expect(funcoes.onTentarDeNovo).toHaveBeenCalledOnce();
   });
+
+  it('remédio fora da base: não culpa a foto e oferece digitar (#66)', async () => {
+    const funcoes = acoes();
+    render(<OcrConfirm isOpen medicamento={null} foraDaBase {...funcoes} />);
+    expect(screen.getByRole('dialog', { name: 'Esse remédio ainda não está no Bula Clara' })).toBeInTheDocument();
+    expect(screen.queryByText(/luz/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Sim/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Digitar o nome' }));
+    expect(funcoes.onDigitar).toHaveBeenCalledOnce();
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar outra foto' }));
+    expect(funcoes.onTentarDeNovo).toHaveBeenCalledOnce();
+  });
 });

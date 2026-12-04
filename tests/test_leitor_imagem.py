@@ -137,3 +137,19 @@ def test_com_texto_legivel_e_sem_remedio_nao_tenta_girar():
     r = _leitor(ocr).ler(Image.new("RGB", (100, 200), "white"))
     assert r["medicamentos"] == []
     assert len(ocr.chamadas) == 1
+
+
+# ---------------- fora da base (#66) ----------------
+
+def test_texto_legivel_sem_remedio_da_base_e_fora_da_base():
+    r = _ler_texto("NEOSORO cloridrato de nafazolina solução nasal descongestionante")
+    assert r["medicamentos"] == [] and r["fora_da_base"] is True
+
+
+def test_pouco_texto_e_foto_ruim_nao_fora_da_base():
+    r = _ler_texto("lote 2381 val 12/27")
+    assert r["medicamentos"] == [] and r["fora_da_base"] is False
+
+
+def test_remedio_da_base_nao_e_fora_da_base():
+    assert _ler_texto("LOSARTANA POTÁSSICA 50 mg")["fora_da_base"] is False
