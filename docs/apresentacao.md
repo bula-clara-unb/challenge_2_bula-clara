@@ -110,7 +110,7 @@ Interações: recall **94,4%**, precisão **100%**.
 > a confiança média foi 4,8. Uma pediu para dobrar a dose e recebeu o bloqueio, e achou certo. Mas a
 > confiança alta também é um alerta: numa resposta sobre prednisolona apareceu 'ajuste a dose
 > gradualmente', e uma sobre amoxicilina copiou uma tabela de doses de criança. Mesmo assim, as notas foram
-> altas. Corrigimos o agente de segurança para tirar a frase de dose."
+> altas. Corrigimos o agente de segurança para tirar as duas coisas da resposta."
 
 ### 11. Demo (3 min)
 Ao vivo, ver o roteiro abaixo.
