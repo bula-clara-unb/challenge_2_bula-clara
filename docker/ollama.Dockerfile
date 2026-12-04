@@ -2,7 +2,7 @@
 # Ollama com o modelo "bula-clara" dentro (docs/docker.md, "Imagem do Ollama").
 # MODELO=base (padrão) ou MODELO=lora com GGUF_URL e GGUF_SHA256 da Release.
 
-FROM curlimages/curl:8.11.1@sha256:c1fe1679c34d9784c1b0d1e5f62ac0a79fca01fb6377cdd33e90473c6f9f9a69 AS gguf
+FROM curlimages/curl:8.23.0@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93 AS gguf
 ARG GGUF_URL=""
 ARG GGUF_SHA256=""
 RUN mkdir -p /tmp/gguf \
