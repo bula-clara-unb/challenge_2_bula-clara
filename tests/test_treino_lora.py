@@ -7,7 +7,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from bula_clara import ingestao
-from scripts import gerar_dataset_finetune, plotar_treino
+from scripts import gerar_dataset_finetune, plotar_treino, treinar_lora
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -90,3 +90,15 @@ def test_notebook_colab_valido_e_sem_placeholder():
     assert "treinar_lora.py" in conteudo
     assert "grafico_perda_lora" in conteudo
     assert "BULA_RECUPERADOR=chroma" in conteudo
+
+
+def test_treinar_lora_training_args_compativel(tmp_path):
+    args = treinar_lora.criar_training_args(
+        epocas=3,
+        lr=2e-4,
+        seed=42,
+        bf16=False,
+        fp16=False,
+        output_dir=str(tmp_path / "checkpoints"),
+    )
+    assert args.get_warmup_steps(100) == 5
