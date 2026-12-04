@@ -154,6 +154,16 @@ class AgenteSegurancaPre(Agente):
 _DOSE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:mg|g|ml|mcg|µg|gotas?|comprimidos?|c[áa]psulas?)\b", re.I)
 
 
+# Afirmações de risco que a LLM não pode fazer se a bula não diz (já sem acento, como o contexto comparado).
+_AFIRMACOES_DE_RISCO = ["nao tome com", "nunca use", "pode causar morte", "e seguro tomar"]
+_AVISO_AFIRMACAO = "Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico."
+
+
+def _comparavel(texto: str) -> str:
+    """Minúsculas, sem acento e com os espaços juntados."""
+    return re.sub(r"\s+", " ", normalizar(texto))
+
+
 class AgenteSegurancaPos(Agente):
     nome = "seguranca_pos"
 
@@ -161,7 +171,6 @@ class AgenteSegurancaPos(Agente):
         if c.bloqueada:
             return {"acao": "resposta de emergência mantida"}
         problemas = []
-        inventadas = []
         if not c.medicamentos:
             t = SEM_RESPOSTA["remedio_nao_identificado"]
             c.resposta = f"{t['titulo']} {t['mensagem']}"
@@ -170,25 +179,25 @@ class AgenteSegurancaPos(Agente):
             c.resposta = SEM_RESPOSTA["sem_informacao"]["mensagem"]
             problemas.append("sem_contexto")
         else:
-            contexto = normalizar(" ".join(t["texto"] for t in c.trechos))
+            # Tudo comparado sem acento e com os espaços juntados: o texto do PDF quebra frases em linhas.
+            contexto = _comparavel(" ".join(t["texto"] for t in c.trechos))
+            resposta = _comparavel(c.resposta)
             # doses citadas na resposta que NÃO estão na bula = possível alucinação
-            inventadas = [d for d in _DOSE.findall(c.resposta)
-                          if normalizar(re.sub(r"\s+", " ", d)) not in re.sub(r"\s+", " ", contexto)]
-        if inventadas:
-            problemas.append(f"doses_nao_encontradas:{inventadas}")
-            aviso = ("Alguns valores da resposta não foram confirmados na bula "
-                     f"({', '.join(inventadas)}). Confira na bula ou com o farmacêutico.")
-            c.alertas.append(aviso)
-            c.avisos.append(aviso)
-            
-            PALAVRAS_RISCO_ALUCINACAO = ["não tome com", "nunca use", "pode causar morte", "é seguro tomar"]
-            for palavra in PALAVRAS_RISCO_ALUCINACAO:
-                if palavra in c.resposta.lower() and palavra not in contexto.lower():
-                    problemas.append(f"possivel_alucinacao_textual:{palavra}")
-                    aviso = "Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico."
-                    c.alertas.append(aviso)
-                    c.avisos.append(aviso)
+            inventadas = [d for d in _DOSE.findall(c.resposta) if _comparavel(d) not in contexto]
+            if inventadas:
+                problemas.append(f"doses_nao_encontradas:{inventadas}")
+                aviso = ("Alguns valores da resposta não foram confirmados na bula "
+                         f"({', '.join(inventadas)}). Confira na bula ou com o farmacêutico.")
+                c.alertas.append(aviso)
+                c.avisos.append(aviso)
+            # Estas duas rodam sempre que há bula para comparar, e não só com dose inventada (#37).
+            for frase in _AFIRMACOES_DE_RISCO:
+                if frase in resposta and frase not in contexto:
+                    problemas.append(f"possivel_alucinacao_textual:{frase}")
+                    c.alertas.append(_AVISO_AFIRMACAO)
+                    c.avisos.append(_AVISO_AFIRMACAO)
                     break
+            # Só no registro (trace e avaliação): não vira aviso para a pessoa.
             if not re.search(r"\[\d+\]", c.resposta):
                 problemas.append("sem_citacao")
         if c.interacoes:
