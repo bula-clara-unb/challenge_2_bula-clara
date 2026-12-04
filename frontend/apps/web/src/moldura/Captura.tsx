@@ -108,7 +108,13 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
       {etapa.nome === 'erro' ? <ErroDaPergunta erro="rede" onTentarDeNovo={recomecar} /> : null}
       {tipo === 'foto' ? (
         <>
-          <CameraCapture key={rodada} onFoto={(foto) => void enviar(foto)} onFechar={onFechar} onDigitar={onDigitar} />
+          <CameraCapture
+            key={rodada}
+            lendo={etapa.nome === 'lendo'}
+            onFoto={(foto) => void enviar(foto)}
+            onFechar={onFechar}
+            onDigitar={onDigitar}
+          />
           <OcrConfirm
             isOpen={confirmando}
             onOpenChange={aoFecharAFolha}

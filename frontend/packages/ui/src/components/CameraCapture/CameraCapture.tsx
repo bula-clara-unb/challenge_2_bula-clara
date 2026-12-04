@@ -10,6 +10,8 @@ export interface CameraCaptureProps {
   onFechar: () => void;
   /** O caminho por digitação, sempre disponível. */
   onDigitar: () => void;
+  /** A foto já foi entregue e o app espera o /ler-caixa: avisa "Lendo a caixa…" e trava "Tirar foto". */
+  lendo?: boolean;
 }
 
 type EstadoDaCamera = 'pedindo' | 'pronta' | 'negada' | 'indisponivel';
@@ -17,11 +19,15 @@ type EstadoDaCamera = 'pedindo' | 'pronta' | 'negada' | 'indisponivel';
 /** Câmera traseira, quando houver. */
 const PEDIDO: MediaStreamConstraints = { video: { facingMode: { ideal: 'environment' } }, audio: false };
 
+/** O aviso no pé da moldura: guia antes da foto, espera depois dela. */
+const GUIA = 'Enquadre o nome do remédio aqui';
+const LENDO = 'Lendo a caixa…';
+
 /**
  * Visor para fotografar a caixa do remédio. Se a câmera for negada ou não existir, explica o que
  * houve e oferece a digitação. A câmera desliga quando o componente sai da tela.
  */
-export function CameraCapture({ onFoto, onFechar, onDigitar }: CameraCaptureProps) {
+export function CameraCapture({ onFoto, onFechar, onDigitar, lendo = false }: CameraCaptureProps) {
   const idTitulo = useId();
   const video = useRef<HTMLVideoElement>(null);
   const [estado, setEstado] = useState<EstadoDaCamera>('pedindo');
@@ -97,15 +103,26 @@ export function CameraCapture({ onFoto, onFechar, onDigitar }: CameraCaptureProp
         <div className="relative aspect-3/4 max-h-[60dvh] w-full overflow-hidden rounded-painel bg-sobreposicao-fundo">
           <video ref={video} autoPlay muted playsInline className="size-full object-cover" />
           <div className="pointer-events-none absolute inset-6 flex items-end justify-center rounded-controle border-3 border-dashed border-text-on-solid">
-            <p className="mb-3 rounded-controle bg-sobreposicao-fundo px-3 py-1 text-apoio font-bold text-text-on-solid">
-              Enquadre o nome do remédio aqui
+            {/* Uma região aria-live só, montada com a câmera: trocar o texto faz o leitor de tela anunciar a espera.
+                Fica dentro do visor, sem somar altura à tela, para não empurrar "Tirar foto" para baixo. */}
+            <p
+              aria-live="polite"
+              className="mb-3 flex items-center gap-2 rounded-controle bg-sobreposicao-fundo px-3 py-1 text-apoio font-bold text-text-on-solid"
+            >
+              {lendo ? (
+                <span
+                  aria-hidden="true"
+                  className="size-4 shrink-0 animate-spin rounded-full border-2 border-text-on-solid border-r-transparent motion-reduce:animate-none"
+                />
+              ) : null}
+              {lendo ? LENDO : GUIA}
             </p>
           </div>
         </div>
       )}
 
       {semCamera ? null : (
-        <Button larguraTotal icone={Camera} isDisabled={estado !== 'pronta'} onPress={fotografar}>
+        <Button larguraTotal icone={Camera} isDisabled={estado !== 'pronta' || lendo} onPress={fotografar}>
           Tirar foto
         </Button>
       )}
