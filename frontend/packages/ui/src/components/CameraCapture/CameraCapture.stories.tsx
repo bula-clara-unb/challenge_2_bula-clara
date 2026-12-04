@@ -23,6 +23,16 @@ export const Visor: Story = {
   },
 };
 
+export const Lendo: Story = {
+  name: 'Lendo a foto',
+  args: { lendo: true },
+  beforeEach: () => simularCamera('permitir').desfazer,
+  play: async ({ canvas }) => {
+    await expect(canvas.getByText('Lendo a caixa…')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Tirar foto' })).toBeDisabled();
+  },
+};
+
 export const Negada: Story = {
   name: 'Câmera negada',
   beforeEach: () => simularCamera('negar').desfazer,

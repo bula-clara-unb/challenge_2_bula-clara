@@ -12,10 +12,10 @@ vi.mock('../dados/captura', () => api);
 // A câmera e o gravador de verdade dependem do navegador; aqui, um botão entrega o arquivo.
 vi.mock('@bula-clara/ui', async (original) => ({
   ...(await original<typeof import('@bula-clara/ui')>()),
-  CameraCapture: ({ onFoto, onFechar }: { onFoto: (f: Blob) => void; onFechar: () => void }) => (
+  CameraCapture: ({ onFoto, onFechar, lendo }: { onFoto: (f: Blob) => void; onFechar: () => void; lendo?: boolean }) => (
     <>
       <h1>Fotografar a caixa</h1>
-      <button onClick={() => onFoto(new Blob(['foto'], { type: 'image/jpeg' }))}>Tirar foto</button>
+      <button disabled={lendo} onClick={() => onFoto(new Blob(['foto'], { type: 'image/jpeg' }))}>Tirar foto</button>
       <button onClick={onFechar}>Fechar</button>
     </>
   ),
@@ -79,6 +79,18 @@ describe('Captura (#49)', () => {
     expect(p.onPerguntar).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole('button', { name: 'Sim, perguntar sobre ele' }));
     expect(p.onPerguntar).toHaveBeenCalledExactlyOnceWith('Para que serve losartana?');
+  });
+
+  it('foto: enquanto a API lê, a câmera fica em espera; com a leitura, volta (#66)', async () => {
+    let entregar: (leitura: typeof LEITURA) => void = () => undefined;
+    api.lerCaixa.mockReturnValue(new Promise((ok) => (entregar = ok)));
+    montar('foto');
+    const tirar = screen.getByRole('button', { name: 'Tirar foto' });
+    await userEvent.click(tirar);
+    expect(tirar).toBeDisabled();
+    entregar(LEITURA);
+    expect(await screen.findByRole('dialog', { name: 'Losartana 50mg' })).toBeInTheDocument();
+    expect(tirar).toBeEnabled();
   });
 
   it('foto: "não, vou digitar" não manda pergunta', async () => {

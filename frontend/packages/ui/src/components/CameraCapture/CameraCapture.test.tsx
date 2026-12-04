@@ -24,6 +24,25 @@ describe('CameraCapture', () => {
     expect(camera.pedidos()).toBe(1);
   });
 
+  it('enquanto a foto é lida, avisa e não deixa tirar outra (#66)', async () => {
+    desfazer = simularCamera('permitir').desfazer;
+    const funcoes = acoes();
+    const { rerender } = render(<CameraCapture {...funcoes} />);
+    const tirar = screen.getByRole('button', { name: 'Tirar foto' });
+    await waitFor(() => expect(tirar).toBeEnabled());
+    const aviso = screen.getByText('Enquadre o nome do remédio aqui').closest('[aria-live="polite"]');
+    expect(aviso).not.toBeNull();
+    rerender(<CameraCapture {...funcoes} lendo />);
+    expect(tirar).toBeDisabled();
+    // A mesma região aria-live troca o texto: assim o leitor de tela anuncia a espera.
+    expect(aviso).toHaveTextContent('Lendo a caixa…');
+    expect(screen.queryByText('Enquadre o nome do remédio aqui')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Digitar o nome' })).toBeEnabled();
+    rerender(<CameraCapture {...funcoes} />);
+    expect(tirar).toBeEnabled();
+    expect(aviso).toHaveTextContent('Enquadre o nome do remédio aqui');
+  });
+
   it('desliga a câmera quando sai da tela', async () => {
     const camera = simularCamera('permitir');
     desfazer = camera.desfazer;
