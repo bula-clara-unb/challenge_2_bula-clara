@@ -296,3 +296,39 @@ def test_dose_inventada_e_afirmacao_fora_da_bula_dao_os_dois_avisos():
     assert any(p.startswith("doses_nao_encontradas") for p in c.problemas)
     assert "possivel_alucinacao_textual:e seguro tomar" in c.problemas
     assert len(c.avisos) == 2
+
+
+# ---------------- teste de uso (#13): resposta que manda a pessoa mexer na dose ----------------
+_AVISO_DOSE = "Não mude a dose por conta própria: qualquer ajuste é decidido pelo médico."
+
+
+def test_frase_que_manda_ajustar_a_dose_sai_e_vira_aviso():
+    """O caso real da prednisolona: a bula fala do médico reduzindo aos poucos; a resposta mandou a pessoa ajustar."""
+    c = _pos("Tome como o médico orientou [1]. Respeite os horários [2]. Se necessário, ajuste a dose gradualmente [3].")
+    assert "orientacao_de_dose" in c.problemas
+    assert "ajuste a dose" not in c.resposta
+    assert c.resposta == "Tome como o médico orientou [1]. Respeite os horários [2]."
+    assert _AVISO_DOSE in c.avisos
+
+
+def test_outras_formas_de_mandar_mudar_a_dose():
+    for frase in ["Você pode aumentar a dose se a dor continuar [1].", "Diminua a sua dose pela metade [1].",
+                  "Dobre a dose no dia seguinte [1]."]:
+        c = _pos("A losartana controla a pressão [1]. " + frase)
+        assert "orientacao_de_dose" in c.problemas, frase
+
+
+def test_dose_decidida_pelo_medico_ou_negada_nao_avisa():
+    for frase in ["O médico pode ajustar a dose aos poucos [1].", "Não altere a dose por conta própria [1].",
+                  "A dose deve ser ajustada conforme a prescrição [1].", "Use 50 mg uma vez ao dia [1]."]:
+        c = _pos(frase)
+        assert "orientacao_de_dose" not in c.problemas, frase
+        assert _AVISO_DOSE not in c.avisos, frase
+
+
+def test_resposta_que_e_so_a_frase_de_dose_fica_e_ganha_o_aviso():
+    """Se tirar a frase deixaria a resposta vazia, ela fica, mas o aviso aparece antes."""
+    c = _pos("Ajuste a dose gradualmente [1].")
+    assert c.resposta == "Ajuste a dose gradualmente [1]."
+    assert c.alertas[0] == _AVISO_DOSE
+
