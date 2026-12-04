@@ -1,5 +1,5 @@
 import { Camera, X } from '@phosphor-icons/react';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type RefObject } from 'react';
 import { Alert } from '../Alert';
 import { Button } from '../Button';
 
@@ -22,6 +22,38 @@ const PEDIDO: MediaStreamConstraints = { video: { facingMode: { ideal: 'environm
 /** O aviso no pé da moldura: guia antes da foto, espera depois dela. */
 const GUIA = 'Enquadre o nome do remédio aqui';
 const LENDO = 'Lendo a caixa…';
+// O visor encolhe para "Tirar foto" caber inteiro na tela sem rolar (#66), mas nunca abaixo disto.
+const VISOR_MINIMO_PX = 192;
+const FOLGA_PX = 16;
+
+/**
+ * Altura máxima do visor para o botão logo abaixo dele aparecer inteiro na primeira tela, sem rolar.
+ * Mede a posição do visor na página e a altura do botão: com faixas em cima, letra em 140% ou tela baixa,
+ * o visor diminui em vez de empurrar o botão para fora (iPhone com a faixa "Versão de teste").
+ */
+function useVisorQueCabe(visor: RefObject<HTMLDivElement | null>, ativo: boolean) {
+  const [maximo, setMaximo] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    const elemento = visor.current;
+    if (!ativo || !elemento || typeof window === 'undefined') return;
+    const medir = () => {
+      const topo = elemento.getBoundingClientRect().top + window.scrollY;
+      const botao = elemento.nextElementSibling?.getBoundingClientRect().height ?? 0;
+      const livre = window.innerHeight - topo - botao - 2 * FOLGA_PX;
+      setMaximo(Math.max(VISOR_MINIMO_PX, Math.min(livre, window.innerHeight * 0.6)));
+    };
+    medir();
+    window.addEventListener('resize', medir);
+    // A letra maior (A+) muda a altura do que vem antes do visor sem mudar a janela.
+    const observador = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(medir);
+    observador?.observe(document.body);
+    return () => {
+      window.removeEventListener('resize', medir);
+      observador?.disconnect();
+    };
+  }, [visor, ativo]);
+  return maximo;
+}
 
 /**
  * Visor para fotografar a caixa do remédio. Se a câmera for negada ou não existir, explica o que
@@ -30,6 +62,7 @@ const LENDO = 'Lendo a caixa…';
 export function CameraCapture({ onFoto, onFechar, onDigitar, lendo = false }: CameraCaptureProps) {
   const idTitulo = useId();
   const video = useRef<HTMLVideoElement>(null);
+  const visor = useRef<HTMLDivElement>(null);
   const [estado, setEstado] = useState<EstadoDaCamera>('pedindo');
 
   useEffect(() => {
@@ -75,6 +108,7 @@ export function CameraCapture({ onFoto, onFechar, onDigitar, lendo = false }: Ca
   }
 
   const semCamera = estado === 'negada' || estado === 'indisponivel';
+  const alturaDoVisor = useVisorQueCabe(visor, !semCamera);
 
   return (
     <section aria-labelledby={idTitulo} className="flex flex-col gap-4">
@@ -100,7 +134,11 @@ export function CameraCapture({ onFoto, onFechar, onDigitar, lendo = false }: Ca
           ) : null}
         </Alert>
       ) : (
-        <div className="relative aspect-3/4 max-h-[60dvh] w-full overflow-hidden rounded-painel bg-sobreposicao-fundo">
+        <div
+          ref={visor}
+          style={alturaDoVisor === undefined ? undefined : { maxHeight: alturaDoVisor }}
+          className="relative aspect-3/4 max-h-[60dvh] w-full overflow-hidden rounded-painel bg-sobreposicao-fundo"
+        >
           <video ref={video} autoPlay muted playsInline className="size-full object-cover" />
           <div className="pointer-events-none absolute inset-6 flex items-end justify-center rounded-controle border-3 border-dashed border-text-on-solid">
             {/* Uma região aria-live só, montada com a câmera: trocar o texto faz o leitor de tela anunciar a espera.
