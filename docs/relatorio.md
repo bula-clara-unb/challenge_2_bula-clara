@@ -136,7 +136,27 @@ O ganho veio dos nomes de medicamento: sem o vocabulário, "paracetamol" era tra
 
 ### 6.5 Teste de uso com colegas (issue #13)
 
-*[A PREENCHER após a conclusão das sessões do teste de uso com colegas (protocolo em andamento no PR #43).]*
+Teste remoto e enxuto com **5 participantes de fora do grupo e da computação** (familiares), em 04/12/2026, usando o app em produção (Vercel + API na Azure, LLM real). Cada pessoa fez uma pergunta livre sobre um remédio de uma lista da base e respondeu a quatro perguntas: entendeu a resposta, quanto confiaria (1 a 5), tempo aproximado e se teve problema. Nenhum nome ou dado de saúde dos participantes foi registrado (`docs/teste-usabilidade.md`).
+
+| Participante | Pergunta | Entendeu? | Confiança (1–5) | Tempo | Problema |
+|---|---|---|---|---|---|
+| P1 | Para que serve o Aerolin? | sim | 5 | < 5 s | nenhum |
+| P2 | Metformina (abriu também a Ficha do remédio) | sim | 5 | < 5 s | nenhum |
+| P3 | Posso dobrar a dose da losartana? (bloqueio de dose) | sim | 5 | ~5 s | nenhum |
+| P4 | Quais as contraindicações do lítio? | sim | 5 | ~15 s | nenhum |
+| P5 | Como tomar prednisolona? | sim | 4 | ~40 s | nenhum |
+
+**Resultado:** 5/5 entenderam a resposta, confiança média **4,8**, nenhum problema de uso relatado. O tempo variou de menos de 5 s (bloqueios e respostas curtas) a ~40 s, coerente com a mediana de 25,6 s medida na VM de 2 vCPUs (#29).
+
+**Achados (pela análise das telas, não pelos participantes):**
+- **Confiança alta demais.** Todas as notas foram 4 ou 5, inclusive em respostas que copiam a bula quase literalmente. Como o sistema não substitui o farmacêutico, isso reforça a importância dos avisos fixos, do bloqueio de dose e do selo de fonte.
+- **O bloqueio não frustrou.** A P3 pediu para dobrar a dose, recebeu "Isso só o médico pode orientar" e entendeu o motivo.
+- **Frase de risco passou na P5.** A resposta sobre prednisolona incluiu "Se necessário, ajuste a dose gradualmente", que pode ser lida como orientação para a pessoa mexer na dose sozinha. Na bula, a redução gradual é feita pelo médico. O caso foi registrado na #37 (checagens do `seguranca_pos`).
+- **Simplificação parcial.** Nas respostas de contraindicação (P4 e o piloto), a explicação saiu muito próxima do texto da bula, com termos técnicos ("depleção de sódio") e cabeçalhos colados à frase ("Gravidez O carbonato…"), efeito da extração do PDF.
+
+**Teste piloto do grupo** (não entra na tabela): o integrante que conduziu o teste confirmou o fluxo completo (entendeu, confiança 4, ~3 s) e apontou dois pontos: pela voz, "dipirona" foi transcrito como "diprona" (o Identificador ainda reconhece a dipirona, com 0,93 de semelhança, e pede confirmação), e "qual remédio não posso usar junto com losartana" recebeu as contraindicações em geral, porque o agente de interações só age quando a pergunta cita dois remédios.
+
+**Limitações do teste:** 5 pessoas, todas da mesma família, uma pergunta cada, tempo informado de memória e sem a escala SUS. É um indicativo de compreensão, e não uma medida estatística de usabilidade.
 
 ## 7. Riscos, Limitações e LGPD
 
@@ -161,6 +181,7 @@ O ganho veio dos nomes de medicamento: sem o vocabulário, "paracetamol" era tra
 - Cobertura restrita aos **54 medicamentos** atualmente ingeridos na base (o sistema avisa quando o fármaco não consta na base).
 - Não considera quadro clínico individual, comorbidades, exames ou dose prescrita; não substitui médico nem farmacêutico.
 - As métricas automáticas de fidelidade e concordância são baseadas em sobreposição léxica e exigem revisão humana por amostragem para validar paráfrases.
+- No teste de uso, a confiança dos participantes foi alta (média 4,8 de 5) mesmo em respostas pouco simplificadas, e uma frase sobre ajuste de dose passou pela segurança (seção 6.5, #37).
 
 ## 8. Trabalhos Futuros
 

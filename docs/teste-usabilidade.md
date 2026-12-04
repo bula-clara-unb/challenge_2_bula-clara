@@ -1,5 +1,12 @@
 # Teste de uso com colegas (issue #13)
 
+> **Como o teste foi feito de verdade (04/12/2026):** por falta de tempo antes da entrega, o grupo usou uma
+> **versão enxuta** deste protocolo. 5 pessoas de fora do grupo e da computação usaram o app em produção pelo
+> celular, cada uma fez **uma pergunta livre** sobre um remédio de uma lista da base e respondeu a quatro
+> perguntas: **entendeu a resposta? (sim/não)**, **quanto confiaria (1 a 5)**, **tempo aproximado** e **teve algum
+> problema?**. Sem nome, sem dado de saúde, sem a escala SUS. Os resultados estão na seção 6.5 do
+> `docs/relatorio.md`. O protocolo completo abaixo fica como referência para um teste maior.
+
 Protocolo para testar o Bula Clara com **5 a 8 colegas** antes da entrega. O objetivo é responder três
 perguntas com dados, e não com impressão:
 
