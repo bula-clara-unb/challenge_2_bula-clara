@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
@@ -92,7 +94,42 @@ def test_notebook_colab_valido_e_sem_placeholder():
     assert "BULA_RECUPERADOR=chroma" in conteudo
 
 
-def test_treinar_lora_training_args_compativel(tmp_path):
+def test_treinar_lora_training_args_seleciona_warmup_por_versao(tmp_path):
+    class FakeArgsV4:
+        def __init__(self, warmup_ratio=0.0, **kwargs):
+            self.kwargs = {"warmup_ratio": warmup_ratio, **kwargs}
+
+    class FakeArgsV5:
+        def __init__(self, warmup_steps=0, **kwargs):
+            self.kwargs = {"warmup_steps": warmup_steps, **kwargs}
+
+    args_v4 = treinar_lora.criar_training_args(
+        epocas=3,
+        lr=2e-4,
+        seed=42,
+        bf16=False,
+        fp16=False,
+        output_dir=str(tmp_path / "v4"),
+        training_args_cls=FakeArgsV4,
+    )
+    assert args_v4.kwargs["warmup_ratio"] == 0.05
+    assert "warmup_steps" not in args_v4.kwargs
+
+    args_v5 = treinar_lora.criar_training_args(
+        epocas=3,
+        lr=2e-4,
+        seed=42,
+        bf16=False,
+        fp16=False,
+        output_dir=str(tmp_path / "v5"),
+        training_args_cls=FakeArgsV5,
+    )
+    assert args_v5.kwargs["warmup_steps"] == 0.05
+    assert "warmup_ratio" not in args_v5.kwargs
+
+
+def test_treinar_lora_training_args_transformers_instalado(tmp_path):
+    pytest.importorskip("transformers")
     args = treinar_lora.criar_training_args(
         epocas=3,
         lr=2e-4,

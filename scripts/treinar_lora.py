@@ -15,16 +15,6 @@ import sys
 import time
 from pathlib import Path
 
-import torch
-from peft import LoraConfig, get_peft_model
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    DataCollatorForSeq2Seq,
-    Trainer,
-    TrainingArguments,
-)
-
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
@@ -43,11 +33,16 @@ def criar_training_args(
     bf16: bool,
     fp16: bool,
     output_dir: str,
-) -> TrainingArguments:
+    training_args_cls=None,
+):
     """Cria TrainingArguments compatível com transformers 4.x (warmup_ratio) e 5.x (warmup_steps float)."""
-    params = inspect.signature(TrainingArguments.__init__).parameters
+    if training_args_cls is None:
+        from transformers import TrainingArguments
+
+        training_args_cls = TrainingArguments
+    params = inspect.signature(training_args_cls.__init__).parameters
     warmup_kwarg = {"warmup_ratio": 0.05} if "warmup_ratio" in params else {"warmup_steps": 0.05}
-    return TrainingArguments(
+    return training_args_cls(
         output_dir=output_dir,
         num_train_epochs=epocas,
         per_device_train_batch_size=2,
@@ -68,7 +63,7 @@ def criar_training_args(
     )
 
 
-class DatasetChat(torch.utils.data.Dataset):
+class DatasetChat:
     def __init__(self, exemplos: list[dict], tok, max_len: int):
         self.itens = []
         for e in exemplos:
@@ -106,6 +101,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args(argv)
+
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq, Trainer
 
     torch.manual_seed(a.seed)
     tem_cuda = torch.cuda.is_available()
