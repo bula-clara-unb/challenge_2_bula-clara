@@ -1,11 +1,11 @@
-// No máximo 155 KB de JavaScript inicial (gzip): o que o index.html carrega antes da primeira tela.
-// Era 150 KB; subiu com Meus remédios e Sobre (#47, #48), que dividem código do React Aria com a caixa
-// de pergunta da primeira tela. A redução do peso (ícones, principalmente) tem issue própria.
+// No máximo 150 KB de JavaScript inicial (gzip): o que o index.html carrega antes da primeira tela.
+// Chegou a subir para 155 KB com Meus remédios e Sobre; voltou para 150 com o React Router de produção e só o
+// peso bold dos ícones no build (#58, vite.config.ts).
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
 // Aqui KB quer dizer 1024 bytes (KiB), não 1000.
-const LIMITE = 155 * 1024;
+const LIMITE = 150 * 1024;
 const dist = new URL('../dist/', import.meta.url);
 const html = readFileSync(new URL('index.html', dist), 'utf-8');
 const arquivos = [...html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.js)"/g)].map((m) => m[1]);

@@ -251,7 +251,7 @@ Regras específicas do projeto:
 - Tudo o que é falado também aparece escrito. A gravação de voz avisa por som, vibração e texto quando começa e quando termina.
 - Se a câmera ou o microfone forem negados, aparece uma explicação e o caminho alternativo por digitação.
 - O service worker guarda só o shell do app. Respostas e lista de remédios nunca entram no cache. Sem conexão, aparece "Sem conexão: preciso da internet para ler a bula".
-- **Desempenho:** LCP abaixo de 2,5 s num celular intermediário em 4G e no máximo 155 KB de JavaScript inicial (gzip). A meta era 150 KB e subiu com as telas do grupo; a redução do peso tem issue própria.
+- **Desempenho:** LCP abaixo de 2,5 s num celular intermediário em 4G e no máximo 150 KB de JavaScript inicial (gzip). No build, o React Router vem no build de produção e cada ícone traz só o peso bold, o único que o app usa (#58).
 
 ## Documentação
 
