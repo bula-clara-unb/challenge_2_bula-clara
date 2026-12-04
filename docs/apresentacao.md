@@ -104,12 +104,13 @@ Interações: recall **94,4%**, precisão **100%**.
 > bula. Ajustando o prompt, a citação da fonte foi de 5% para 92,5%."
 
 ### 10. Teste com pessoas reais (1 min)
-**Na tela:** 5 pessoas de fora da computação · **5/5 entenderam** · confiança média **4,8 de 5**.
+**Na tela:** 6 pessoas de fora da computação · **6/6 entenderam** · confiança média **4,8 de 5**.
 
-> "Cinco pessoas de fora do grupo e da computação usaram o app no celular. Todas entenderam a resposta e
+> "Seis pessoas de fora do grupo e da computação usaram o app no celular. Todas entenderam a resposta e
 > a confiança média foi 4,8. Uma pediu para dobrar a dose e recebeu o bloqueio, e achou certo. Mas a
 > confiança alta também é um alerta: numa resposta sobre prednisolona apareceu 'ajuste a dose
-> gradualmente'. Corrigimos o agente de segurança para tirar esse tipo de frase."
+> gradualmente', e uma sobre amoxicilina copiou uma tabela de doses de criança. Mesmo assim, as notas foram
+> altas. Corrigimos o agente de segurança para tirar a frase de dose."
 
 ### 11. Demo (3 min)
 Ao vivo, ver o roteiro abaixo.
@@ -119,7 +120,7 @@ Ao vivo, ver o roteiro abaixo.
 
 - Só cobre as 54 bulas da base · não conhece a condição clínica nem a dose prescrita
 - Modelo pequeno: às vezes copia a bula em vez de simplificar · resposta leva ~25 s no servidor
-- Teste de uso pequeno (5 pessoas)
+- Teste de uso pequeno (6 pessoas)
 - Próximos: mais bulas, teste com idosos e farmacêuticos, servidor maior [e treino LoRA, se não rodou]
 
 > "O Bula Clara não substitui o farmacêutico, e a gente deixa isso claro na tela. Os próximos passos são
@@ -173,6 +174,6 @@ extras depois do último slide. Não tente consertar ao vivo.
   bulas, notebook no Colab). [Se rodou: "treinamos e a perda de validação ficou em X".] [Se não rodou: "pelo
   prazo, a avaliação usou o modelo base com ajuste de prompt, que levou a citação de 5% para 92,5%".]
 - **"Como sabem que funciona?"** Pelas métricas do slide 9, medidas em 95 perguntas e 31 pares de
-  interação, e pelo teste com 5 pessoas do slide 10.
+  interação, e pelo teste com 6 pessoas do slide 10.
 - **"Por que demora?"** O servidor tem 2 processadores e o modelo roda sem GPU. Com GPU a resposta sai em
   cerca de 1,5 s, como medimos na avaliação.
