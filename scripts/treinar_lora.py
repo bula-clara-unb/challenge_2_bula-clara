@@ -8,21 +8,12 @@ Saída: modelos/bula-clara-lora/   (adaptador LoRA + historico_treino.json + res
 A perda é calculada só nos tokens da RESPOSTA (o prompt/contexto é mascarado com -100).
 """
 import argparse
+import inspect
 import json
 import math
 import sys
 import time
 from pathlib import Path
-
-import torch
-from peft import LoraConfig, get_peft_model
-from transformers import (
-    AutoModelForCausalLM,
-    AutoTokenizer,
-    DataCollatorForSeq2Seq,
-    Trainer,
-    TrainingArguments,
-)
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
@@ -35,7 +26,44 @@ def carregar(arq: Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-class DatasetChat(torch.utils.data.Dataset):
+def criar_training_args(
+    epocas: float,
+    lr: float,
+    seed: int,
+    bf16: bool,
+    fp16: bool,
+    output_dir: str,
+    training_args_cls=None,
+):
+    """Cria TrainingArguments compatível com transformers 4.x (warmup_ratio) e 5.x (warmup_steps float)."""
+    if training_args_cls is None:
+        from transformers import TrainingArguments
+
+        training_args_cls = TrainingArguments
+    params = inspect.signature(training_args_cls.__init__).parameters
+    warmup_kwarg = {"warmup_ratio": 0.05} if "warmup_ratio" in params else {"warmup_steps": 0.05}
+    return training_args_cls(
+        output_dir=output_dir,
+        num_train_epochs=epocas,
+        per_device_train_batch_size=2,
+        per_device_eval_batch_size=2,
+        gradient_accumulation_steps=8,
+        learning_rate=lr,
+        lr_scheduler_type="cosine",
+        logging_steps=10,
+        eval_strategy="epoch",
+        save_strategy="epoch",
+        save_total_limit=1,
+        bf16=bf16,
+        fp16=fp16,
+        seed=seed,
+        report_to="none",
+        optim="adamw_torch",
+        **warmup_kwarg,
+    )
+
+
+class DatasetChat:
     def __init__(self, exemplos: list[dict], tok, max_len: int):
         self.itens = []
         for e in exemplos:
@@ -74,6 +102,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args(argv)
 
+    import torch
+    from peft import LoraConfig, get_peft_model
+    from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForSeq2Seq, Trainer
+
     torch.manual_seed(a.seed)
     tem_cuda = torch.cuda.is_available()
     bf16 = tem_cuda and torch.cuda.is_bf16_supported()
@@ -107,24 +139,13 @@ def main(argv: list[str] | None = None) -> int:
     print(f"dispositivo={dispositivo}  treino={len(treino)}  validação={len(val)}")
 
     inicio = time.perf_counter()
-    args = TrainingArguments(
-        output_dir=str(RAIZ / "modelos" / "checkpoints"),
-        num_train_epochs=a.epocas,
-        per_device_train_batch_size=2,
-        per_device_eval_batch_size=2,
-        gradient_accumulation_steps=8,
-        learning_rate=a.lr,
-        lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
-        logging_steps=10,
-        eval_strategy="epoch",
-        save_strategy="epoch",
-        save_total_limit=1,
+    args = criar_training_args(
+        epocas=a.epocas,
+        lr=a.lr,
+        seed=a.seed,
         bf16=bf16,
         fp16=fp16,
-        seed=a.seed,
-        report_to="none",
-        optim="adamw_torch",
+        output_dir=str(RAIZ / "modelos" / "checkpoints"),
     )
     trainer = Trainer(
         model=modelo,
