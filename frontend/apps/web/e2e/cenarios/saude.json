@@ -1,0 +1,23 @@
+{
+  "ok": true,
+  "llm": "mock",
+  "dados_de_exemplo": true,
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.",
+  "contatos_de_emergencia": [
+    {
+      "numero": "192",
+      "nome": "SAMU",
+      "detalhe": null
+    },
+    {
+      "numero": "08007226001",
+      "nome": "Disque-Intoxicação",
+      "detalhe": "grátis, 24h"
+    },
+    {
+      "numero": "188",
+      "nome": "CVV",
+      "detalhe": "grátis, 24h"
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "tipo": "resposta",
+  "categoria_risco": null,
+  "frase_resposta": "Tome 900 mg de losartana por dia.",
+  "explicacao": "Tome com água. [1]",
+  "avisos": [
+    "Alguns valores da resposta não foram confirmados na bula (900 mg). Confira na bula ou com o farmacêutico."
+  ],
+  "medicamentos": [
+    "Losartana"
+  ],
+  "considerados_da_lista": [],
+  "interacoes": [],
+  "trechos": [
+    {
+      "numero": 1,
+      "medicamento": "Losartana",
+      "secao": 6
+    }
+  ],
+  "bulas": [
+    {
+      "medicamento": "Losartana",
+      "versao": null
+    }
+  ],
+  "passos": [
+    "Identificamos: Losartana.",
+    "Lemos a seção 6 da bula.",
+    "Conferimos as regras de segurança."
+  ],
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.",
+  "trace": null
+}

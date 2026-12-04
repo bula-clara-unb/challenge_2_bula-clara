@@ -1,0 +1,83 @@
+{
+  "tipo": "resposta",
+  "categoria_risco": null,
+  "frase_resposta": "Cuidados de teste antes do uso do Losartana.",
+  "explicacao": "Anti-inflamatórios como ibuprofeno podem diminuir o efeito da losartana de teste. [1] Cuidados de teste antes do uso do Varfarina. O uso junto com anti-inflamatórios ou ácido acetilsalicílico pode aumentar o risco de sangramento de teste. [2]",
+  "avisos": [],
+  "medicamentos": [
+    "Ibuprofeno",
+    "Losartana",
+    "Varfarina"
+  ],
+  "considerados_da_lista": [],
+  "interacoes": [
+    {
+      "remedios": [
+        "Ibuprofeno",
+        "Losartana"
+      ],
+      "secao": "precaucoes_interacoes",
+      "evidencia": {
+        "frase": "O uso com anti-hipertensivos pode reduzir o efeito desses medicamentos de teste.",
+        "remedio": "Ibuprofeno"
+      }
+    },
+    {
+      "remedios": [
+        "Varfarina",
+        "Ibuprofeno"
+      ],
+      "secao": "contraindicacao",
+      "evidencia": {
+        "frase": "Não use o Varfarina junto com ibuprofeno de teste sem orientação médica, pelo risco de sangramento.",
+        "remedio": "Varfarina"
+      }
+    },
+    {
+      "remedios": [
+        "Losartana",
+        "Varfarina"
+      ],
+      "secao": null
+    }
+  ],
+  "trechos": [
+    {
+      "numero": 1,
+      "medicamento": "Losartana",
+      "secao": 4
+    },
+    {
+      "numero": 2,
+      "medicamento": "Varfarina",
+      "secao": 4
+    },
+    {
+      "numero": 3,
+      "medicamento": "Ibuprofeno",
+      "secao": 4
+    }
+  ],
+  "bulas": [
+    {
+      "medicamento": "Losartana",
+      "versao": null
+    },
+    {
+      "medicamento": "Varfarina",
+      "versao": null
+    },
+    {
+      "medicamento": "Ibuprofeno",
+      "versao": null
+    }
+  ],
+  "passos": [
+    "Identificamos: Ibuprofeno, Losartana e Varfarina.",
+    "Lemos a seção 4 das três bulas.",
+    "Checamos se uma bula fala da outra.",
+    "Conferimos as regras de segurança."
+  ],
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001.",
+  "trace": null
+}

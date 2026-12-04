@@ -1,0 +1,326 @@
+{
+  "acido_acetilsalicilico.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-08-24",
+    "data_coleta": "2026-11-20"
+  },
+  "aerofrin.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-06-16",
+    "data_coleta": "2026-11-29"
+  },
+  "aerolin.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-08-26",
+    "data_coleta": "2026-12-01"
+  },
+  "alginac.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "amoxicilina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-10-20",
+    "data_coleta": "2026-11-22"
+  },
+  "ativB.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "atomoxetina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-08-03",
+    "data_coleta": "2026-11-29"
+  },
+  "belspan.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "bilastina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-06-22",
+    "data_coleta": "2026-12-01"
+  },
+  "budesonida.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "captopril.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-20"
+  },
+  "climatrix.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "clonidina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-05-13",
+    "data_coleta": "2026-11-29"
+  },
+  "clopidogrel.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-20"
+  },
+  "concor.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-08-25",
+    "data_coleta": "2026-12-01"
+  },
+  "corticorten.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-16",
+    "data_coleta": "2026-12-01"
+  },
+  "dipirona.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-03-02",
+    "data_coleta": "2026-11-20"
+  },
+  "doxiciclina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2024-11-13",
+    "data_coleta": "2026-12-01"
+  },
+  "drospirenona+etinilestradiol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "duloxetina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2021-12-20",
+    "data_coleta": "2026-11-29"
+  },
+  "enalapril.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-05-01",
+    "data_coleta": "2026-11-20"
+  },
+  "expec.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-19",
+    "data_coleta": "2026-12-01"
+  },
+  "fenbip.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-10-23",
+    "data_coleta": "2026-12-01"
+  },
+  "hidroclorotiazida.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-20"
+  },
+  "ibuprofeno.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-08",
+    "data_coleta": "2026-11-20"
+  },
+  "levotiroxina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2024-12-09",
+    "data_coleta": "2026-11-20"
+  },
+  "litio.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-09-08",
+    "data_coleta": "2026-11-29"
+  },
+  "losartana.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-11-03",
+    "data_coleta": "2026-11-20"
+  },
+  "metformina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-02-03",
+    "data_coleta": "2026-11-20"
+  },
+  "musculare.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-10",
+    "data_coleta": "2026-12-01"
+  },
+  "neopiridin.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "neosoro.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "nimesulida.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-03-10",
+    "data_coleta": "2026-11-29"
+  },
+  "omeprazol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-22"
+  },
+  "ondansetrona.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2024-01-17",
+    "data_coleta": "2026-11-29"
+  },
+  "paracetamol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-20"
+  },
+  "percof.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-01-16",
+    "data_coleta": "2026-12-01"
+  },
+  "perfenol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-16",
+    "data_coleta": "2026-12-01"
+  },
+  "perfenol_multi.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-03-24",
+    "data_coleta": "2026-12-01"
+  },
+  "prednisolona.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-02-03",
+    "data_coleta": "2026-11-29"
+  },
+  "profergan.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "quetiapina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-09-25",
+    "data_coleta": "2026-11-29"
+  },
+  "rosuvastatina_calcica.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-29"
+  },
+  "seakalm.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2014-10-09",
+    "data_coleta": "2026-12-01"
+  },
+  "secnidazol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2024-12-17",
+    "data_coleta": "2026-11-29"
+  },
+  "sepurin.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-22",
+    "data_coleta": "2026-12-01"
+  },
+  "sinvastatina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2026-06-29",
+    "data_coleta": "2026-11-20"
+  },
+  "succinato_de_sumatriptana.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-29"
+  },
+  "toragesic.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-19",
+    "data_coleta": "2026-12-01"
+  },
+  "tramadol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-17",
+    "data_coleta": "2026-12-01"
+  },
+  "trometamol_cetorolaco.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-29"
+  },
+  "tylenol.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-12-01"
+  },
+  "tylenol_sinus.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": "2025-12-15",
+    "data_coleta": "2026-12-01"
+  },
+  "varfarina.pdf": {
+    "origem": "Bulário Eletrônico da ANVISA",
+    "fabricante": null,
+    "versao_bula": null,
+    "data_coleta": "2026-11-22"
+  }
+}

@@ -44,7 +44,7 @@ class LLMOllama:
         import requests
         r = requests.post(f"{config.OLLAMA_URL}/api/chat", timeout=300, json={
             "model": self.modelo, "messages": mensagens, "stream": False,
-            "options": {"temperature": 0, "num_predict": max_tokens}})
+            "options": {"temperature": 0, "num_predict": max_tokens, "repeat_penalty": 1.1}})
         r.raise_for_status()
         return r.json()["message"]["content"].strip()
 

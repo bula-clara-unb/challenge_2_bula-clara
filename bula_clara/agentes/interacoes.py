@@ -42,7 +42,7 @@ class AgenteInteracoes(Agente):
                     if termo in TERMOS_FRACOS and not re.search(PALAVRAS_RISCO, fn):
                         continue
                     evidencias.append({"bula_de": a, "menciona": b, "termo": termo,
-                                       "evidencia": frase, "secao_nome": ch["secao_nome"], "fonte": ch["fonte"]})
+                                       "evidencia": frase, "secao": ch["secao"], "secao_nome": ch["secao_nome"], "fonte": ch["fonte"]})
                     break
         return evidencias
 

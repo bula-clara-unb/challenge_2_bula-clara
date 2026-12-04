@@ -1,0 +1,9 @@
+@import '@bula-clara/ui/styles.css';
+
+/* As classes usadas nas telas do app também entram no CSS gerado. */
+@source './';
+
+/* WCAG 2.4.11: o foco do teclado nunca para atrás da caixa de pergunta grudada embaixo. Em rem para crescer com o A+. */
+html {
+  scroll-padding-bottom: 10rem;
+}

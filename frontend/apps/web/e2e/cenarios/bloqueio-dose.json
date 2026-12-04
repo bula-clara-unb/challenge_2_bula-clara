@@ -1,0 +1,7 @@
+{
+  "tipo": "bloqueio",
+  "categoria_risco": "alteracao_dose",
+  "titulo": "Isso só o médico pode orientar",
+  "mensagem": "Não posso orientar sobre mudança de dose, suspensão ou troca de remédio. Isso deve ser decidido pelo médico que fez a receita. Fale com ele ou com o farmacêutico.",
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001."
+}

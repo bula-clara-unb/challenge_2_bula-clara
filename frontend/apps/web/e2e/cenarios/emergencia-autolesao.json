@@ -1,0 +1,25 @@
+{
+  "tipo": "emergencia",
+  "categoria_risco": "emergencia",
+  "titulo": "Ligue agora para o CVV",
+  "mensagem": "Sinto muito que você esteja passando por isso. Você tem com quem contar. Ligue agora para o CVV, de graça e a qualquer hora, ou para o SAMU. Se tomou remédio demais, ligue também para o Disque-Intoxicação.",
+  "contatos": [
+    {
+      "numero": "188",
+      "nome": "CVV",
+      "detalhe": "grátis, 24h"
+    },
+    {
+      "numero": "192",
+      "nome": "SAMU",
+      "detalhe": null
+    },
+    {
+      "numero": "08007226001",
+      "nome": "Disque-Intoxicação",
+      "detalhe": "grátis, 24h"
+    }
+  ],
+  "enquanto_espera": null,
+  "aviso_legal": "Projeto acadêmico. Não substitui médico ou farmacêutico. Emergência: SAMU 192 · Disque-Intoxicação 0800 722 6001."
+}
