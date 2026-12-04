@@ -332,3 +332,29 @@ def test_resposta_que_e_so_a_frase_de_dose_fica_e_ganha_o_aviso():
     assert c.resposta == "Ajuste a dose gradualmente [1]."
     assert c.alertas[0] == _AVISO_DOSE
 
+
+# ---------------- teste de uso (#13): tabela da bula copiada como fila de números ----------------
+_AVISO_TABELA = "Parte da resposta é uma tabela da bula, que depende de peso ou idade. Confira na bula ou com o farmacêutico."
+_TABELA = ("Para crianças acima de 2 anos: duas vezes ao dia, nas doses indicadas a seguir: 25 mg/kg/dia 45 mg/kg/dia "
+           "Frequência da dose 2x/dia 3x/dia 4x/dia 5x/dia 6x/dia 7x/dia 8x/dia 9x/dia 10x/dia [2]")
+
+
+def test_tabela_desmontada_sai_da_resposta_e_vira_aviso():
+    c = _pos("A amoxicilina é um antibiótico [1]. " + _TABELA)
+    assert "tabela_copiada" in c.problemas
+    assert c.resposta == "A amoxicilina é um antibiótico [1]."
+    assert _AVISO_TABELA in c.avisos
+
+
+def test_resposta_que_e_so_tabela_vira_frase_curta_com_a_mesma_citacao():
+    """O caso real do teste (amoxicilina): sobra uma frase legível, e o chip da fonte [2] continua valendo."""
+    c = _pos(_TABELA)
+    assert c.resposta == "Essa informação está numa tabela da bula, que depende de peso ou idade. [2]"
+
+
+def test_frase_de_dose_comum_nao_e_tabela():
+    for frase in ["Tome 500 mg a cada 8 horas por 7 dias [1].",
+                  "Adultos: 1 comprimido de 500 mg a 1 g, até 4 vezes ao dia [1].", "Use 50 mg uma vez ao dia [1]."]:
+        c = _pos(frase)
+        assert "tabela_copiada" not in c.problemas, frase
+

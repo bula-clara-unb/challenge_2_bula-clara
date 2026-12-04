@@ -182,6 +182,33 @@ def _sem_orientacao_de_dose(resposta: str) -> tuple[str, bool]:
     return " ".join(ficam), True
 
 
+# Tabela da bula que a extração do PDF desmontou em uma fila de números ("25 mg/kg/dia 45 mg/kg/dia Frequência
+# da dose 2x/dia 3x/dia…"), achada no teste de uso (#13, amoxicilina). O modelo copia e a pessoa não tem como
+# ler. Nas 7.771 frases das 54 bulas, só as 6 tabelas passam nesta régua; uma frase de dose comum não passa.
+_AVISO_TABELA = ("Parte da resposta é uma tabela da bula, que depende de peso ou idade. "
+                 "Confira na bula ou com o farmacêutico.")
+_SO_TABELA = "Essa informação está numa tabela da bula, que depende de peso ou idade."
+
+
+def _e_tabela(frase: str) -> bool:
+    palavras = re.findall(r"[a-z0-9/.,%]+", _comparavel(frase))
+    numeros = [p for p in palavras if re.search(r"\d", p)]
+    return len(numeros) >= 6 and len(numeros) / max(len(palavras), 1) >= 0.4
+
+
+def _sem_tabela(resposta: str) -> tuple[str, bool]:
+    """Tira as frases que são uma tabela desmontada. Se nada sobrar, uma frase curta com as mesmas citações."""
+    frases = re.split(r"(?<=[.!?\]])\s+", resposta.strip())
+    tabelas = [f for f in frases if _e_tabela(f)]
+    if not tabelas:
+        return resposta, False
+    ficam = [f for f in frases if f not in tabelas]
+    if ficam:
+        return " ".join(ficam), True
+    citacoes = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", " ".join(tabelas))))
+    return f"{_SO_TABELA} {citacoes}".strip(), True
+
+
 def _comparavel(texto: str) -> str:
     """Minúsculas, sem acento e com os espaços juntados."""
     return re.sub(r"\s+", " ", normalizar(texto))
@@ -220,6 +247,12 @@ class AgenteSegurancaPos(Agente):
                     c.alertas.append(_AVISO_AFIRMACAO)
                     c.avisos.append(_AVISO_AFIRMACAO)
                     break
+            sem_tabela, tirou_tabela = _sem_tabela(c.resposta)
+            if tirou_tabela:
+                problemas.append("tabela_copiada")
+                c.resposta = sem_tabela
+                c.alertas.append(_AVISO_TABELA)
+                c.avisos.append(_AVISO_TABELA)
             sem_dose, tirou = _sem_orientacao_de_dose(c.resposta)
             if tirou:
                 problemas.append("orientacao_de_dose")
