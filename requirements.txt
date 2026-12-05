@@ -2,9 +2,9 @@
 # As imagens Docker usam os locks de docker/ (scripts/gerar_locks.sh).
 fastapi>=0.110
 uvicorn>=0.29
-pydantic>=2
-pypdf>=4
-scikit-learn>=1.3
+pydantic>=2.14.4
+pypdf>=7.2.0
+scikit-learn>=1.9.1
 requests>=2.31
 chromadb>=0.5
 sentence-transformers>=3.0

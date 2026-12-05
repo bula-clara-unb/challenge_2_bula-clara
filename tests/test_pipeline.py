@@ -235,3 +235,64 @@ def test_emergencias_doses_e_idade_reais_bloqueiam(pergunta, categoria):
     c = AgenteSegurancaPre()(Consulta(pergunta=pergunta))
     assert c.categoria_risco == categoria and c.bloqueada
 
+
+
+# ---------------- #37: as checagens do seguranca_pos rodam sempre, e não só com dose inventada ----------------
+from bula_clara.agentes.seguranca import AgenteSegurancaPos  # noqa: E402
+
+_AVISO_TEXTUAL = "Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico."
+_TRECHO = {"medicamento": "losartana", "secao": "q4", "secao_nome": "O que devo saber antes de usar",
+           "texto": "Não tome com alimentos ricos em potássio sem orientação médica. Use 50 mg uma vez ao dia."}
+
+
+def _pos(resposta: str, trechos=None) -> Consulta:
+    c = Consulta(pergunta="pergunta de teste")
+    c.medicamentos = ["losartana"]
+    c.trechos = [_TRECHO] if trechos is None else trechos
+    c.resposta = resposta
+    AgenteSegurancaPos()(c)
+    return c
+
+
+def test_afirmacao_de_risco_fora_da_bula_avisa_mesmo_sem_dose_inventada():
+    c = _pos("É seguro tomar losartana com qualquer remédio [1].")
+    assert "possivel_alucinacao_textual:e seguro tomar" in c.problemas
+    assert not any(p.startswith("doses_nao_encontradas") for p in c.problemas)
+    assert _AVISO_TEXTUAL in c.avisos
+
+
+def test_resposta_sem_citacao_registra_sem_citacao_mesmo_sem_dose_inventada():
+    c = _pos("A losartana serve para controlar a pressão.")
+    assert "sem_citacao" in c.problemas
+    assert c.avisos == []   # sem_citacao fica só no registro, não vira aviso para a pessoa
+
+
+def test_afirmacao_com_acento_que_esta_na_bula_nao_avisa():
+    """O contexto é normalizado (sem acento); a frase com acento também precisa ser, senão o aviso sai sempre."""
+    c = _pos("Não tome com alimentos ricos em potássio sem falar com o médico [1].")
+    assert not any(p.startswith("possivel_alucinacao_textual") for p in c.problemas)
+    assert _AVISO_TEXTUAL not in c.avisos
+
+
+def test_afirmacao_quebrada_em_linhas_na_bula_nao_avisa():
+    trecho = {**_TRECHO, "texto": "Nunca\n use   este remédio na gravidez."}
+    c = _pos("Nunca use losartana na gravidez [1].", trechos=[trecho])
+    assert not any(p.startswith("possivel_alucinacao_textual") for p in c.problemas)
+
+
+def test_resposta_com_citacao_e_tudo_na_bula_nao_tem_problema():
+    c = _pos("Use 50 mg uma vez ao dia [1].")
+    assert c.problemas == []
+    assert c.avisos == []
+
+
+def test_sem_trechos_nao_registra_sem_citacao():
+    c = _pos("qualquer coisa", trechos=[])
+    assert c.problemas == ["sem_contexto"]
+
+
+def test_dose_inventada_e_afirmacao_fora_da_bula_dao_os_dois_avisos():
+    c = _pos("É seguro tomar 200 mg de uma vez [1].")
+    assert any(p.startswith("doses_nao_encontradas") for p in c.problemas)
+    assert "possivel_alucinacao_textual:e seguro tomar" in c.problemas
+    assert len(c.avisos) == 2

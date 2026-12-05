@@ -30,9 +30,9 @@ jobs:
     name: Testes (pytest)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -46,7 +46,7 @@ jobs:
       - name: Dependências Python (leves)
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pypdf scikit-learn pydantic fastapi requests pillow pytesseract python-multipart httpx
+          pip install pytest pypdf scikit-learn pydantic fastapi 'opentelemetry-api<1.46' requests pillow pytesseract python-multipart httpx
 
       - name: Rodar testes
         env:
@@ -60,7 +60,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
         with:
@@ -107,7 +107,7 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: pnpm/action-setup@v6
         with:
@@ -119,14 +119,15 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
 
+      # opentelemetry-api<1.46: a 1.46.0 tornou get_logger() keyword-only e quebrou o FastAPI 0.165.x.
       - name: Python enxuto para o ponta a ponta
         working-directory: .
-        run: pip install pypdf scikit-learn pydantic fastapi requests pillow pytesseract python-multipart uvicorn
+        run: pip install pypdf scikit-learn pydantic fastapi 'opentelemetry-api<1.46' requests pillow pytesseract python-multipart uvicorn
 
       - name: Dependências
         run: pnpm install --frozen-lockfile

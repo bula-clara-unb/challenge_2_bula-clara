@@ -53,9 +53,9 @@ jobs:
     name: Pipeline incremental de ingestão
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -66,7 +66,7 @@ jobs:
           pip install pytest pypdf scikit-learn
 
       - name: Restaurar estado incremental anterior
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .ingestao-state
           key: ingestao-state-${{ github.ref_name }}-${{ github.run_id }}
@@ -137,7 +137,7 @@ jobs:
 
       - name: Publicar manifesto e relatório
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ingestao-relatorio
           path: |

@@ -1,7 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import { createRequire } from 'node:module';
 import { defineConfig, type ProxyOptions } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { pluginSoPesosUsados } from './scripts/pesos-dos-icones.ts';
 
 // O app chama /api; o proxy tira o /api e manda para o FastAPI. Vale no dev e no preview.
 const proxy: Record<string, ProxyOptions> = {
@@ -12,8 +14,21 @@ const proxy: Record<string, ProxyOptions> = {
   },
 };
 
-export default defineConfig({
+// O pacote não exporta o caminho do build de produção; achamos pelo de desenvolvimento, que fica ao lado.
+function reactRouterDeProducao(): string {
+  const desenvolvimento = createRequire(import.meta.url).resolve('react-router');
+  return desenvolvimento.replace(/development[\\/]index\.m?js$/, 'production/index.mjs');
+}
+
+export default defineConfig(({ command }) => ({
+  // O React Router 7 aponta o pacote para o build de desenvolvimento, com avisos e checagens que não
+  // servem em produção. No build, usamos o de produção, que é menor (#58).
+  resolve:
+    command === 'build'
+      ? { alias: [{ find: /^react-router$/, replacement: reactRouterDeProducao() }] }
+      : undefined,
   plugins: [
+    pluginSoPesosUsados(),
     react(),
     tailwindcss(),
     VitePWA({
@@ -51,4 +66,4 @@ export default defineConfig({
   ],
   server: { proxy },
   preview: { proxy },
-});
+}));

@@ -8,7 +8,7 @@ import { Tabela } from '../blocos/Tabela';
 
 # Ícones
 
-Os ícones são do [Phosphor](https://phosphoricons.com), em SVG, pelo pacote `@phosphor-icons/react`, nos pesos regular e bold. Todo ícone vem com um texto ao lado ou com `aria-label`.
+Os ícones são do [Phosphor](https://phosphoricons.com), em SVG, pelo pacote `@phosphor-icons/react`, no peso bold. Todo ícone vem com um texto ao lado ou com `aria-label`.
 
 Emoji nunca aparece como ícone, nem no meio do texto. Cada sistema desenha o emoji de um jeito, e o leitor de tela lê o nome dele em voz alta ("sinal de aviso"), o que atrapalha mais do que ajuda.
 
@@ -34,7 +34,8 @@ Nas prévias do artifact do design system e no protótipo, os ícones são desen
 ## Tamanho e peso
 
 - 24 px nos botões, ao lado do texto ou sozinho no `IconButton`.
-- Peso bold nos controles, para o traço não sumir em tela pequena ou para quem enxerga mal. O regular serve para ícone grande e decorativo.
+- Peso bold sempre, para o traço não sumir em tela pequena ou para quem enxerga mal.
+- No build do app, cada ícone vai só com o bold, para pesar menos (`apps/web/scripts/pesos-dos-icones.ts`, #58). Outro peso sairia vazio em produção: se um dia precisar dele, acrescente-o em `PESOS_USADOS` nesse arquivo. Um teste recusa `weight` fora da lista.
 - O ícone herda a cor do texto (`currentColor`), então segue o tema sozinho.
 
 ## Leitor de tela

@@ -1,6 +1,6 @@
 # Semana 4 — multimodal (instalar além do requirements.txt)
 pillow>=10
-pytesseract>=0.3.10      # + instalar o programa Tesseract com o idioma Português (ver bula_clara/multimodal/ocr.py)
+pytesseract>=0.3.13      # + instalar o programa Tesseract com o idioma Português (ver bula_clara/multimodal/ocr.py)
 python-multipart>=0.0.9  # upload de arquivos na API
 faster-whisper>=1.0      # fala -> texto
 av>=14,<16               # decodifica o áudio; o av 16 removeu uma opção que o faster-whisper usa (#19)
