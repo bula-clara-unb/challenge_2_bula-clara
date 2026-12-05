@@ -285,6 +285,24 @@ Os pacotes do GHCR ficam **públicos**. A imagem só tem código aberto e bulas 
 
 Na Vercel, a integração com o GitHub faz o deploy da `main` sozinha.
 
+### Repositório de entrega dos professores
+
+A nossa `main` também vai para `unb-Sistemas-de-Machine-learning/Challenge2_claudinho` (remote `entrega`), e lá o mesmo `imagens.yml` roda (#97):
+
+- O workflow publica no GHCR de quem roda (`ghcr.io/<dono do repositório em minúsculas>`). Aqui é `ghcr.io/bula-clara-unb`, lá é o da org dos professores.
+- O `deploy.sh` não muda e não aceita nada de quem chama. Ele sempre lê a `main` **daqui** e puxa as imagens da `bula-clara-unb`. O deploy disparado pelo repositório de entrega refaz o deploy do mesmo commit, com as nossas imagens. As imagens publicadas lá não vão para a VM.
+- Lá também existe o environment `producao` com `DEPLOY_SSH_KEY` e `DEPLOY_KNOWN_HOSTS`. Sem eles o deploy é pulado com um aviso e o job fica verde sem ter feito nada.
+
+Para mandar uma versão nova:
+
+```bash
+git checkout main && git pull origin main
+# espere o "Imagens e deploy" daqui terminar verde para esse commit
+git push entrega main
+```
+
+A espera importa: antes disso a VM tenta puxar um `sha-<commit>` que ainda não existe e faz rollback, ou o `flock` do `deploy.sh` recusa porque o deploy daqui ainda está rodando.
+
 ### O que precisa de um admin da organização `bula-clara-unb`
 
 Quem mantém a VM tem permissão de escrita (`write`) no repositório, não de admin. Os workflows novos e o `.github/dependabot.yml` entram por PR normal. Só isto precisa de um admin, uma vez:
