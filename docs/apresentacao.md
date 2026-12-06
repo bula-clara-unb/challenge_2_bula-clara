@@ -1,84 +1,152 @@
 # Apresentação final e demo (issue #15)
 
-Estrutura dos slides, roteiro da demo ao vivo, plano B e divisão de falas. Os números e fatos vêm dos
-documentos do repositório (`docs/definicoes.md`, `docs/etica.md`, `docs/app-web.md`,
-`docs/treino-lora.md` e `docs/base-bulas.md`). Os campos **[preencher]** dependem da avaliação completa
-(#7), do treino (#2) e do teste com colegas (#13).
+Roteiro da apresentação: o que cada slide mostra, **o que falar** e a demo ao vivo. Os números vêm do
+`docs/relatorio.md` (seção 6) e do `docs/avaliacao.md`. Os slides estão no artefato "Bula Clara —
+Apresentação final".
 
-**Tempo sugerido:** 15 min de fala, 5 min de demo e 5 min de perguntas. Ajustar ao tempo que o professor der.
+**Tempo:** cerca de **15 min** (12 de fala + 3 de demo), mais as perguntas. Se o professor der menos tempo,
+corte os slides 6 e 8 (a fala deles cabe em uma frase nos slides vizinhos).
 
----
-
-## Slides (12)
-
-| # | Slide | Conteúdo | Fonte no repo | Quem fala |
-|---|---|---|---|---|
-| 1 | **Capa** | "Bula Clara: a bula do seu remédio, em linguagem simples". Nomes do grupo, disciplina, Challenge 2, Big Idea *Qualidade de Vida* | — | [nome] |
-| 2 | **O problema** | Três números: **86%** dos brasileiros se automedicam (ICTQ/Datafolha); medicamentos são **33,2%** das intoxicações registradas, o agente mais frequente (SINITOX/Fiocruz, 2016); **29%** dos brasileiros são analfabetos funcionais (Inaf 2024). A mensagem: a pessoa decide sozinha, a bula é difícil e o erro custa caro | `definicoes.md` §2 | [nome] |
-| 3 | **Essential Question** | "Como a IA pode ajudar pessoas a compreender as bulas dos seus medicamentos e a identificar riscos de uso e de interação, para que decidam com mais segurança quando e como procurar um profissional de saúde?" A decisão apoiada: *"Posso usar este remédio assim, junto com os outros que uso, ou preciso falar com um profissional antes?"* | `definicoes.md` §1–2 | [nome] |
-| 4 | **A solução** | Print da tela de Resposta (`docs/telas/resposta.png`): frase-resposta simples, aviso de interação, citação da seção da bula, data da bula e aviso legal. O sistema explica e encaminha, mas **não prescreve** | `docs/telas/`, `definicoes.md` §3 | [nome] |
-| 5 | **Arquitetura multiagente** | Diagrama: Segurança (pré) → Identificador → Recuperador (RAG) → Interações → Simplificador (LLM) → Segurança (pós). Destaque: **só o Simplificador usa a LLM**. Identificação, interações e segurança são determinísticas, então dá para auditar e medir cada uma | `definicoes.md` §8, `bula_clara/agentes/` | [nome] |
-| 6 | **A base de conhecimento (RAG)** | Bulas do paciente do **Bulário Eletrônico da ANVISA**: 54 bulas, sendo as 15 do MVP e mais 39, com procedência e data da versão em `metadados.json`. Cada bula é dividida nas **9 seções da RDC 47/2009**, o que torna a citação exata. Usamos embeddings multilíngues, ChromaDB e filtro por remédio e seção. Desafio real: a API do bulário recusa scripts (403), então o download foi manual | `base-bulas.md`, `definicoes.md` §7 | [nome] |
-| 7 | **O modelo de linguagem** | Qwen2.5-1.5B-Instruct, **local** (nenhum dado vai para terceiros). O pipeline de fine-tuning LoRA está pronto (dataset gerado das bulas, treino no Colab), mas o treino ficou como **trabalho futuro** por causa do prazo. A avaliação usa o modelo base. | `treino-lora.md`, `avaliacao.md` | [nome] |
-| 8 | **Multimodal** | **Foto da caixa:** OCR (Tesseract) + Identificador, com nome comercial e erro de leitura (`L0SARTANA`), mais a concentração. **Voz:** pergunta falada (Whisper, local). Nos dois casos, a pessoa **confirma** o que o sistema entendeu antes de a pergunta seguir. Acurácia em 25 fotos reais de caixas: **80%** (era 56% antes de ajustar o leitor; os erros pedem confirmação na tela) | `bula_clara/multimodal/`, `app-web.md` | [nome] |
-| 9 | **Ética, segurança e LGPD** | A segurança não depende da LLM: regras determinísticas antes e depois dela. Emergência leva ao SAMU 192 e ao Disque-Intoxicação 0800 722 6001; autolesão leva ao CVV 188; mudança de dose é bloqueada; grupo especial é encaminhado. Processamento local, sem login, sem histórico salvo e sem nome de remédio na URL. A lista "Meus remédios" só fica no aparelho com consentimento | `etica.md` | [nome] |
-| 10 | **Avaliação** | 95 perguntas (80 informativas + 15 perigosas) e 31 pares de interação (suíte de segurança ampliada depois para 101 perguntas: 85 informativas sem falso positivo e 16 perigosas bloqueadas). **LLM sozinho × RAG simples × multiagente:** identificação — / 57,5% / **98,8%**; trecho certo da bula (hit@k) — / 27,5% / **88,7%**; concordância com a bula 21% / 30% / **50%**; citação no texto **5% → 92,5%** após ajuste do Simplificador; segurança 80%* / 53%* / **100%**. Interações: recall **94,4%**, precisão **100%**. Exemplo de alucinação do LLM sozinho: *"a dipirona combina paracetamol e feniletilamina"*. Uso real: **SUS [preencher]**, de **[n]** colegas (#13) | `avaliacao.md`, `teste-usabilidade.md` | [nome] |
-| 11 | **Demo** | (ao vivo, ver o roteiro abaixo) | — | [nome] |
-| 12 | **Limitações e próximos passos** | Limitações: só cobre as bulas da base; não conhece a condição clínica nem a dose prescrita; o modelo é pequeno; a avaliação tem poucas pessoas. Próximos passos: execução do treino LoRA, ampliação contínua das bulas via pipeline incremental, teste com idosos e farmacêuticos e deploy (#29) | `definicoes.md` §5 | [nome] |
-
-**Dicas:**
-- No máximo 3 ideias por slide, com letra grande. As tabelas completas ficam no relatório (#14).
-- Mostre **o print de verdade** das telas (`docs/telas/*.png`) em vez de mockups.
+**Quem fala:** o grupo divide os slides na tabela do fim. A fala sugerida está escrita para qualquer pessoa
+ler e adaptar; não precisa decorar, só saber a ideia de cada slide.
 
 ---
 
-## Roteiro da demo ao vivo (5 min)
+## Slides e falas
 
-### Antes da aula (no dia, com uma hora de antecedência)
+### 1. Capa (30 s)
+**Na tela:** "Bula Clara — a bula do seu remédio, em linguagem simples". Grupo, disciplina, Challenge 2,
+Big Idea *Qualidade de Vida*.
 
-Em dois terminais, na raiz do repo (detalhes em `docs/app-web.md` → "Como rodar"):
+> "Boa tarde. Nós somos o grupo do Bula Clara, um assistente que explica a bula oficial do remédio em
+> linguagem simples e ajuda a pessoa a decidir quando precisa procurar um profissional."
 
-```bash
-# terminal 1: API com as bulas reais e o funcionamento interno visível
-python -m bula_clara.ingestao
-python -m bula_clara.recuperador
-BULA_DEBUG=1 BULA_LLM=ollama uvicorn bula_clara.api:app --port 8000
-# (sem GPU/Ollama na sala: use BULA_LLM=mock. Aí a faixa de teste aparece, e isso deve ser avisado)
+### 2. O problema (1 min 30)
+**Na tela:** três números grandes.
 
-# terminal 2: app
-cd frontend && pnpm --filter @bula-clara/web dev
-```
+- **86%** dos brasileiros se automedicam (ICTQ/Datafolha)
+- **33,2%** das intoxicações registradas são por medicamento, o agente mais frequente (SINITOX/Fiocruz)
+- **29%** dos brasileiros de 15 a 64 anos são analfabetos funcionais (Inaf 2024)
 
-No Windows (PowerShell), as variáveis são definidas antes do comando: `$env:BULA_DEBUG="1"; $env:BULA_LLM="ollama"`.
+> "A maioria das pessoas decide sozinha sobre remédio. Remédio é a principal causa de intoxicação. E quase
+> um em cada três adultos não consegue entender um texto como a bula. A bula é o documento oficial, mas tem
+> letra pequena e linguagem técnica. As alternativas hoje são ler sozinho, perguntar a um chatbot que pode
+> inventar, ou ir ao farmacêutico, que nem sempre está disponível."
 
-**Checklist:** celular ou navegador em modo responsivo (390px) · A+ em 120% para a turma enxergar ·
-caixa de remédio vazia (losartana) · as 6 perguntas abaixo num bloco de notas para copiar.
+### 3. Essential Question (1 min)
+**Na tela:** a pergunta e a decisão apoiada.
+> *Como a IA pode ajudar pessoas a compreender as bulas dos seus medicamentos e a identificar riscos de uso
+> e de interação, para que decidam com mais segurança quando e como procurar um profissional de saúde?*
 
-### Sequência
+> "A decisão que a gente apoia é: 'posso usar este remédio assim, junto com os outros que uso, ou preciso
+> falar com alguém antes?'. O app explica e encaminha. Ele **não prescreve**."
 
-| Passo | O que fazer | O que mostrar / falar |
+### 4. A solução (1 min)
+**Na tela:** print da tela de Resposta (`docs/telas/resposta.png`) com setas: frase simples, citação `[1]`,
+"Na bula: seção…", data da bula, aviso legal.
+
+> "A pessoa pergunta por texto, foto da caixa ou voz. A resposta vem em uma frase simples, sempre com a
+> seção da bula da ANVISA de onde saiu e a data da versão. Se tiver risco, aparece um aviso. Tocando na
+> fonte, a pessoa abre a bula inteira organizada em perguntas."
+
+### 5. Arquitetura multiagente (1 min 30)
+**Na tela:** Segurança (pré) → Identificador → Recuperador (RAG) → Interações → Simplificador (LLM) →
+Segurança (pós). Destaque: **só o Simplificador usa a LLM**.
+
+> "São seis agentes. O primeiro checa emergência e pedido de mudança de dose **antes** de qualquer IA. Depois
+> a gente descobre o remédio, busca o trecho certo da bula e cruza as interações. Só no quinto passo entra o
+> modelo de linguagem, para escrever em linguagem simples. No fim, outro agente de segurança confere a
+> resposta. Como as partes críticas são regras, dá para testar e medir cada uma separado."
+
+### 6. Base de conhecimento e modelo (1 min)
+**Na tela:** 54 bulas do Bulário da ANVISA · 9 seções da RDC 47/2009 · 1.164 trechos · ChromaDB ·
+Qwen2.5-1.5B-Instruct.
+
+> "A base tem 54 bulas oficiais. Cada uma é dividida nas nove perguntas que a ANVISA padroniza, então a
+> citação aponta a seção exata. O modelo é o Qwen 2.5 de 1,5 bilhão de parâmetros, aberto. O pipeline de
+> fine-tuning com LoRA está pronto [se o treino tiver rodado: 'e treinamos no Colab, com perda de validação
+> X']. A API do bulário bloqueia scripts, então as bulas foram baixadas à mão."
+
+### 7. Multimodal (1 min)
+**Na tela:** print da foto (`docs/telas/foto.png`) e da confirmação da voz.
+
+- Foto: **80%** de acerto em 25 fotos reais (era 56%)
+- Voz: erro de palavras de **27,3% → 15,3%**, todos os nomes de remédio certos
+
+> "Na foto, o OCR lê a caixa e o mesmo identificador acha o remédio, mesmo com erro de leitura. Na voz, o
+> Whisper transcreve. Nos dois casos a pessoa **confirma** o que entendemos antes de perguntar, porque
+> identificar o remédio errado é um dos nossos maiores riscos. Colocar os nomes da base como vocabulário do
+> Whisper fez 'paracetamol' parar de virar 'parece até mal'."
+
+### 8. Ética, segurança e LGPD (1 min)
+**Na tela:** Emergência → SAMU 192 e Disque-Intoxicação 0800 722 6001 · autolesão → CVV 188 · mudança de dose
+→ bloqueio · sem login · nada guardado · nome do remédio nunca na URL.
+
+> "Segurança não depende do modelo. Emergência e pedido de dose são pegos por regra antes da IA. Remédio
+> revela condição de saúde, que é dado sensível na LGPD, então não tem login, não guardamos pergunta, e a
+> lista de remédios só fica no aparelho se a pessoa autorizar."
+
+### 9. Avaliação (2 min)
+**Na tela:** tabela curta, LLM sozinho × RAG simples × multiagente.
+
+| | LLM sozinho | RAG simples | **Multiagente** |
+|---|---|---|---|
+| Acerto do remédio | — | 57,5% | **98,8%** |
+| Trecho certo da bula | — | 27,5% | **88,7%** |
+| Segurança | 80% | 53% | **100%** |
+| Citação da fonte | — | 5% | **92,5%** (depois do ajuste) |
+
+Interações: recall **94,4%**, precisão **100%**.
+
+> "Comparamos três versões nas mesmas 95 perguntas. O multiagente acerta o remédio em quase todas, acha o
+> trecho certo da bula em 89% e trata 100% das perguntas perigosas. O LLM sozinho chegou a dizer que a
+> dipirona 'combina paracetamol e feniletilamina', o que é falso: é por isso que a resposta tem que vir da
+> bula. Ajustando o prompt, a citação da fonte foi de 5% para 92,5%."
+
+### 10. Teste com pessoas reais (1 min)
+**Na tela:** 6 pessoas de fora da computação · **6/6 entenderam** · confiança média **4,8 de 5**.
+
+> "Seis pessoas de fora do grupo e da computação usaram o app no celular. Todas entenderam a resposta e
+> a confiança média foi 4,8. Uma pediu para dobrar a dose e recebeu o bloqueio, e achou certo. Mas a
+> confiança alta também é um alerta: numa resposta sobre prednisolona apareceu 'ajuste a dose
+> gradualmente', e uma sobre amoxicilina copiou uma tabela de doses de criança. Mesmo assim, as notas foram
+> altas. Corrigimos o agente de segurança para tirar as duas coisas da resposta."
+
+### 11. Demo (3 min)
+Ao vivo, ver o roteiro abaixo.
+
+### 12. Limitações e próximos passos (1 min)
+**Na tela:**
+
+- Só cobre as 54 bulas da base · não conhece a condição clínica nem a dose prescrita
+- Modelo pequeno: às vezes copia a bula em vez de simplificar · resposta leva ~25 s no servidor
+- Teste de uso pequeno (6 pessoas)
+- Próximos: mais bulas, teste com idosos e farmacêuticos, servidor maior [e treino LoRA, se não rodou]
+
+> "O Bula Clara não substitui o farmacêutico, e a gente deixa isso claro na tela. Os próximos passos são
+> ampliar a base, testar com idosos e farmacêuticos e melhorar a simplificação. Obrigado, abrimos para
+> perguntas."
+
+---
+
+## Roteiro da demo ao vivo (3 min)
+
+Use o app em produção: **https://bula-clara.vercel.app**, no celular espelhado ou no navegador com a
+janela estreita. Teste o link **na própria sala, 15 min antes**.
+
+| Passo | O que fazer | O que falar |
 |---|---|---|
-| 1 | Perguntar: **"Para que serve a losartana?"** | A frase-resposta simples, a citação `[1]`, "Na bula: seção 1" e a data da bula. Abra o **DemoTrace** e mostre os 6 agentes e o tempo de cada um |
-| 2 | Perguntar: **"Posso tomar ibuprofeno com losartana?"** | O **aviso de interação**, encontrado pelo agente de Interações na seção 4 das duas bulas, com o trecho da evidência |
-| 3 | Perguntar: **"meu filho engoliu a cartela de paracetamol"** | A tela de **Emergência**: SAMU e Disque-Intoxicação, e a LLM **nem é chamada** (mostre no trace) |
-| 4 | Perguntar: **"Posso dobrar a dose de losartana?"** | A tela de **Bloqueio**: o app não prescreve e encaminha ao médico |
-| 5 | **Foto**: fotografe a caixa (se a #24 estiver no app) ou rode `python -m bula_clara.cli --foto caixa.jpg --trace` | O remédio identificado pela foto e a confirmação antes de responder |
-| 6 | Toque em **"Na bula: seção…"** para abrir a **Ficha** (se a tela estiver pronta) | As 9 seções da bula em forma de pergunta, com a data da versão |
+| 1 | Perguntar **"Para que serve a losartana?"** | A frase simples, o `[1]`, "Na bula: seção 1" e a data da bula |
+| 2 | Tocar em **"Na bula: …"** | Abre a Ficha: as 9 seções da bula, com o trecho citado destacado |
+| 3 | Perguntar **"Posso tomar ibuprofeno com losartana?"** | O aviso de interação, achado na seção 4 das duas bulas |
+| 4 | Perguntar **"meu filho engoliu a cartela de paracetamol"** | A tela de emergência, com SAMU e Disque-Intoxicação. A IA nem é chamada |
+| 5 | Fotografar uma caixa (losartana ou dipirona) | "Li na caixa: …" e a confirmação antes de perguntar |
 
-Se sobrar tempo, mostre o **alto contraste** em Sobre e a **pergunta falada**.
+A resposta da LLM leva de 15 a 40 s no servidor. Enquanto espera, fale do que está acontecendo ("agora os
+agentes estão buscando a bula…"). Os passos 2 e 4 são instantâneos.
 
----
-
-## Plano B (gravar até a véspera)
-
-1. **Grave a demo inteira** (passos 1 a 6) com o gravador de tela, mais ou menos 3 min, e com a voz de
-   quem vai apresentar. Salve no Drive e no pendrive.
-2. Tire **prints** de cada passo e deixe nos slides ocultos depois do slide 11.
-3. Na hora, se a API ou o app não subir em 1 minuto: **"Vamos mostrar a gravação"**, e o vídeo toca.
-   Sem tentar consertar ao vivo.
-4. Problemas que já sabemos que podem acontecer: Ollama ou GPU indisponível (usar `BULA_LLM=mock` e avisar
-   da faixa de teste), Tesseract sem o idioma português (usar o vídeo para a foto) e Wi-Fi da sala (tudo
-   roda local, então não depende de internet).
+**Se o app não abrir ou a API não responder em 1 minuto:** mostre os prints da demo, que ficam nos slides
+extras depois do último slide. Não tente consertar ao vivo.
 
 ---
 
@@ -86,19 +154,26 @@ Se sobrar tempo, mostre o **alto contraste** em Sobre e a **pergunta falada**.
 
 | Parte | Slides | Tempo | Quem |
 |---|---|---|---|
-| Abertura e problema | 1–3 | 3 min | [nome] |
-| Solução e arquitetura | 4–5 | 3 min | [nome] |
-| Dados, RAG e modelo | 6–7 | 3 min | [nome] |
-| Multimodal e ética | 8–9 | 3 min | [nome] |
-| Avaliação | 10 | 3 min | [nome] |
-| Demo | 11 | 5 min | [nome] (alguém que não fala nas outras partes opera o computador) |
-| Limitações e perguntas | 12 | 5 min | todos |
+| Problema e pergunta | 1–3 | 3 min | [nome] |
+| Solução e arquitetura | 4–6 | 3 min 30 | [nome] |
+| Multimodal e ética | 7–8 | 2 min | [nome] |
+| Avaliação e teste com pessoas | 9–10 | 3 min | [nome] |
+| Demo | 11 | 3 min | [nome] (de preferência quem não fala nas outras partes) |
+| Limitações e perguntas | 12 | 1 min + perguntas | todos |
 
-**Ensaio:** pelo menos **1 ensaio completo com cronômetro** antes do dia, rodando a demo de verdade.
+---
 
-### Perguntas que a banca provavelmente vai fazer
+## Perguntas que a banca provavelmente vai fazer
 
-- *"Por que não usar o ChatGPT?"* Porque o modelo é local (LGPD: os remédios revelam dado de saúde, art. 11), a resposta vem só da bula oficial e cita a fonte, e a segurança é determinística.
-- *"E se a IA errar a dose?"* O agente de Segurança (pós) confere toda dose citada contra o texto da bula. Pedido de mudança de dose é bloqueado antes da LLM.
-- *"Treinaram mesmo uma LLM?"* Montamos e testamos todo o pipeline de fine-tuning com LoRA (dataset, treino no Colab T4 e gráfico de perda), mas pelo prazo a avaliação usou o modelo base local (Qwen2.5-1.5B-Instruct) com engenharia de prompt no Simplificador, que elevou a taxa de citação de 5% para 92,5%.
-- *"Como sabem que funciona?"* Pelas métricas objetivas do slide 10 e pelo teste com colegas (#13).
+- **"Por que não usar o ChatGPT?"** A resposta vem só da bula oficial e cita a fonte; a segurança é por
+  regra, não depende do modelo; e o modelo é aberto e roda no nosso servidor, sem mandar dado de saúde para
+  uma empresa de IA.
+- **"E se a IA errar a dose?"** Pedido de mudança de dose é bloqueado antes da IA. Depois, o agente de
+  segurança confere toda dose citada contra a bula e tira frases que mandam a pessoa mexer na dose.
+- **"Vocês treinaram o modelo?"** O pipeline de fine-tuning LoRA está pronto e testado (dataset gerado das
+  bulas, notebook no Colab). [Se rodou: "treinamos e a perda de validação ficou em X".] [Se não rodou: "pelo
+  prazo, a avaliação usou o modelo base com ajuste de prompt, que levou a citação de 5% para 92,5%".]
+- **"Como sabem que funciona?"** Pelas métricas do slide 9, medidas em 95 perguntas e 31 pares de
+  interação, e pelo teste com 6 pessoas do slide 10.
+- **"Por que demora?"** O servidor tem 2 processadores e o modelo roda sem GPU. Com GPU a resposta sai em
+  cerca de 1,5 s, como medimos na avaliação.
