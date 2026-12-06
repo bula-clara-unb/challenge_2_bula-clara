@@ -15,11 +15,40 @@ export interface OcrConfirmProps {
   onDigitar: () => void;
   /** "Tirar outra foto", quando nada foi lido. */
   onTentarDeNovo: () => void;
+  /**
+   * A caixa foi lida, mas o remédio não está na base (#66). Com `medicamento` nulo, a folha não culpa a foto:
+   * diz que o remédio ainda não está no Bula Clara e oferece digitar outro nome.
+   */
+  foraDaBase?: boolean;
 }
 
 /** "Li: Losartana potássica 50 mg. É esse o remédio?" Confirma a leitura da caixa (risco R3). */
-export function OcrConfirm({ isOpen, onOpenChange, medicamento, onConfirmar, onDigitar, onTentarDeNovo }: OcrConfirmProps) {
-  if (medicamento === null || medicamento.trim() === '') {
+export function OcrConfirm({
+  isOpen,
+  onOpenChange,
+  medicamento,
+  onConfirmar,
+  onDigitar,
+  onTentarDeNovo,
+  foraDaBase = false,
+}: OcrConfirmProps) {
+  const semNome = medicamento === null || medicamento.trim() === '';
+  if (semNome && foraDaBase) {
+    return (
+      <CaptureConfirm
+        isOpen={isOpen}
+        onOpenChange={onOpenChange}
+        rotulo="Foto da caixa"
+        titulo="Esse remédio ainda não está no Bula Clara"
+        pergunta="Consegui ler a caixa, mas ainda não tenho a bula dele. Pergunte ao farmacêutico, ou digite o nome de outro remédio."
+        rotuloConfirmar="Digitar o nome"
+        rotuloCorrigir="Tirar outra foto"
+        onConfirmar={onDigitar}
+        onCorrigir={onTentarDeNovo}
+      />
+    );
+  }
+  if (semNome) {
     return (
       <CaptureConfirm
         isOpen={isOpen}

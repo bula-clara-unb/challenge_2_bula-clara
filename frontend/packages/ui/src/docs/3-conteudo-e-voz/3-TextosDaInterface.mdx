@@ -100,6 +100,8 @@ Depois da foto ou da voz, a pessoa sempre confirma o que o sistema entendeu ante
     { situacao: 'Câmera, guia de enquadramento', texto: 'Enquadre o nome do remédio aqui', dono: 'interface' },
     { situacao: 'Foto sem nenhum remédio reconhecido (título)', texto: 'Não consegui ler o nome na foto', dono: 'interface' },
     { situacao: 'Foto sem nenhum remédio reconhecido (explicação)', texto: 'Tente com mais luz, ou digite o nome que está na caixa.', dono: 'interface', acao: 'Tirar outra foto · Digitar o nome' },
+    { situacao: 'Foto lida, remédio fora da base (título, #66)', texto: 'Esse remédio ainda não está no Bula Clara', dono: 'interface' },
+    { situacao: 'Foto lida, remédio fora da base (explicação)', texto: 'Consegui ler a caixa, mas ainda não tenho a bula dele. Pergunte ao farmacêutico, ou digite o nome de outro remédio.', dono: 'interface', acao: 'Digitar o nome · Tirar outra foto' },
     { situacao: 'Voz transcrita (rótulo)', texto: 'Entendi', dono: 'interface' },
     { situacao: 'Voz transcrita (o que foi entendido, em destaque)', texto: '“Posso tomar ibuprofeno com losartana?”', dono: 'interface' },
     { situacao: 'Voz transcrita (pergunta)', texto: 'Está certo?', dono: 'interface', acao: 'Sim, perguntar · Não, vou escrever' },

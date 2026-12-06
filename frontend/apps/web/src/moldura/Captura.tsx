@@ -20,7 +20,7 @@ export interface CapturaProps {
 type Etapa =
   | { nome: 'capturando' }
   | { nome: 'lendo' }
-  | { nome: 'confirmar'; lido: string | null; pergunta: string | null }
+  | { nome: 'confirmar'; lido: string | null; pergunta: string | null; foraDaBase?: boolean }
   | { nome: 'erro' };
 
 /** A pergunta que a foto confirmada manda. Sem artigo enquanto o app não souber o gênero do nome
@@ -74,6 +74,7 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
           nome: 'confirmar',
           lido: remedio ? [remedio.nome, leitura.concentracoes[0]].filter(Boolean).join(' ') : null,
           pergunta: remedio ? perguntaDaFoto(remedio.nome) : null,
+          foraDaBase: !remedio && leitura.fora_da_base,
         });
       } else {
         const { texto } = await transcrever(arquivo, atual.signal);
@@ -119,6 +120,7 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
             isOpen={confirmando}
             onOpenChange={aoFecharAFolha}
             medicamento={confirmando ? etapa.lido : null}
+            foraDaBase={confirmando && etapa.foraDaBase === true}
             onConfirmar={confirmar}
             onDigitar={onDigitar}
             onTentarDeNovo={recomecar}

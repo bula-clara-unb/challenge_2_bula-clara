@@ -9,6 +9,7 @@ const LEITURA = {
   medicamento: { id: 'losartana', nome: 'Losartana' },
   candidatos: [],
   concentracoes: ['50mg'],
+  fora_da_base: false,
   mensagem: 'Identifiquei na foto: losartana (50mg).',
 };
 const TRANSCRICAO = { texto: 'Posso tomar ibuprofeno com losartana?', duracao_s: 3.2 };
@@ -182,3 +183,21 @@ for (const situacao of SITUACOES) {
     await conferirAcessibilidade(page);
   });
 }
+
+// #66: num iPhone, com a faixa "Versão de teste" em cima, "Tirar foto" ficava pela metade no pé da tela.
+// O visor encolhe para o botão caber inteiro sem rolar, em 100% e em 140%.
+for (const escala of ['100', '140']) {
+  test(`foto: "Tirar foto" aparece inteiro sem rolar num iPhone, texto em ${escala}%`, async ({ page }) => {
+    await page.setViewportSize({ width: 402, height: 750 });
+    await page.addInitScript((e) => localStorage.setItem('bula-clara:escala', e), escala);
+    await simularMidia(page);
+    await usarApi(page);
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Fotografar a caixa' }).click();
+    const tirar = page.getByRole('button', { name: 'Tirar foto' });
+    await expect(tirar).toBeEnabled();
+    await expect(tirar).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
+
