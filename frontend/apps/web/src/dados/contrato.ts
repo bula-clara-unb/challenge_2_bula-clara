@@ -119,7 +119,8 @@ export const esquemaLeituraDaCaixa = z.strictObject({
   medicamento: z.nullable(esquemaRemedioDaBase),
   candidatos: z.array(esquemaRemedioDaBase),
   concentracoes: z.array(z.string()),
-  fora_da_base: z.boolean(),
+  // Opcional: uma API ainda sem o campo (deploy fora de ordem) continua valendo, como "não está fora da base".
+  fora_da_base: z.optional(z.boolean()),
   mensagem: z.string(),
 });
 
