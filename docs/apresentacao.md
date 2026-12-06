@@ -30,10 +30,13 @@ medicamento (SINITOX/Fiocruz) e **29%** são analfabetos funcionais (Inaf 2024).
 > mas tem letra pequena e linguagem técnica. Hoje a pessoa tem três saídas: ler sozinha, perguntar a um
 > chatbot que pode inventar, ou esperar o farmacêutico."
 
-### Slide 3 · Essential Question · 1 min
-**Na tela:** a pergunta completa e a decisão apoiada, em destaque.
+### Slide 3 · Big Idea → Essential Question · 1 min
+**Na tela:** a Big Idea do desafio ("Empoderando pessoas com IA para compreender melhor, decidir melhor e
+viver melhor"), a pergunta completa e a decisão apoiada, em destaque.
 
-> "A nossa pergunta é: como a IA pode ajudar a pessoa a entender a bula e a perceber os riscos, para decidir
+> "A Big Idea do desafio é Qualidade de Vida: usar a IA para as pessoas compreenderem melhor, decidirem melhor
+> e viverem melhor. Para nós, isso passa por entender o próprio remédio, com autonomia e segurança no dia a
+> dia. Daí vem a nossa pergunta: como a IA pode ajudar a pessoa a entender a bula e a perceber os riscos, para decidir
 > com mais segurança quando procurar um profissional? A decisão que a gente apoia é: 'posso usar este remédio
 > assim, junto com os outros, ou preciso falar com alguém antes?'. O app explica e encaminha. Ele **não
 > prescreve**."
@@ -43,12 +46,15 @@ medicamento (SINITOX/Fiocruz) e **29%** são analfabetos funcionais (Inaf 2024).
 ## Parte 2 · Como funciona (5 min 30)
 
 ### Slide 4 · Uma resposta curta, sempre com a fonte · 1 min
-**Na tela:** quatro tópicos e o print de uma resposta (ibuprofeno com losartana, com aviso de interação).
+**Na tela:** cinco tópicos (o último é acessibilidade) e o print de uma resposta (ibuprofeno com losartana,
+com aviso de interação).
 
 > "A pessoa pergunta por texto, foto da caixa ou voz. A resposta vem em uma frase simples, tirada da bula
 > oficial da ANVISA, com a seção e a data da bula. Aqui no print, ela perguntou se pode tomar ibuprofeno com
 > losartana: o app responde que pode ser perigoso e mostra o aviso, citando a seção 4 da bula. Ele não
-> prescreve: encaminha ao farmacêutico."
+> prescreve: encaminha ao farmacêutico. E o app foi feito para quem tem mais dificuldade com a bula: dá para
+> aumentar a letra no A+, usar o modo de alto contraste do aparelho, ouvir a resposta em voz alta, e ele
+> funciona em celular pequeno. Testamos isso automaticamente em todas as telas."
 
 **Aponte:** a frase grande no topo do print e a caixa amarela do aviso.
 
@@ -169,16 +175,20 @@ Use **só se a demo falhar**, explicando cada tela na ordem dos passos 1 a 4 da 
 
 ## Divisão de falas
 
+Combinado no grupo em 06/12. Os itens marcados com ⚠️ ainda precisam ser fechados.
+
 | Parte | Slides | Tempo | Quem |
 |---|---|---|---|
-| O problema | 1–3 | 3 min | [nome] |
-| Como funciona (solução, agentes, base) | 4–6 | 3 min 30 | [nome] |
-| Foto, voz e segurança | 7–8 | 2 min | [nome] |
-| O que medimos | 9–10 | 3 min | [nome] |
-| Demo | 11 (e 13 se falhar) | 3 min | [nome], de preferência quem não fala nas outras partes |
+| Capa e problema | 1–2 | 2 min | Maria Clara |
+| Big Idea e Essential Question | 3 | 1 min | ⚠️ a definir (sugestão: Maria Clara, emendando com o 2) |
+| Solução (com acessibilidade) e arquitetura | 4–5 | 2 min 30 | Matheus |
+| Base e modelo | 6 | 1 min | ⚠️ a definir (sugestão: Matheus, emendando com a arquitetura) |
+| Foto e voz | 7 | 1 min | Ana |
+| Segurança e LGPD | 8 | 1 min | ⚠️ Maria Clara pediu o 8 e Ana também propôs ficar com ética: combinar |
+| Avaliação | 9 | 2 min | ⚠️ a definir (sugestão: João Pedro, emendando com o teste) |
+| Teste com pessoas | 10 | 1 min | João Pedro |
+| Demo | 11 (e 13 se falhar) | 3 min | Matheus |
 | Fechamento e perguntas | 12 | 1 min + perguntas | todos |
-
----
 
 ## Perguntas que a banca provavelmente vai fazer
 
