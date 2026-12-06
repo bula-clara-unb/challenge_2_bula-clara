@@ -75,7 +75,7 @@ O projeto conta com pipeline completo de fine-tuning supervisionado em **LoRA** 
 
 > **Status na avaliação atual:** conforme registrado em `docs/avaliacao.md`, os experimentos quantitativos da Seção 6 foram executados com o modelo base local (`Qwen2.5-1.5B-Instruct` sem adaptador) combinado à engenharia de prompt do Simplificador (#12).
 >
-> *[A PREENCHER caso a rodada final do treino LoRA no Colab seja concluída antes da entrega (#2): perda de validação final (`eval_loss`), perplexidade e gráfico `resultados/grafico_perda_lora.png`.]*
+> **O treino não foi executado até a entrega.** Pelo prazo, o grupo priorizou a avaliação, a multimodalidade, a segurança e o teste com pessoas, e optou por não gastar as horas de GPU do Colab no treino. O pipeline está pronto e testado (geração do dataset, treino e avaliação base × LoRA no mesmo notebook), e o ganho de fidelidade veio da engenharia de prompt (citação de 5% para 92,5%, Seção 6.3). Rodar o treino e comparar com o modelo base fica como trabalho futuro (Seção 8).
 
 ## 6. Avaliação
 
