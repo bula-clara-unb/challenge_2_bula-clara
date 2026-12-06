@@ -74,7 +74,7 @@ export default function Captura({ tipo, onPerguntar, onFechar, onDigitar }: Capt
           nome: 'confirmar',
           lido: remedio ? [remedio.nome, leitura.concentracoes[0]].filter(Boolean).join(' ') : null,
           pergunta: remedio ? perguntaDaFoto(remedio.nome) : null,
-          foraDaBase: !remedio && leitura.fora_da_base,
+          foraDaBase: !remedio && leitura.fora_da_base === true,
         });
       } else {
         const { texto } = await transcrever(arquivo, atual.signal);
