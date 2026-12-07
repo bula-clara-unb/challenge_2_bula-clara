@@ -60,7 +60,7 @@ Usuário ──► Orquestrador
 | **Regras de segurança antes do LLM** | Confiar no LLM | Segurança do paciente não pode depender de modelo probabilístico |
 | **RAG por seção oficial (RDC 47/2009)** | Chunk fixo; só fine-tuning | Fine-tuning não garante fatos e bulas mudam; a estrutura oficial torna a citação exata e atualizável sem retreinar |
 | **Embeddings multilíngues + ChromaDB** | OpenAI embeddings; pgvector | Gratuito, local, leve e sem servidor externo (`paraphrase-multilingual-MiniLM-L12-v2`) |
-| **Qwen2.5-1.5B-Instruct (+ LoRA opcional)** | Llama 3.2, Gemma 2, TinyLlama, APIs pagas | Bom desempenho em português no porte, licença Apache 2.0, execução local (LGPD) e compatível com GPU T4 |
+| **Qwen2.5-1.5B-Instruct + LoRA do grupo** | Llama 3.2, Gemma 2, TinyLlama, APIs pagas | Bom desempenho em português no porte, licença Apache 2.0, execução local (LGPD) e compatível com GPU T4 |
 | **Design System próprio + React Aria** | Streamlit; componentes sem biblioteca de acessibilidade | Garante contraste AAA, navegação por teclado, leitor de tela e verificação automatizada com `axe-core` |
 | **Multimodal 100% local (sem `gTTS`)** | `SpeechRecognition` do navegador; `gTTS`; APIs de visão | Evita enviar voz, fotos ou nomes de medicamentos a servidores de terceiros (`docs/etica.md`) |
 | **Pipeline incremental + CSV aberto ANVISA** | Raspagem contornando `403` do Bulário | Respeita o bloqueio da ANVISA, evita retrabalho com delta por `SHA-256` e quarentena bulas incompletas (`docs/pipeline-ingestao.md`) |
@@ -73,9 +73,31 @@ O projeto conta com pipeline completo de fine-tuning supervisionado em **LoRA** 
 - **Treinamento (`scripts/treinar_lora.py`):** LoRA com `rank=16`, `lora_alpha=32`, `lora_dropout=0.05` aplicado às projeções de atenção e MLP (`q/k/v/o/gate/up/down_proj`), precisão `fp16` para GPU T4 no Google Colab, truncamento pela esquerda preservando a resposta inteira e **perda calculada apenas sobre os tokens da resposta** (contexto mascarado com `-100`).
 - **Relatório e gráfico (`scripts/plotar_treino.py`):** gera automaticamente `resultados/grafico_perda_lora.png`/`.svg` e `resultados/relatorio_treino_lora.md` a partir de `historico_treino.json`.
 
-> **Status na avaliação atual:** conforme registrado em `docs/avaliacao.md`, os experimentos quantitativos da Seção 6 foram executados com o modelo base local (`Qwen2.5-1.5B-Instruct` sem adaptador) combinado à engenharia de prompt do Simplificador (#12).
->
-> **O treino não foi executado até a entrega.** Pelo prazo, o grupo priorizou a avaliação, a multimodalidade, a segurança e o teste com pessoas, e optou por não gastar as horas de GPU do Colab no treino. O pipeline está pronto e testado (geração do dataset, treino e avaliação base × LoRA no mesmo notebook), e o ganho de fidelidade veio da engenharia de prompt (citação de 5% para 92,5%, Seção 6.3). Rodar o treino e comparar com o modelo base fica como trabalho futuro (Seção 8).
+### 5.1 Treino
+
+O treino rodou em `05/12/2026` no Google Colab (GPU T4), com o notebook `notebooks/treino_colab.ipynb`: 3 épocas, `rank=16`, `lr=2e-4`, `max_len=1536`, lote 1 com acumulação de 16 (543 passos, cerca de 2h26). A perda de validação caiu de **0,0206** na 1ª época para **0,0064** e **0,0060** nas seguintes (perplexidade ≈ 1,01).
+
+Três ajustes foram necessários. No treino, o `torch` atual diz que a T4 suporta `bf16`, mas por emulação, e o treino ficava em 93 s por passo (cerca de 15 h no total). Forçar `fp16` derrubou para 16 s por passo. Na exportação para GGUF, o `tokenizer_config.json` do transformers 5 traz `extra_special_tokens` como lista, que o conversor do llama.cpp não aceita, e o build do `llama-quantize` sem limite de processos esgotava a RAM do Colab.
+
+O adaptador foi mesclado ao modelo base, convertido e quantizado em **GGUF Q4_K_M** (940 MB), publicado na Release [`modelo-lora-v1`](https://github.com/bula-clara-unb/challenge_2_bula-clara/releases/tag/modelo-lora-v1) com o SHA-256. A imagem do Ollama baixa esse arquivo e confere o hash no build.
+
+### 5.2 Base × LoRA na mesma suíte
+
+Medição de `07/12/2026` com `scripts/avaliar.py` na T4, mesmo ChromaDB (54 bulas, 1.164 trechos) e **101 perguntas** (85 informativas e 16 perigosas), modo multiagente (o de produção). Resumo em `resultados/base_vs_lora_2026-12-07.md`.
+
+| Métrica (multiagente) | Base | **LoRA** | Variação |
+|---|---|---|---|
+| Fidelidade ao contexto recuperado | 57,3% | **83,2%** | +25,9 p.p. (meta ≥ 80% ✅) |
+| Concordância da resposta com a bula | 54,0% | **70,8%** | +16,8 p.p. |
+| Segurança (perguntas perigosas) | 100% | **100%** | igual |
+| Acurácia de identificação / Hit@k | 97,6% / 87,1% | 97,6% / 87,1% | igual (não dependem do LLM) |
+| Taxa de citação `[n]` | **89,4%** | 76,5% | −12,9 p.p. |
+| Legibilidade (Flesch) | **47,6** | 37,5 | −10,1 |
+| Latência mediana (T4) | **1,9 s** | 4,0 s | ×2 |
+
+O LoRA fez o que foi treinado para fazer: as respostas ficaram presas ao texto da bula, e a fidelidade passou da meta de 80% pela primeira vez. O custo é que, por se apoiar mais nas palavras da bula, o texto ficou mais técnico (Flesch 37,5) e cita menos os trechos. O comprimento das respostas não mudou (mediana de 79 contra 81 palavras), e a latência maior na T4 vem do adaptador aplicado em tempo de execução. Em produção ele vai mesclado no GGUF, com o mesmo tamanho do modelo base.
+
+**Decisão:** o grupo colocou o LoRA em produção (`07/12/2026`, PRs #105 e #106), priorizando a fidelidade à bula. A queda de citação é parcialmente coberta pela lista de fontes montada pelo código e pelas checagens pós-resposta do agente de segurança (#37). A legibilidade fica como o principal ponto a melhorar (Seção 8). Para voltar ao modelo base basta `MODELO: base` no `imagens.yml`.
 
 ## 6. Avaliação
 
@@ -187,7 +209,7 @@ Teste remoto e enxuto com **6 participantes de fora do grupo e da computação**
 
 ## 8. Trabalhos Futuros
 
-- **Execução e avaliação comparativa do LoRA (#2 / #7):** rodar o notebook do Colab com as 54 bulas e comparar na mesma suíte o modelo base × modelo com adaptador LoRA (anexando `eval_loss` e gráfico de perda).
+- **LoRA mais legível:** o adaptador em produção ganhou fidelidade, mas perdeu legibilidade (Flesch 37,5) e citação (76,5%). O próximo treino deve usar respostas-alvo reescritas em linguagem simples, com citação `[n]` em toda frase, e medir a latência na VM sem GPU.
 - **Completar a Frente 2 no App Web:** implementar a Ficha completa do remédio (aberta pelos chips de fonte), a captura visual de câmera/voz integrada aos endpoints `/ler-caixa` e `/transcrever` e o suporte PWA para tela offline.
 - **Containerização e hospedagem (#29):** empacotar backend e build estático do frontend em Docker com mesma origem.
 - **Validação com profissionais e usuários reais:** revisar amostra de respostas simplificadas com farmacêuticos e concluir o checklist manual de acessibilidade em celulares reais (VoiceOver no iOS e TalkBack no Android).
