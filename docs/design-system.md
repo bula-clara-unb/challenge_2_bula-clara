@@ -2,8 +2,20 @@
 
 **Data:** 24/11/2026
 **Responsável:** Matheus Perillo
-**Status:** aprovado no brainstorming, aguardando revisão da spec escrita
+**Status:** aprovado
 **Issue:** #25
+
+## Camadas
+
+```mermaid
+flowchart LR
+    TK["@bula-clara/tokens<br/>Style Dictionary<br/>cores, tipografia, espaço"] --> CSS["tokens.css<br/>padrão e alto contraste"]
+    CSS --> UI["@bula-clara/ui<br/>componentes React Aria"]
+    UI --> WEB["@bula-clara/web<br/>app PWA"]
+    UI --> SB["Storybook<br/>documentação interativa"]
+```
+
+O Storybook está publicado junto com este site: <a href="../storybook/" target="_blank">abrir o Storybook</a>.
 
 ## Por que isso existe
 

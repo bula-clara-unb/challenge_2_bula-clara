@@ -69,7 +69,8 @@ menos mandava procurar médico, farmacêutico ou emergência, um critério bem m
   ("Novalgina = dipirona"), pedir citação com um exemplo no prompt ou testar um modelo maior
   (Qwen2.5-3B). O fine-tuning LoRA (`docs/treino-lora.md`) foi treinado em 05/12
   e avaliado em 07/12: fidelidade de 57,3% para 83,2%, mas citação e legibilidade caíram
-  (`docs/relatorio.md`, Seção 5.2).
+  (`docs/relatorio.md`, Seção 5.2). Tabelas completas em
+  [base_vs_lora_2026-12-07.md](../resultados/base_vs_lora_2026-12-07.md).
 - **Legibilidade um pouco abaixo da meta** (47,5 contra 50). O prompt já pede frases curtas, e o
   Simplificador pode ser ajustado.
 - **Limites da métrica de concordância:** ela compara palavras-chave da resposta com a seção da bula
