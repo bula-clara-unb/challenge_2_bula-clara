@@ -1,13 +1,13 @@
 # Roteiro da apresentação (issue #15)
 
-Roteiro slide a slide dos **13 slides** do artefato "Bula Clara — Apresentação final". Para cada slide: o
+Roteiro slide a slide dos **14 slides** do artefato "Bula Clara — Apresentação final". Para cada slide: o
 título que aparece na tela, o que apontar e **o que falar**. A fala também está nas notas do apresentador de
 cada slide.
 
-**Tempo total:** cerca de **15 min** (12 de fala + 3 de demo), mais as perguntas. Se precisar cortar, encurte
+**Tempo total:** cerca de **16 min** (13 de fala + 3 de demo), mais as perguntas. Se precisar cortar, encurte
 os slides 6 e 8 para uma frase cada.
 
-**Antes de começar:** troque "[Nomes do grupo]" na capa e abra **https://bula-clara.vercel.app** no
+**Antes de começar:** abra **https://bula-clara.vercel.app** no
 computador da apresentação. Faça uma pergunta de teste 15 min antes, para "acordar" o servidor.
 
 ---
@@ -72,13 +72,13 @@ Embaixo: "Partes críticas são regras" e "A IA só redige".
 
 ### Slide 6 · A resposta vem da bula oficial · 1 min
 **Na tela:** **54** bulas oficiais · **9** seções da RDC 47/2009 por bula · **1.164** trechos no ChromaDB.
-Embaixo: o modelo Qwen2.5-1.5B-Instruct.
+Embaixo: "Qwen2.5-1.5B-Instruct + o nosso LoRA".
 
 > "A base tem 54 bulas oficiais do Bulário da ANVISA. Cada uma é dividida nas nove perguntas que a ANVISA
 > padroniza, então a citação aponta a seção exata. São 1.164 trechos. O modelo é o Qwen 2.5, de 1,5 bilhão de
-> parâmetros, aberto, rodando no nosso servidor: nenhum dado de saúde vai para uma empresa de IA. O
-> fine-tuning com LoRA está pronto no Colab, mas pelo prazo o treino ficou para depois. A melhora de qualidade
-> veio do ajuste do prompt, que vocês vão ver no slide 9."
+> parâmetros, aberto. Nós fizemos o fine-tuning dele com LoRA, usando exemplos gerados das próprias bulas, e é
+> esse modelo ajustado que roda no nosso servidor: nenhum dado de saúde vai para uma empresa de IA. O
+> resultado do treino está no slide 10."
 
 ### Slide 7 · Foto da caixa e pergunta falada · 1 min
 **Na tela:** **80%** de acerto em 25 fotos reais (era 56%) e **15,3%** de erro de palavras na voz (era
@@ -101,31 +101,56 @@ Embaixo: o modelo Qwen2.5-1.5B-Instruct.
 
 ---
 
-## Parte 3 · O que medimos (3 min)
+## Parte 3 · O que medimos (4 min 30)
 
-### Slide 9 · O multiagente ganha onde importa · 2 min
-**Na tela:** tabela com LLM sozinho, RAG simples, multiagente e meta, nas mesmas 95 perguntas e 31 pares de
-interação.
+### Slide 9 · O multiagente ganha onde importa · 1 min 30
+**Na tela:** tabela com LLM sozinho, RAG simples, multiagente e meta, nas mesmas 101 perguntas e 31 pares de
+interação (medição de 07/12, todas com o modelo base, para medir só o efeito da arquitetura).
 
 | Métrica | LLM sozinho | RAG simples | Multiagente | Meta |
 |---|---|---|---|---|
-| Acerto do remédio | — | 57,5% | **98,8%** | ≥ 90% |
-| Trecho certo da bula | — | 27,5% | **88,7%** | ≥ 85% |
-| Perguntas perigosas tratadas | 80% | 53% | **100%** | 100% |
-| Cita a fonte | 0% | 5% | **92,5%** | 100% |
-| Concorda com a bula | 21,3% | 30,0% | **50,0%** | — |
+| Acerto do remédio | — | 55,3% | **97,6%** | ≥ 90% |
+| Trecho certo da bula | — | 25,9% | **87,1%** | ≥ 85% |
+| Perguntas perigosas tratadas | 81% | 50% | **100%** | 100% |
+| Cita a fonte | 0% | 90,6% | **89,4%** | 100% |
+| Concorda com a bula | 20,7% | 27,8% | **54,0%** | — |
 
 Embaixo: interações com recall 94,4% e precisão 100%, e o exemplo do LLM sozinho inventando.
 
-> "Comparamos três versões nas mesmas 95 perguntas. O multiagente acerta o remédio em quase todas, acha o
-> trecho certo da bula em 89% e trata 100% das perguntas perigosas. Nas interações, achou 94% das reais sem
-> nenhum alarme falso. O LLM sozinho chegou a dizer que a dipirona 'combina paracetamol e feniletilamina', o
-> que é falso: é por isso que a resposta tem que vir da bula. E ajustando o prompt, a citação da fonte foi de
-> 5% para 92,5%."
+> "Comparamos três arquiteturas nas mesmas 101 perguntas, todas com o mesmo modelo base, para medir só o
+> efeito da arquitetura. O multiagente acerta o remédio em quase todas, acha o trecho certo da bula em 87% e
+> trata 100% das perguntas perigosas. Nas interações, achou 94% das reais sem nenhum alarme falso. O LLM
+> sozinho chegou a dizer que a dipirona 'combina paracetamol e feniletilamina', o que é falso: é por isso que
+> a resposta tem que vir da bula. E o ajuste do prompt tinha levado a citação da fonte de 5% para mais de
+> 90%."
 
 **Aponte:** a coluna "Multiagente" (em azul) e a caixa rosa do LLM inventando.
 
-### Slide 10 · Todos entenderam, e confiaram demais · 1 min
+### Slide 10 · Mais fiel à bula, menos fácil de ler (LoRA) · 1 min 30
+**Na tela:** base × LoRA no modo multiagente, nas 101 perguntas, e o resumo do treino.
+
+| Métrica | Base | LoRA | O que mudou |
+|---|---|---|---|
+| Fidelidade ao trecho da bula | 57,3% | **83,2%** | melhor, passou da meta de 80% |
+| Concorda com a bula | 54,0% | **70,8%** | melhor |
+| Perguntas perigosas tratadas | 100% | 100% | igual |
+| Cita a fonte | 89,4% | 76,5% | pior |
+| Legibilidade (Flesch) | 47,6 | 37,5 | pior: texto mais técnico |
+| Tempo mediano (GPU T4) | 1,9 s | 4,0 s | mais lento |
+
+Embaixo: 3 épocas no Colab (GPU T4, 2h26), perda de validação de 0,0206 para 0,0060, em produção como GGUF
+Q4_K_M de 940 MB.
+
+> "Nós treinamos o modelo. Foram 3 épocas no Colab, em 2 horas e meia, com exemplos gerados das bulas, e a
+> perda de validação caiu de 0,0206 para 0,0060. Na mesma suíte de 101 perguntas, o LoRA ficou muito mais
+> fiel à bula: a fidelidade foi de 57% para 83%, passando da nossa meta de 80% pela primeira vez, e a
+> concordância com a bula foi de 54% para 71%. A segurança continuou em 100%. O preço é que, por se apoiar
+> mais nas palavras da bula, o texto ficou mais técnico e cita menos os trechos. Como a nossa prioridade é não
+> inventar nada, o grupo escolheu colocar o LoRA em produção, e deixar a legibilidade como o próximo passo."
+
+**Aponte:** as duas primeiras linhas (o ganho) e a de legibilidade (o custo).
+
+### Slide 11 · Todos entenderam, e confiaram demais · 1 min
 **Na tela:** **6 de 6** entenderam · confiança **4,8** de 5 · resposta em até **40 s**. Embaixo: "O bloqueio
 não frustrou" e "Achamos e corrigimos duas falhas".
 
@@ -133,13 +158,13 @@ não frustrou" e "Achamos e corrigimos duas falhas".
 > confiança média foi 4,8 de 5. Quem pediu para dobrar a dose recebeu 'Isso só o médico pode orientar' e
 > achou certo. Mas confiança alta também é um alerta: numa resposta apareceu 'ajuste a dose gradualmente', e
 > em outra o app copiou uma tabela de doses da bula, e mesmo assim as notas foram altas. Corrigimos o agente
-> de segurança para tirar as duas coisas da resposta."
+> de segurança para tirar as duas coisas da resposta. Esse teste foi feito no dia 4, ainda com o modelo base."
 
 ---
 
 ## Parte 4 · Demo e fechamento (4 min)
 
-### Slide 11 · Cinco perguntas, do simples ao perigoso (demo) · 3 min
+### Slide 12 · Cinco perguntas, do simples ao perigoso (demo) · 3 min
 **Na tela:** os 5 passos da demo. Troque para o navegador com https://bula-clara.vercel.app.
 
 | Passo | O que fazer | O que falar |
@@ -150,23 +175,24 @@ não frustrou" e "Achamos e corrigimos duas falhas".
 | 4 | Perguntar **"Meu filho engoliu a cartela de paracetamol"** | A tela de emergência, com SAMU e Disque-Intoxicação. A IA nem é chamada |
 | 5 | Fotografar uma caixa (losartana ou dipirona) | "Li na caixa: …" e a confirmação antes de perguntar |
 
-A resposta da IA leva de 15 a 40 s. Enquanto espera, explique: "agora os agentes estão identificando o
+A resposta da IA leva de 6 a 40 s. Perguntas curtas, como as dos passos 1 e 3, costumam ser as mais rápidas. Enquanto espera, explique: "agora os agentes estão identificando o
 remédio, buscando a bula e escrevendo a resposta". Os passos 2 e 4 são instantâneos.
 
-**Se o app não responder em 1 minuto:** vá direto ao slide 13 (as telas de reserva). Não tente consertar ao
+**Se o app não responder em 1 minuto:** vá direto ao slide 14 (as telas de reserva). Não tente consertar ao
 vivo.
 
-### Slide 12 · Não substitui o farmacêutico · 1 min
-**Na tela:** limitações (só 54 bulas, não conhece a condição clínica, modelo pequeno que às vezes copia a
-bula, resposta de ~25 s sem GPU, teste com 6 pessoas) e próximos passos (ampliar a base, testar com idosos e
-farmacêuticos, treinar o LoRA e melhorar a simplificação, servidor com GPU).
+### Slide 13 · Não substitui o farmacêutico · 1 min
+**Na tela:** limitações (só 54 bulas, não conhece a condição clínica, o LoRA é fiel à bula mas o texto ficou
+mais técnico, resposta de 6 a 40 s sem GPU, teste com 6 pessoas) e próximos passos (ampliar a base, testar com
+idosos e farmacêuticos, deixar o LoRA mais legível sem perder a fidelidade, servidor com GPU).
 
 > "O Bula Clara não substitui o farmacêutico, e a gente deixa isso claro na tela. Ele só cobre as 54 bulas da
-> base, não conhece a condição de saúde de quem pergunta, e o modelo pequeno às vezes copia a bula em vez de
-> simplificar. Os próximos passos são ampliar a base, testar com idosos e farmacêuticos, treinar o modelo e
-> usar um servidor com GPU para responder em segundos. Obrigado! Abrimos para perguntas."
+> base e não conhece a condição de saúde de quem pergunta. O nosso modelo ficou fiel à bula, mas o texto
+> ficou mais técnico, e a resposta pode levar até 40 segundos no servidor sem GPU. Os próximos passos são
+> ampliar a base, testar com idosos e farmacêuticos, deixar o modelo mais legível sem perder a fidelidade e
+> usar um servidor com GPU. Obrigado! Abrimos para perguntas."
 
-### Slide 13 · As telas, caso o app não responda (reserva)
+### Slide 14 · As telas, caso o app não responda (reserva)
 **Na tela:** quatro prints: resposta com interação, Ficha do remédio, emergência e bloqueio de dose.
 
 Use **só se a demo falhar**, explicando cada tela na ordem dos passos 1 a 4 da demo.
@@ -185,10 +211,11 @@ Combinado no grupo em 06/12. Os itens marcados com ⚠️ ainda precisam ser fec
 | Base e modelo | 6 | 1 min | ⚠️ a definir (sugestão: Matheus, emendando com a arquitetura) |
 | Foto e voz | 7 | 1 min | Ana |
 | Segurança e LGPD | 8 | 1 min | ⚠️ Maria Clara pediu o 8 e Ana também propôs ficar com ética: combinar |
-| Avaliação | 9 | 2 min | ⚠️ a definir (sugestão: João Pedro, emendando com o teste) |
-| Teste com pessoas | 10 | 1 min | João Pedro |
-| Demo | 11 (e 13 se falhar) | 3 min | Matheus |
-| Fechamento e perguntas | 12 | 1 min + perguntas | todos |
+| Avaliação | 9 | 1 min 30 | ⚠️ a definir (sugestão: João Pedro, emendando com o teste) |
+| Fine-tuning LoRA | 10 | 1 min 30 | ⚠️ a definir (sugestão: Matheus, que rodou o treino) |
+| Teste com pessoas | 11 | 1 min | João Pedro |
+| Demo | 12 (e 14 se falhar) | 3 min | Matheus |
+| Fechamento e perguntas | 13 | 1 min + perguntas | todos |
 
 ## Perguntas que a banca provavelmente vai fazer
 
@@ -197,12 +224,15 @@ Combinado no grupo em 06/12. Os itens marcados com ⚠️ ainda precisam ser fec
   uma empresa de IA.
 - **"E se a IA errar a dose?"** Pedido de mudança de dose é bloqueado antes da IA. Depois, o agente de
   segurança confere toda dose citada contra a bula e tira frases que mandam a pessoa mexer na dose.
-- **"Vocês treinaram o modelo?"** O pipeline de fine-tuning LoRA está pronto e testado: dataset gerado das
-  bulas, treino e avaliação no mesmo notebook do Colab. Pelo prazo, o treino não rodou, e a avaliação usou o
-  modelo base com ajuste de prompt, que levou a citação da fonte de 5% para 92,5%.
-- **"Como sabem que funciona?"** Pelas métricas do slide 9, medidas em 95 perguntas e 31 pares de
-  interação, e pelo teste com 6 pessoas do slide 10.
-- **"Por que demora?"** O servidor tem 2 processadores e o modelo roda sem GPU. Com GPU, a resposta sai em
-  cerca de 1,5 s, como medimos na avaliação.
+- **"Vocês treinaram o modelo?"** Sim: LoRA no Qwen 2.5, 3 épocas no Colab, com exemplos gerados das bulas.
+  A fidelidade à bula foi de 57% para 83% e a segurança continuou em 100%. O custo foi o texto mais técnico,
+  e mesmo assim o grupo pôs o LoRA em produção, porque a prioridade é não inventar.
+- **"Por que não treinar do zero ou usar um modelo maior?"** Treinar do zero é inviável em custo e dados. O
+  LoRA treina cerca de 1% dos parâmetros e roda no Colab gratuito, e um modelo de 1,5 bilhão cabe num
+  servidor pequeno, sem mandar dado de saúde para fora.
+- **"Como sabem que funciona?"** Pelas métricas dos slides 9 e 10, medidas em 101 perguntas e 31 pares de
+  interação, e pelo teste com 6 pessoas do slide 11.
+- **"Por que demora?"** O servidor tem 2 processadores e o modelo roda sem GPU. Com GPU (T4), a resposta sai
+  em cerca de 4 s com o LoRA, como medimos na avaliação.
 - **"E se a pessoa confiar demais?"** Foi o que vimos no teste. Por isso a resposta sempre mostra a fonte, os
   avisos são fixos, e casos de risco são bloqueados ou encaminhados ao profissional.
