@@ -1,0 +1,90 @@
+site_name: Bula Clara
+site_description: A bula do seu remédio, em linguagem simples, e a hora certa de procurar um profissional.
+site_url: !ENV [SITE_URL, "https://bula-clara-unb.github.io/challenge_2_bula-clara/"]
+repo_url: !ENV [REPO_URL, "https://github.com/bula-clara-unb/challenge_2_bula-clara"]
+repo_name: GitHub
+edit_uri: ""
+docs_dir: docs
+copyright: Projeto acadêmico (UnB, Sistemas de Machine Learning 2026/2). Não substitui médico ou farmacêutico.
+
+exclude_docs: |
+  superpowers/
+  apresentacao.md
+
+theme:
+  name: material
+  language: pt-BR
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.indexes
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/weather-night
+        name: Mudar para o modo escuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: blue
+      toggle:
+        icon: material/weather-sunny
+        name: Mudar para o modo claro
+
+plugins:
+  - search:
+      lang: pt
+
+hooks:
+  - scripts/mkdocs_links.py
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+validation:
+  omitted_files: warn
+  absolute_links: info
+  unrecognized_links: warn
+  anchors: info
+
+nav:
+  - Início:
+      - index.md
+      - Como rodar: como-rodar.md
+  - Visão do projeto:
+      - Definições: definicoes.md
+      - Ética, segurança e LGPD: etica.md
+      - Relatório final: relatorio.md
+  - Arquitetura:
+      - Visão geral e diagramas: arquitetura.md
+      - System design: system-design.md
+      - Base de bulas: base-bulas.md
+      - Pipeline de ingestão: pipeline-ingestao.md
+  - Modelo e IA:
+      - Treino LoRA: treino-lora.md
+      - Avaliação: avaliacao.md
+  - Produção e operação:
+      - Docker, deploy e CI/CD: docker.md
+  - App e Design System:
+      - App web: app-web.md
+      - Design system: design-system.md
+      - "ADR 0001: arquitetura do design system": adr/0001-arquitetura-do-design-system.md
+      - Checklist de acessibilidade: acessibilidade/checklist-manual.md
+  - Pesquisa com usuários:
+      - Teste de uso: teste-usabilidade.md
