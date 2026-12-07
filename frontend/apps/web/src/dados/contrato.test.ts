@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { esquemaFicha, esquemaResposta, esquemaSaude } from './contrato';
+import { esquemaFicha, esquemaLeituraDaCaixa, esquemaResposta, esquemaSaude } from './contrato';
 
 const cenarios = import.meta.glob<{ default: unknown }>('../../e2e/cenarios/*.json', { eager: true });
 
@@ -31,5 +31,11 @@ describe('contrato', () => {
   it('null em campo opcional vira undefined', () => {
     const r = esquemaResposta.parse(cenarios['../../e2e/cenarios/interacao.json']?.default);
     expect(r.tipo === 'resposta' && r.trace).toBeUndefined();
+  });
+
+  it('leitura da caixa: aceita a API antiga, sem fora_da_base (deploy fora de ordem)', () => {
+    const antiga = { medicamento: null, candidatos: [], concentracoes: [], mensagem: 'Não consegui ler.' };
+    expect(esquemaLeituraDaCaixa.parse(antiga).fora_da_base).toBeUndefined();
+    expect(esquemaLeituraDaCaixa.parse({ ...antiga, fora_da_base: true }).fora_da_base).toBe(true);
   });
 });

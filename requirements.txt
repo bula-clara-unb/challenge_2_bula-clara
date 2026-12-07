@@ -1,6 +1,7 @@
 # núcleo (RAG + multiagentes + API). Treino: requirements-treino.txt. Testes: requirements-dev.txt.
 # As imagens Docker usam os locks de docker/ (scripts/gerar_locks.sh).
 fastapi>=0.110
+opentelemetry-api<1.46  # a 1.46 mudou o get_logger e quebra a telemetria do FastAPI 0.165 (TypeError em toda rota)
 uvicorn>=0.29
 pydantic>=2.14.4
 pypdf>=7.2.0

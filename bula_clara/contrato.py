@@ -349,6 +349,7 @@ class LeituraDaCaixa(Modelo):
     medicamento: RemedioDaBase | None          # o mais provável; None se não deu para ler
     candidatos: list[RemedioDaBase]            # outros nomes encontrados na foto, se houver
     concentracoes: list[str]                   # ex.: ["50mg"], para a pessoa conferir com a caixa
+    fora_da_base: bool = False                 # leu texto na caixa, mas o remédio não está na base (#66)
     mensagem: str
 
 
@@ -361,4 +362,5 @@ class Transcricao(Modelo):
 def montar_leitura(r: dict) -> LeituraDaCaixa:
     remedios = [RemedioDaBase(id=m.replace(" ", "_"), nome=nome_de_exibicao(m)) for m in r["medicamentos"]]
     return LeituraDaCaixa(medicamento=remedios[0] if remedios else None, candidatos=remedios[1:],
-                          concentracoes=r["concentracoes"], mensagem=r["mensagem"])
+                          concentracoes=r["concentracoes"], fora_da_base=r.get("fora_da_base", False),
+                          mensagem=r["mensagem"])

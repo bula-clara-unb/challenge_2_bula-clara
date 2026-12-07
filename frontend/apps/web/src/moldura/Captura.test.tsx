@@ -31,6 +31,7 @@ const LEITURA = {
   medicamento: { id: 'losartana', nome: 'Losartana' },
   candidatos: [],
   concentracoes: ['50mg'],
+  fora_da_base: false,
   mensagem: 'Identifiquei na foto: losartana (50mg).',
 };
 
@@ -97,6 +98,16 @@ describe('Captura (#49)', () => {
     const p = montar('foto');
     await userEvent.click(screen.getByRole('button', { name: 'Tirar foto' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Não, vou digitar o nome' }));
+    expect(p.onDigitar).toHaveBeenCalledOnce();
+    expect(p.onPerguntar).not.toHaveBeenCalled();
+  });
+
+  it('foto: remédio fora da base não culpa a foto e oferece digitar (#66)', async () => {
+    api.lerCaixa.mockResolvedValue({ ...LEITURA, medicamento: null, concentracoes: [], fora_da_base: true });
+    const p = montar('foto');
+    await userEvent.click(screen.getByRole('button', { name: 'Tirar foto' }));
+    expect(await screen.findByRole('dialog', { name: 'Esse remédio ainda não está no Bula Clara' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Digitar o nome' }));
     expect(p.onDigitar).toHaveBeenCalledOnce();
     expect(p.onPerguntar).not.toHaveBeenCalled();
   });

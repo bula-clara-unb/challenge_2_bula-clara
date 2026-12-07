@@ -38,3 +38,14 @@ export const NaoLeu: Story = {
     await waitFor(() => expect(alvo).toBeVisible());
   },
 };
+
+export const ForaDaBase: Story = {
+  name: 'Remédio fora da base',
+  args: { medicamento: null, foraDaBase: true },
+  play: async ({ canvasElement }) => {
+    const pagina = within(canvasElement.ownerDocument.body);
+    const alvo = await pagina.findByRole('dialog', { name: 'Esse remédio ainda não está no Bula Clara' });
+    // A folha sobe com animação: espera ela terminar.
+    await waitFor(() => expect(alvo).toBeVisible());
+  },
+};

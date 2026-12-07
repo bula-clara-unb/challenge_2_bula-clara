@@ -117,7 +117,13 @@ class AgenteLeitorImagem:
             candidatos = self.ordenar_por_destaque(self.nomes_compostos(candidatos, r.palavras), r.palavras)
         confiaveis = [(m, s) for m, s in candidatos if s >= CONFIANCA_MINIMA]
         concentracoes = list(dict.fromkeys(c.replace(" ", "").lower() for c in _CONCENTRACAO.findall(r.texto)))
-        if not confiaveis:
+        # "Li, mas não conheço" (#66): a foto tem texto legível, mas nenhum nome da base. Não adianta fotografar
+        # de novo, então a mensagem não culpa a foto.
+        fora_da_base = not confiaveis and not _poucas_palavras(r)
+        if fora_da_base:
+            msg = ("Consegui ler a caixa, mas esse remédio ainda não está no Bula Clara. "
+                   "Pergunte ao farmacêutico, ou digite o nome de outro remédio.")
+        elif not confiaveis:
             msg = ("Não consegui ler o nome do remédio na foto. Tente de novo com a caixa de frente, "
                    "bem iluminada e sem reflexo — ou digite o nome.")
         elif len(confiaveis) > 1:
@@ -128,6 +134,7 @@ class AgenteLeitorImagem:
             "medicamentos": [m for m, _ in confiaveis],
             "candidatos": candidatos,
             "concentracoes": concentracoes,
+            "fora_da_base": fora_da_base,
             "texto_ocr": r.texto,
             "confianca_ocr": round(r.confianca, 2),
             "ocr": r.backend,

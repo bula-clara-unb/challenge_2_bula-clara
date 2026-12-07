@@ -72,7 +72,8 @@ def test_ler_caixa_devolve_so_a_leitura(cliente, orq):
     j = r.json()
     assert j["medicamento"] == {"id": "losartana", "nome": "Losartana"}
     assert j["concentracoes"] == ["50mg"]
-    assert set(j) == {"medicamento", "candidatos", "concentracoes", "mensagem"}   # nada de resposta
+    assert set(j) == {"medicamento", "candidatos", "concentracoes", "fora_da_base", "mensagem"}   # nada de resposta
+    assert j["fora_da_base"] is False
     assert cliente.chamadas_ao_pipeline == []
 
 
@@ -80,6 +81,15 @@ def test_ler_caixa_ilegivel(cliente, orq):
     usar_ocr(orq, "lote 2381 val 12/27")
     j = cliente.post("/ler-caixa", files={"imagem": ("c.png", png(), "image/png")}).json()
     assert j["medicamento"] is None and "Não consegui ler" in j["mensagem"]
+    assert j["fora_da_base"] is False
+
+
+def test_ler_caixa_remedio_fora_da_base_nao_culpa_a_foto(cliente, orq):
+    """#66: a caixa foi lida (neosoro), mas o remédio não está na base. Fotografar de novo não adianta."""
+    usar_ocr(orq, "NEOSORO cloridrato de nafazolina solução nasal descongestionante adulto")
+    j = cliente.post("/ler-caixa", files={"imagem": ("c.png", png(), "image/png")}).json()
+    assert j["medicamento"] is None and j["fora_da_base"] is True
+    assert "ainda não está no Bula Clara" in j["mensagem"] and "foto" not in j["mensagem"].lower()
 
 
 def test_ler_caixa_recusa_arquivo_grande(cliente, monkeypatch):

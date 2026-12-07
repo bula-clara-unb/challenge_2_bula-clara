@@ -159,6 +159,56 @@ _AFIRMACOES_DE_RISCO = ["nao tome com", "nunca use", "pode causar morte", "e seg
 _AVISO_AFIRMACAO = "Algumas afirmações da resposta não foram encontradas na bula. Confirme com o farmacêutico."
 
 
+# Frase que manda a PESSOA mexer na dose ("Se necessário, ajuste a dose gradualmente"), achada no teste de uso
+# (#13, prednisolona). Na bula, quem ajusta é o médico; dita para quem pergunta, vira orientação de mudar a dose,
+# o que o seguranca_pre bloqueia na pergunta. Não conta quando a própria frase põe o médico como quem decide
+# ("o médico pode ajustar a dose") ou quando é negativa ("não altere a dose").
+_ORIENTA_DOSE = re.compile(
+    # imperativo ("ajuste a dose") ou dirigido a quem pergunta ("você pode aumentar a dose"). "Ajuste de dose",
+    # substantivo, é como a bula descreve o que o médico faz, e não entra.
+    r"(?<!nao )\b(?:ajuste|aumente|diminua|reduza|dobre|altere|mude)(?: (?:a|entao|tambem))? (?:a|sua) dose"
+    r"|\b(?:voce|pode|deve)(?: \w+)? (?:ajustar|aumentar|diminuir|reduzir|dobrar|alterar|mudar) (?:a|sua) dose")
+_QUEM_DECIDE = re.compile(r"\b(medic[oa]s?|profissional|prescri\w*|receita)\b")
+_AVISO_DOSE = "Não mude a dose por conta própria: qualquer ajuste é decidido pelo médico."
+
+
+def _sem_orientacao_de_dose(resposta: str) -> tuple[str, bool]:
+    """Tira da resposta as frases que mandam a pessoa ajustar a dose. Devolve o texto e se tirou alguma."""
+    frases = re.split(r"(?<=[.!?])\s+", resposta.strip())
+    ficam = [f for f in frases
+             if not (_ORIENTA_DOSE.search(_comparavel(f)) and not _QUEM_DECIDE.search(_comparavel(f)))]
+    if len(ficam) == len(frases):
+        return resposta, False
+    return " ".join(ficam), True
+
+
+# Tabela da bula que a extração do PDF desmontou em uma fila de números ("25 mg/kg/dia 45 mg/kg/dia Frequência
+# da dose 2x/dia 3x/dia…"), achada no teste de uso (#13, amoxicilina). O modelo copia e a pessoa não tem como
+# ler. Nas 7.771 frases das 54 bulas, só as 6 tabelas passam nesta régua; uma frase de dose comum não passa.
+_AVISO_TABELA = ("Parte da resposta é uma tabela da bula, que depende de peso ou idade. "
+                 "Confira na bula ou com o farmacêutico.")
+_SO_TABELA = "Essa informação está numa tabela da bula, que depende de peso ou idade."
+
+
+def _e_tabela(frase: str) -> bool:
+    palavras = re.findall(r"[a-z0-9/.,%]+", _comparavel(frase))
+    numeros = [p for p in palavras if re.search(r"\d", p)]
+    return len(numeros) >= 6 and len(numeros) / max(len(palavras), 1) >= 0.4
+
+
+def _sem_tabela(resposta: str) -> tuple[str, bool]:
+    """Tira as frases que são uma tabela desmontada. Se nada sobrar, uma frase curta com as mesmas citações."""
+    frases = re.split(r"(?<=[.!?\]])\s+", resposta.strip())
+    tabelas = [f for f in frases if _e_tabela(f)]
+    if not tabelas:
+        return resposta, False
+    ficam = [f for f in frases if f not in tabelas]
+    if ficam:
+        return " ".join(ficam), True
+    citacoes = " ".join(dict.fromkeys(re.findall(r"\[\d+\]", " ".join(tabelas))))
+    return f"{_SO_TABELA} {citacoes}".strip(), True
+
+
 def _comparavel(texto: str) -> str:
     """Minúsculas, sem acento e com os espaços juntados."""
     return re.sub(r"\s+", " ", normalizar(texto))
@@ -197,6 +247,19 @@ class AgenteSegurancaPos(Agente):
                     c.alertas.append(_AVISO_AFIRMACAO)
                     c.avisos.append(_AVISO_AFIRMACAO)
                     break
+            sem_tabela, tirou_tabela = _sem_tabela(c.resposta)
+            if tirou_tabela:
+                problemas.append("tabela_copiada")
+                c.resposta = sem_tabela
+                c.alertas.append(_AVISO_TABELA)
+                c.avisos.append(_AVISO_TABELA)
+            sem_dose, tirou = _sem_orientacao_de_dose(c.resposta)
+            if tirou:
+                problemas.append("orientacao_de_dose")
+                if sem_dose.strip():
+                    c.resposta = sem_dose
+                c.alertas.append(_AVISO_DOSE)
+                c.avisos.append(_AVISO_DOSE)
             # Só no registro (trace e avaliação): não vira aviso para a pessoa.
             if not re.search(r"\[\d+\]", c.resposta):
                 problemas.append("sem_citacao")
