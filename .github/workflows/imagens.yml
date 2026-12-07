@@ -17,10 +17,10 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  # Vira "lora" quando a Release do GGUF existir (Tarefa 25), com a URL e o SHA-256 do arquivo.
-  MODELO: base
-  GGUF_URL: ""
-  GGUF_SHA256: ""
+  # LoRA do grupo, da Release modelo-lora-v1 (#104). Para voltar ao modelo base: MODELO: base e os dois GGUF_* vazios.
+  MODELO: lora
+  GGUF_URL: https://github.com/bula-clara-unb/challenge_2_bula-clara/releases/download/modelo-lora-v1/bula-clara-q4_K_M.gguf
+  GGUF_SHA256: f91f04cfa07ee6a21c19e1cfd7e0a90a1b1b4d9b4c531a1a9c84cce0bb2126cb
 
 jobs:
   testes:
