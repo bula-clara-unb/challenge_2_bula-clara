@@ -67,8 +67,9 @@ menos mandava procurar médico, farmacêutico ou emergência, um critério bem m
   código e não pelo modelo, e por isso aparece sempre. Mesmo assim, o texto do modelo ainda pode conter
   frases sem apoio na bula. Próximos passos (issue #12): informar ao Simplificador o nome identificado
   ("Novalgina = dipirona"), pedir citação com um exemplo no prompt ou testar um modelo maior
-  (Qwen2.5-3B). O fine-tuning LoRA, que tem o pipeline pronto (`docs/treino-lora.md`), foi feito para
-  ensinar exatamente isso, mas ficou fora por falta de tempo.
+  (Qwen2.5-3B). O fine-tuning LoRA (`docs/treino-lora.md`) foi treinado em 05/12
+  e avaliado em 07/12: fidelidade de 57,3% para 83,2%, mas citação e legibilidade caíram
+  (`docs/relatorio.md`, Seção 5.2).
 - **Legibilidade um pouco abaixo da meta** (47,5 contra 50). O prompt já pede frases curtas, e o
   Simplificador pode ser ajustado.
 - **Limites da métrica de concordância:** ela compara palavras-chave da resposta com a seção da bula
