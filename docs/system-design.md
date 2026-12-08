@@ -2,7 +2,7 @@
 
 Esta página junta o que o sistema precisa fazer, quanto ele aguenta na máquina que temos, por que ele é assim e o que
 mudaria para ele crescer. Quando um número não foi medido, a página diz isso em vez de estimar. Os diagramas estão em
-[Arquitetura](arquitetura.md).
+[Visão geral](arquitetura.md), e os limites da API em [API](api.md#limites-e-fila).
 
 ## Requisitos
 
@@ -15,7 +15,7 @@ mudaria para ele crescer. Quando um número não foi medido, a página diz isso 
 | Tempo de resposta | ≤ 10 s com GPU ([definições](definicoes.md)) | Produção não tem GPU: mediana de 25,6 s na VM (ver Capacidade) |
 | Privacidade | Nada sai do nosso servidor, sem login, sem guardar pergunta | A API e o Ollama rodam numa rede sem saída para a internet; sem log de acesso no Caddy ([ética](etica.md)) |
 | Custo | Dentro do crédito de estudante | ~US$ 39/mês, coberto pelo Azure for Students |
-| Acessibilidade | WCAG 2.2 AA em tudo; AAA no contraste de texto, nas áreas de toque e no alto contraste ([design system](design-system.md)) | `axe-core` nos testes do CI e [checklist manual](acessibilidade/checklist-manual.md) |
+| Acessibilidade | WCAG 2.2 AA em tudo; AAA no contraste de texto, nas áreas de toque e no alto contraste ([App e design system](frontend.md#acessibilidade)) | `axe-core` em cada story e em cada tela no CI, e um checklist manual (leitor de tela, só teclado e zoom de 200%) |
 
 ## Capacidade
 
@@ -34,7 +34,7 @@ mudaria para ele crescer. Quando um número não foi medido, a página diz isso 
 | Custo | ~US$ 39/mês; o crédito dura até meados de fevereiro de 2027 com a VM sempre ligada |
 
 Na prática, o sistema atende bem uma turma testando o app, não um lançamento aberto ao público. Os detalhes de memória
-e de CPU estão em [Docker, deploy e CI/CD](docker.md#medicao-na-vm).
+e de CPU estão em [Infraestrutura e deploy](infraestrutura.md#medicao-na-vm).
 
 ## Decisões e alternativas
 
@@ -59,7 +59,7 @@ As decisões do modelo e do pipeline estão na seção 4 do [relatório](relator
 - **O crédito da Azure.** Quando acabar, a Azure para a VM. Nada é cobrado, mas o app para de responder.
 
 Não há estado para perder: nenhuma pergunta é guardada. Se a VM se perder, basta criar outra igual e refazer o último
-deploy ([Docker, deploy e CI/CD](docker.md#operacao)).
+deploy ([Infraestrutura e deploy](infraestrutura.md#operacao)).
 
 ## Como escalar
 

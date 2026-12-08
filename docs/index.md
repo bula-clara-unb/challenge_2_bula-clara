@@ -33,17 +33,16 @@ ou preciso falar com um profissional antes?"*. Mais contexto em [Definições](d
 | Fidelidade da resposta à bula | **57,3% → 83,2%** com o LoRA do grupo |
 
 O 83,2% foi medido no Colab, com o adaptador LoRA aplicado pelo `transformers`. A versão quantizada (GGUF) que roda em
-produção não passou pela mesma suíte. Os detalhes de cada número estão no [relatório](relatorio.md) e na
-[avaliação](avaliacao.md).
+produção não passou pela mesma suíte. Os detalhes de cada número estão em
+[Métricas e resultados](metricas.md) e no [relatório](relatorio.md).
 
 ## Mapa do site
 
 | Seção | O que tem |
 |---|---|
-| [Como rodar](como-rodar.md) | Instalação, comandos e o frontend, direto dos READMEs |
-| [Visão do projeto](definicoes.md) | Definições, [ética e LGPD](etica.md) e o [relatório final](relatorio.md) |
-| [Arquitetura](arquitetura.md) | Diagramas, os seis agentes, [system design](system-design.md), base de bulas e ingestão |
-| [Modelo e IA](treino-lora.md) | Treino do LoRA e [avaliação](avaliacao.md) |
-| [Produção e operação](docker.md) | Docker, VM na Azure, CI/CD |
-| [App e Design System](design-system.md) | App web, componentes, acessibilidade e o <a href="storybook/">Storybook</a> |
-| [Pesquisa com usuários](teste-usabilidade.md) | Teste de uso com 6 pessoas |
+| [Como rodar](como-rodar.md) | Os três jeitos de rodar localmente, as variáveis de ambiente e os testes |
+| [Arquitetura](arquitetura.md) | Visão geral, [API](api.md), [agentes](agentes.md), [foto e voz](foto-e-voz.md), [bulas e ingestão](bulas-e-ingestao.md) e [system design](system-design.md) |
+| [Modelo](modelo.md) | O Qwen com o LoRA do grupo, o prompt e o treino, e as [métricas](metricas.md) |
+| [Produção](infraestrutura.md) | VM, contêineres, imagens, CI/CD, deploy e [segurança e privacidade](seguranca.md) |
+| [Frontend](frontend.md) | App, design system, acessibilidade e o <a href="storybook/">Storybook</a> |
+| [Entregas](definicoes.md) | [Definições](definicoes.md), [ética e LGPD](etica.md), [relatório final](relatorio.md), [teste de uso](teste-usabilidade.md) e o [ADR do design system](adr/0001-arquitetura-do-design-system.md) |
