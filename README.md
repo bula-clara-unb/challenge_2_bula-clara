@@ -3,6 +3,9 @@
 Assistente multiagente que explica **bulas oficiais da ANVISA** em linguagem simples, verifica **interações** entre
 os medicamentos do usuário e aplica **regras de segurança**. A LLM é um **Qwen2.5-1.5B-Instruct ajustado pelo grupo com LoRA**.
 
+- **App:** https://bula-clara.vercel.app
+- **Documentação** (arquitetura, diagramas, API, modelo, métricas, produção e design system): https://unb-sistemas-de-machine-learning.github.io/Challenge2_claudinho/
+
 Challenge 2 — Tópicos Especiais em Software (UnB/FCTE) · Big Idea: Qualidade de Vida
 Definições do projeto (problema, stakeholders, riscos, métricas): [`docs/definicoes.md`](docs/definicoes.md)
 
