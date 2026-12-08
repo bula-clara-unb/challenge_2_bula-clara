@@ -15,7 +15,7 @@ Este documento descreve como o projeto roda em containers, tanto no desenvolvime
 | Onde fica o app (PWA) | Vercel, a partir da `main` | Arquivo estático com CDN e deploy por PR. A Vercel só entrega HTML, JS e CSS e nunca vê uma pergunta |
 | Onde fica a API e a LLM | Uma VM na Azure (Azure for Students), com Docker Compose | A LLM precisa de um servidor com uns 4 GB de RAM. Sem GPU, sem serviço gerenciado |
 | Como o app chega na API | O navegador chama a VM direto, com CORS fechado | Um rewrite `/api` na Vercel faria toda pergunta, foto e áudio passar pelos servidores dela, o que o `docs/etica.md` não permite |
-| LLM | Ollama, com o LoRA do grupo convertido para GGUF. Enquanto o GGUF não existe, o `qwen2.5:1.5b` base | O `llm.py` em float32 na CPU ocupa uns 6 GB. O 1.5B quantizado ocupa ~1 GB e responde mais rápido |
+| LLM | Ollama, com o LoRA do grupo convertido para GGUF (em produção desde 07/12, #105 e #106). Para voltar ao base, `MODELO: base` no `imagens.yml` | O `llm.py` em float32 na CPU ocupa uns 6 GB. O 1.5B quantizado ocupa ~1 GB e responde mais rápido |
 | Bulas e índice | Os PDFs ficam no git (`data/bulas/` + `metadados.json`), e o build da imagem roda a ingestão e monta o índice | O git já versiona, guarda o hash e a procedência de cada PDF. A imagem sai igual à que o CI testou e não baixa nada da ANVISA |
 | Banco de dados | Nenhum | Não há login nem histórico, e a lista de remédios fica no aparelho. O índice das bulas é dado público, só leitura, e vai dentro da imagem. O Supabase foi descartado porque a busca mandaria o embedding da pergunta para fora, o plano gratuito pausa depois de 7 dias sem uso, e a busca ficaria mais lenta |
 | Deploy | Merge na `main` → CI publica as imagens no GHCR → job por SSH faz `pull` e `up` e confere a saúde | Segue a estratégia de branches: a `main` é a produção |
@@ -100,7 +100,7 @@ No notebook do Colab, logo depois do treino (#2):
 1. `merge_and_unload()` do adaptador sobre o `Qwen/Qwen2.5-1.5B-Instruct` e salvar o modelo juntado.
 2. Converter com o `convert_hf_to_gguf.py` do llama.cpp e quantizar em `q4_K_M`.
 3. Publicar o `.gguf` numa GitHub Release (`modelo-lora-v1`), junto com o SHA-256.
-4. Medir a avaliação (#7) de novo com `BULA_LLM=ollama` usando esse modelo, porque o quantizado pode responder um pouco diferente do que roda no `transformers`. Os números do relatório vêm dessa medição.
+4. Medir a avaliação (#7) de novo com `BULA_LLM=ollama` usando esse modelo, porque o quantizado pode responder um pouco diferente do que roda no `transformers`. Essa medição não foi feita: os números do relatório vêm do Colab, com o adaptador aplicado pelo `transformers`, e a versão quantizada em produção não passou pela mesma suíte.
 
 O `docs/treino-lora.md` ganha uma seção com esses passos.
 
