@@ -138,3 +138,61 @@ O site é público, então afirmações que já sabemos estar desatualizadas sã
 - Domínio próprio.
 - Versões do site por release.
 - Tradução para outro idioma.
+
+---
+
+## Revisão 2 (07/12): páginas do estado atual e diagramas detalhados
+
+Depois de ver o site, o usuário apontou dois problemas: as páginas eram as specs de trabalho (com #issue, status,
+fases, checklists e "fora desta spec", e números que já mudaram), e os diagramas estavam resumidos demais, sem
+detalhe técnico. Esta revisão substitui as seções **Menu**, **Diagramas** e **Fora do escopo** acima.
+
+### Regra das páginas do site
+
+- Descrevem o sistema **como ele está hoje**, escritas a partir do código e da configuração (não das specs).
+- Sem referência a issue ou PR, sem status, fase, checklist, data de tarefa ou "fora desta spec".
+- Todo número vem do código, da configuração ou de um arquivo de resultado do repositório; o que não foi medido
+  aparece como "não medido".
+- As specs originais (`app-web.md`, `docker.md`, `design-system.md`, `base-bulas.md`, `pipeline-ingestao.md`,
+  `treino-lora.md`, `avaliacao.md`, `acessibilidade/`) continuam no repositório como histórico e saem do site
+  (`exclude_docs`). Link para elas a partir de uma página do site vira link para o GitHub (hook).
+- Entregas da disciplina entram como estão: `definicoes.md`, `etica.md`, `relatorio.md`, `teste-usabilidade.md` e
+  o ADR do design system.
+- As seções de diagrama que a primeira versão pôs em `pipeline-ingestao.md`, `treino-lora.md`, `docker.md` e
+  `design-system.md` saem de lá: os diagramas, mais detalhados, vão para as páginas novas. As duas correções do
+  `docker.md` e o status "aprovado" do `design-system.md` ficam.
+
+### Menu
+
+| Seção | Páginas |
+|---|---|
+| Início | `index.md`, `como-rodar.md` (reescrita do zero, sem incluir os READMEs) |
+| Arquitetura | `arquitetura.md` (visão geral), `api.md`, `agentes.md`, `foto-e-voz.md`, `bulas-e-ingestao.md`, `system-design.md` |
+| Modelo | `modelo.md`, `metricas.md` |
+| Produção | `infraestrutura.md`, `seguranca.md` |
+| Frontend | `frontend.md` (com link para o Storybook) |
+| Entregas | `definicoes.md`, `etica.md`, `relatorio.md`, `teste-usabilidade.md`, `adr/0001-arquitetura-do-design-system.md` |
+
+### Conteúdo e diagramas de cada página
+
+| Página | Conteúdo | Diagramas |
+|---|---|---|
+| `arquitetura.md` | Contexto, contêineres, mapa do código (`bula_clara/`, `frontend/`, `docker/`, `deploy/`) e links | Contexto; contêineres com protocolo, porta e rede em cada seta (HTTPS 443, `:8000`, `:11434`, `172.28.0.0/24`) |
+| `api.md` | Tabela de rotas (método, entrada, limites, saída, se passa pela fila), códigos de erro, cadeia de middlewares, fila e limite por IP, contrato da resposta (4 tipos) | Caminho de um pedido pelas camadas (Caddy → CORS → log → limite por IP → limite do corpo → `no-store` → rota → fila); fila como diagrama de estados; contrato como diagrama de classes |
+| `agentes.md` | A `Consulta` (blackboard) e o que cada agente lê e escreve, com regras, limiares e números (cutoff 0,8, confiança 0,9, `TOP_K` 4, até 4 trechos no prompt, 220 tokens, padrões de segurança) | Pipeline com campos da `Consulta`; decisão do Segurança pré (ordem das regras); checagens do Segurança pós; sequência completa de uma pergunta com interação |
+| `foto-e-voz.md` | OCR (pré-processamento, 4 variantes, `--psm 11`, destaque, rotação, confiança ≥ 0,8) e Whisper (`small` int8, VAD, vocabulário no prompt, 60 s / 2 MB), confirmação no app, resultados medidos | Fluxo do OCR; fluxo da voz; sequência foto → confirmação → `/perguntar` |
+| `bulas-e-ingestao.md` | As 9 seções da RDC 47/2009, segmentação (1.200 caracteres, 150 de sobreposição), procedência, manifesto com SHA-256, quarentena (< 8 seções, duplicado), embeddings e ChromaDB (cosseno), índice montado no build | Fluxo da ingestão com delta e quarentena; estrutura de um trecho e do manifesto |
+| `system-design.md` | A página atual, com links para as novas | — |
+| `modelo.md` | Qwen2.5-1.5B-Instruct, prompt (sistema, few-shot, instrução final), dataset (4 tipos), hiperparâmetros do LoRA, exportação para GGUF Q4_K_M, Modelfile, variáveis do Ollama | Ciclo do modelo (manual × automático); montagem do prompt |
+| `metricas.md` | Definição de cada métrica (como o `scripts/avaliar.py` calcula), conjunto de perguntas, resultados base × LoRA nos três modos, interações, foto e voz | Como a avaliação roda (perguntas → 3 modos → métricas) |
+| `infraestrutura.md` | VM, redes, IPs, volumes, `tmpfs`, limites de memória, healthchecks, proteções dos contêineres, estágios das imagens, CI/CD, deploy com rollback pelo digest, monitoramento, custo | Implantação na VM; estágios de build das duas imagens; workflows e gatilhos; sequência do deploy com rollback |
+| `seguranca.md` | Controles por camada: navegador (CSP, Permissions-Policy, armazenamento), Vercel, VM (ufw, SSH, fail2ban, atualizações), Caddy, API, contêineres, cadeia de suprimentos (digests, `--require-hashes`, Trivy, SHA-256 do GGUF), privacidade | Camadas de defesa |
+| `frontend.md` | Pacotes do monorepo, rotas, carregamento sob demanda e orçamento de JS, cliente da API (tempos máximos, erros, zod), estado e armazenamento, PWA (cache só do shell), foto e voz no navegador, design system (tokens, temas, componentes), acessibilidade, testes, capturas das telas | Pacotes; rotas e telas; fluxo de dados do app |
+
+Os diagramas seguem as regras de Mermaid do plano (sem `1)` em rótulos, destaque só com borda, layouts verticais).
+
+### Fora do escopo
+
+- Mudar o conteúdo das entregas (`definicoes`, `etica`, `relatorio`, `teste-usabilidade`, ADR).
+- Apagar as specs originais.
+- Domínio próprio, versões do site por release, tradução.

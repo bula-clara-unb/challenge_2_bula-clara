@@ -2,25 +2,6 @@
 
 Este pipeline permite evoluir a base de bulas do Bula Clara de forma contínua e segura sem reprocessar arquivos que não mudaram.
 
-## Diagrama
-
-```mermaid
-flowchart TD
-    PDF[(Bulas em data/bulas/<br/>PDF ou TXT)] --> DELTA{SHA-256 mudou?}
-    DELTA -->|não| PULA[Pula: zero retrabalho]
-    DELTA -->|sim| EXT[Extrai o texto]
-    EXT --> SEC[Separa nas 9 seções<br/>da RDC 47/2009]
-    SEC --> QUAL{8 de 9 seções<br/>e sem duplicata?}
-    QUAL -->|não| QUAR[Quarentena]
-    QUAL -->|sim| CH[Trechos em<br/>data/chunks.jsonl]
-    CH --> EMB[Embeddings<br/>MiniLM multilíngue]
-    EMB --> DB[(ChromaDB)]
-```
-
-Em produção, o índice é montado no **build da imagem da API**, a partir das bulas que estão no git. O workflow
-semanal "Ingestão Incremental" roda por padrão na pasta `tests/fixtures`: ele valida o pipeline, mas não atualiza a
-base de produção.
-
 ## Como funciona
 
 1. **Detecção de delta (`SHA-256`):** compara os arquivos em `data/bulas/` (`.pdf` e `.txt`) com o histórico salvo em `data/manifesto.json`:

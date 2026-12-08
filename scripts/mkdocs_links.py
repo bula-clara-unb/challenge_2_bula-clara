@@ -12,7 +12,11 @@ import unicodedata
 from pathlib import Path
 
 PADRAO = "bula-clara-unb/challenge_2_bula-clara"
-EXCLUIDAS = ("apresentacao.md", "superpowers/")
+# O mesmo que o exclude_docs do mkdocs.yml: as specs de trabalho ficam no repositório, fora do site.
+EXCLUIDAS = (
+    "apresentacao.md", "superpowers/", "acessibilidade/", "app-web.md", "avaliacao.md", "base-bulas.md",
+    "design-system.md", "docker.md", "pipeline-ingestao.md", "treino-lora.md",
+)
 _LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 _INCLUIR = re.compile(r"<!--\s*incluir:\s*(\S+)\s*-->")
 

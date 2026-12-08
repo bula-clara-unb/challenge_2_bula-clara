@@ -839,3 +839,28 @@ Expected: `ok`.
 - [ ] **Step 4:** abrir os dois sites e conferir a página inicial, um diagrama e o Storybook:
   `https://bula-clara-unb.github.io/challenge_2_bula-clara/` e `https://unb-sistemas-de-machine-learning.github.io/Challenge2_claudinho/`.
 - [ ] **Step 5:** opcional, com o OK do usuário: trocar o "Website" do About do repositório dos professores para o site de documentação, ou manter o app (hoje é o app).
+
+---
+
+## Parte 2: páginas do estado atual (Revisão 2 da spec)
+
+Mesma regra de commit: nada é commitado sem o usuário ver a lista de arquivos.
+
+### Task 12: menu e exclusões
+- [ ] `mkdocs.yml`: novo `nav` (spec, Revisão 2) e `exclude_docs` com as specs originais e `acessibilidade/`.
+- [ ] Tirar as seções de diagrama da primeira versão de `pipeline-ingestao.md`, `treino-lora.md`, `docker.md` e
+  `design-system.md` (mantendo as correções do `docker.md` e o status do `design-system.md`).
+
+### Task 13: páginas novas, uma por vez, conferindo no código
+- [ ] `arquitetura.md`, `api.md`, `agentes.md`, `foto-e-voz.md`, `bulas-e-ingestao.md`
+- [ ] `modelo.md`, `metricas.md`
+- [ ] `infraestrutura.md`, `seguranca.md`
+- [ ] `frontend.md`
+- [ ] `system-design.md`, `index.md`, `como-rodar.md` (ajustes e links)
+- [ ] Busca por `#[0-9]`, "Semana", "fora desta spec", "Status" nas páginas do site: nada pode sobrar.
+
+### Task 14: verificação
+- [ ] `mkdocs build --strict` sem aviso.
+- [ ] Todos os diagramas passam no `mermaid.parse()` e aparecem legíveis no tema claro e no escuro (Chrome).
+- [ ] Links para as specs excluídas apontam para o GitHub.
+- [ ] Mostrar a lista de arquivos ao usuário; commit só com autorização.

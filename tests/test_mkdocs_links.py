@@ -27,6 +27,11 @@ def test_link_para_pagina_excluida_vai_para_o_github():
     assert saida == f"[roteiro]({REPO}/blob/main/docs/apresentacao.md)"
 
 
+def test_link_para_spec_fora_do_site_vai_para_o_github():
+    saida = ml.corrigir_links("[spec](docker.md#caddy)", pagina="infraestrutura.md", raiz=RAIZ, repo=REPO)
+    assert saida == f"[spec]({REPO}/blob/main/docs/docker.md#caddy)"
+
+
 def test_links_externos_e_ancoras_ficam_iguais():
     md = "[app](https://bula-clara.vercel.app) [topo](#topo) [mail](mailto:a@b.c)"
     assert ml.corrigir_links(md, pagina="index.md", raiz=RAIZ, repo=REPO) == md
@@ -40,16 +45,16 @@ def test_link_de_subpasta_resolve_pelo_caminho_da_pagina():
 
 def test_readme_incluido_com_links_ajustados_e_titulo_rebaixado(tmp_path):
     (tmp_path / "docs").mkdir()
-    (tmp_path / "docs" / "docker.md").write_text("x")
+    (tmp_path / "docs" / "etica.md").write_text("x")
     (tmp_path / "frontend").mkdir()
     (tmp_path / "README.md").write_text(
-        "# Projeto\n\nVeja [docker](docs/docker.md), [front](frontend/README.md) e [código](bula_clara/api.py).\n"
+        "# Projeto\n\nVeja [ética](docs/etica.md), [front](frontend/README.md) e [código](bula_clara/api.py).\n"
     )
     (tmp_path / "frontend" / "README.md").write_text("# Frontend\n")
     md = "<!-- incluir: README.md -->\n\n<!-- incluir: frontend/README.md -->"
     saida = ml.incluir_arquivos(md, raiz=tmp_path, repo=REPO)
     assert saida.startswith("## Projeto")
-    assert "[docker](docker.md)" in saida
+    assert "[ética](etica.md)" in saida
     assert "[front](#frontend)" in saida          # o README do frontend está na mesma página
     assert "## Frontend" in saida
     assert f"[código]({REPO}/blob/main/bula_clara/api.py)" in saida

@@ -261,19 +261,6 @@ O Caddy fica como root porque um usuário comum com `no-new-privileges` não con
 - Um ataque com muitos IPs ao mesmo tempo consegue deixar o app lento. A Azure tem uma proteção básica gratuita. Para um projeto acadêmico, aceitamos esse risco.
 - A qualidade e a segurança do conteúdo dependem das travas do backend (`seguranca_pre` e `seguranca_pos`) e do aviso legal, não da infraestrutura. Por isso a #37 é condição para abrir ao público.
 
-## CI/CD em diagrama
-
-```mermaid
-flowchart LR
-    PR([PR ou push na dev ou na main]) --> CI[CI<br/>pytest, frontend, app web, axe]
-    PR --> DOCB[Docs<br/>só o build do site]
-    MAIN([Merge na main]) --> IMG[Imagens e deploy<br/>testes → build → Trivy → GHCR<br/>→ deploy na VM → teste de saúde]
-    MAIN --> DOCS[Docs<br/>build e publicação no Pages]
-    SEG([Toda segunda]) --> IMG
-    SEG --> ING[Ingestão Incremental<br/>valida o pipeline em fixtures]
-    CRON([A cada 30 min]) --> SA[Produção no ar<br/>abre issue se cair]
-```
-
 ## CI e deploy
 
 `.github/workflows/imagens.yml` roda em push na `main`, toda segunda-feira e manualmente:

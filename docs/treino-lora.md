@@ -2,26 +2,6 @@
 
 Este guia descreve como preparar os dados, executar o fine-tuning com LoRA no **Google Colab (GPU T4)** e registrar o adaptador e o gráfico de perda sem commitar pesos no repositório.
 
-## Ciclo de vida do modelo
-
-```mermaid
-flowchart TD
-    B[(Bulas e trechos)] --> DS[Dataset de exemplos<br/>gerar_dataset_finetune.py]
-    DS --> TR[Treino LoRA<br/>Colab, GPU T4]
-    TR --> AV[Avaliação base × LoRA<br/>101 perguntas]
-    AV --> GG[Mescla + GGUF Q4_K_M<br/>exportar_gguf.sh]
-    GG --> RL[(Release<br/>modelo-lora-v1)]
-    RL --> IMG[Build da imagem do Ollama<br/>confere o SHA-256]
-    IMG --> PROD[Produção]
-    classDef manual stroke:#D1242F,stroke-width:3px,stroke-dasharray:6 3
-    classDef auto stroke:#1D56B8,stroke-width:3px
-    class DS,TR,AV,GG,RL manual
-    class IMG,PROD auto
-```
-
-Com borda vermelha tracejada, os passos manuais (feitos no Colab e publicados à mão); com borda azul contínua, os
-automáticos (GitHub Actions, a cada merge na `main`). O resultado do treino e da avaliação está no [relatório](relatorio.md#5-fine-tuning-lora).
-
 ## 1. Gerar `data/chunks.jsonl` (opcional: o notebook já gera no Colab)
 
 Os PDFs oficiais da ANVISA em `data/bulas/` já estão versionados no repositório (54 bulas, cobrindo inclusive os 15 medicamentos do MVP). Se você quiser validar e gerar `data/chunks.jsonl` localmente antes de enviar ao Colab ou ao Google Drive:

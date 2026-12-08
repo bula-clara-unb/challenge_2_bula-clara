@@ -7,9 +7,19 @@ edit_uri: ""
 docs_dir: docs
 copyright: Projeto acadêmico (UnB, Sistemas de Machine Learning 2026/2). Não substitui médico ou farmacêutico.
 
+# As specs de trabalho ficam no repositório como histórico, fora do site (o hook aponta os links para o GitHub).
+# Mantenha igual ao EXCLUIDAS de scripts/mkdocs_links.py.
 exclude_docs: |
   superpowers/
   apresentacao.md
+  acessibilidade/
+  app-web.md
+  avaliacao.md
+  base-bulas.md
+  design-system.md
+  docker.md
+  pipeline-ingestao.md
+  treino-lora.md
 
 theme:
   name: material
@@ -67,24 +77,24 @@ nav:
   - Início:
       - index.md
       - Como rodar: como-rodar.md
-  - Visão do projeto:
+  - Arquitetura:
+      - Visão geral: arquitetura.md
+      - API: api.md
+      - Agentes: agentes.md
+      - Foto e voz: foto-e-voz.md
+      - Bulas e ingestão: bulas-e-ingestao.md
+      - System design: system-design.md
+  - Modelo:
+      - Modelo e LoRA: modelo.md
+      - Métricas e resultados: metricas.md
+  - Produção:
+      - Infraestrutura e deploy: infraestrutura.md
+      - Segurança e privacidade: seguranca.md
+  - Frontend:
+      - App e design system: frontend.md
+  - Entregas:
       - Definições: definicoes.md
       - Ética, segurança e LGPD: etica.md
       - Relatório final: relatorio.md
-  - Arquitetura:
-      - Visão geral e diagramas: arquitetura.md
-      - System design: system-design.md
-      - Base de bulas: base-bulas.md
-      - Pipeline de ingestão: pipeline-ingestao.md
-  - Modelo e IA:
-      - Treino LoRA: treino-lora.md
-      - Avaliação: avaliacao.md
-  - Produção e operação:
-      - Docker, deploy e CI/CD: docker.md
-  - App e Design System:
-      - App web: app-web.md
-      - Design system: design-system.md
-      - "ADR 0001: arquitetura do design system": adr/0001-arquitetura-do-design-system.md
-      - Checklist de acessibilidade: acessibilidade/checklist-manual.md
-  - Pesquisa com usuários:
       - Teste de uso: teste-usabilidade.md
+      - "ADR 0001: arquitetura do design system": adr/0001-arquitetura-do-design-system.md

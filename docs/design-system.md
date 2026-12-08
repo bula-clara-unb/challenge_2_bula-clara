@@ -5,18 +5,6 @@
 **Status:** aprovado
 **Issue:** #25
 
-## Camadas
-
-```mermaid
-flowchart LR
-    TK["@bula-clara/tokens<br/>Style Dictionary<br/>cores, tipografia, espaço"] --> CSS["tokens.css<br/>padrão e alto contraste"]
-    CSS --> UI["@bula-clara/ui<br/>componentes React Aria"]
-    UI --> WEB["@bula-clara/web<br/>app PWA"]
-    UI --> SB["Storybook<br/>documentação interativa"]
-```
-
-O Storybook está publicado junto com este site: <a href="../storybook/" target="_blank">abrir o Storybook</a>.
-
 ## Por que isso existe
 
 Hoje o Bula Clara funciona pela linha de comando e por uma API. Para chegar nas pessoas para quem ele foi pensado (idosos, cuidadores, quem tem baixa visão e quem tem dificuldade de leitura), ele precisa de uma interface. E, como essa interface vai lidar com informação de saúde, ela precisa ser clara, confiável e acessível de verdade, e não só bonita.
