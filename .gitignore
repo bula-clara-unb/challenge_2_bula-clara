@@ -55,3 +55,7 @@ data/avaliacao/fotos/*
 # Áudios da avaliação da voz (#19): é a voz dos integrantes, fica só no computador de quem avalia
 data/avaliacao/audios/*
 !data/avaliacao/audios/.gitkeep
+
+# Site de documentação gerado pelo MkDocs (e o venv local dele)
+site/
+.venv-docs/

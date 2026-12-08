@@ -2,7 +2,7 @@
 
 **Data:** 24/11/2026
 **Responsável:** Matheus Perillo
-**Status:** aprovado no brainstorming, aguardando revisão da spec escrita
+**Status:** aprovado
 **Issue:** #25
 
 ## Por que isso existe
