@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
 # Imagem da API do Bula Clara (docs/docker.md, "Imagem da API").
 # Alvos: dev (compose.yaml, código montado) e producao (dados e modelos dentro, Tarefa 14).
-FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64 AS base
+FROM python:3.13-slim-bookworm@sha256:f0fa218d5b06f9b9235024fa061cde2cb141f726de52134471053d2d9b5324a3 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
