@@ -18,6 +18,6 @@
   "devDependencies": {
     "@types/node": "^26.6.11",
     "style-dictionary": "^5.8.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   }
 }
