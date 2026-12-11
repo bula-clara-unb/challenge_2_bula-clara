@@ -1,3 +1,3 @@
 # Testes. Instalar além do requirements.txt.
 pytest>=8
-httpx>=0.27            # TestClient do FastAPI
+httpx>=0.29.0            # TestClient do FastAPI
