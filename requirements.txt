@@ -10,5 +10,5 @@ requests>=2.31
 chromadb>=0.5
 sentence-transformers>=3.0
 # LLM local (backend hf) e embeddings
-torch>=2.2
+torch>=2.15.0
 transformers>=4.45
