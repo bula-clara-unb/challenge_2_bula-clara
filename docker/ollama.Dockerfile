@@ -11,7 +11,7 @@ RUN mkdir -p /tmp/gguf \
       && echo "$GGUF_SHA256  /tmp/gguf/modelo.gguf" | sha256sum -c -; \
     fi
 
-FROM ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4 AS modelo
+FROM ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06 AS modelo
 ARG MODELO=base
 ENV OLLAMA_MODELS=/modelos MODELO=${MODELO}
 COPY --from=gguf /tmp/gguf /tmp/gguf
@@ -21,7 +21,7 @@ RUN sh /tmp/criar-modelo.sh
 
 # A imagem oficial traz uns 4 GB de bibliotecas de GPU (CUDA, MLX, Vulkan). A VM não tem GPU: fica só o binário
 # e as bibliotecas de CPU, em cima do mesmo Ubuntu da imagem oficial.
-FROM ollama/ollama:0.40.19@sha256:7e8c7ba387b11b09dcce1eff1118b1ab433564ed263434a7730c209f2ee346f4 AS binarios
+FROM ollama/ollama:0.40.22@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06 AS binarios
 RUN rm -rf /usr/lib/ollama/cuda_* /usr/lib/ollama/mlx_* /usr/lib/ollama/rocm* /usr/lib/ollama/vulkan /usr/lib/ollama/include
 
 FROM ubuntu:24.04@sha256:168a88cc61bdd95c8f871e3903d4e0a525e340c2b28a70dadd6d1503ecc7c391
